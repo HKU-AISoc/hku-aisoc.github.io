@@ -41,6 +41,130 @@
     .comments-and-info {
         margin-left: 10px;
     }
+
+    /* ---- 2027-28 syllabus layout ---- */
+    .section-heading {
+        margin: 48px 0 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #007dcb;
+        scroll-margin-top: 16px;
+    }
+
+    .section-heading .credits {
+        font-size: 0.65em;
+        font-weight: normal;
+        color: #dddddd;
+    }
+
+    .section-intro {
+        margin: 12px 0 0;
+    }
+
+    .jump-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 16px 0;
+        font-size: 0.8em;
+    }
+
+    .jump-links a {
+        border: 1px solid #007dcb;
+        border-radius: 16px;
+        padding: 4px 14px;
+        text-decoration: none;
+    }
+
+    .course-name {
+        margin: 4px 0 8px;
+        font-style: italic;
+        color: #eeeeee;
+        font-size: 0.9em;
+    }
+
+    .former {
+        font-size: 0.6em;
+        font-weight: normal;
+        color: #dddddd;
+    }
+
+    .tag {
+        display: inline-block;
+        vertical-align: middle;
+        font-size: 0.45em;
+        font-weight: bold;
+        padding: 3px 10px;
+        margin-left: 6px;
+        border-radius: 12px;
+        text-shadow: none;
+        color: #ffffff;
+        background: #007dcb;
+    }
+
+    .tag-new {
+        background: #1f8a4c;
+    }
+
+    .tag-moved {
+        background: #b36b00;
+    }
+
+    .update-notice {
+        border-left-color: #f0b400;
+    }
+
+    .update-notice ul,
+    .infoCard>ul {
+        margin-left: 20px;
+    }
+
+    .course-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85em;
+        margin: 10px 0;
+    }
+
+    .course-table th,
+    .course-table td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        vertical-align: top;
+    }
+
+    .course-table:not(.credit-table) td:first-child {
+        white-space: nowrap;
+    }
+
+    .course-table td:last-child,
+    .course-table th:last-child {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .course-table .total td {
+        font-weight: bold;
+        border-bottom: none;
+    }
+
+    .course-table:not(.credit-table) td:first-child {
+        width: 9em;
+    }
+
+    .course-table:not(.credit-table) td:last-child {
+        width: 2em;
+    }
+
+    .course-table .tag {
+        font-size: 0.7em;
+        margin-left: 4px;
+    }
+
+    .small-note {
+        font-size: 0.8em;
+        color: #dddddd;
+    }
 </style>
 
 
@@ -65,13 +189,47 @@
             <p style="margin: 10px 0">Here are some info on each course from people who have walked your path</p>
             <p style="margin: 10px 0">Tip : press Ctrl/Cmd + F to find the course you need </p>
 
+            <div class="infoCard update-notice">
+                <h3><i class="fa fa-bullhorn" aria-hidden="true" style="margin-right:8px;"></i>Updated for the 2027-28 syllabus</h3>
+                <ul>
+                    <li>This page follows the BASc(AppliedAI) syllabus for students admitted in 2027-28 and after
+                        (still subject to approval). If you were admitted earlier, follow the syllabus of your own
+                        intake year.</li>
+                    <li>Course prefixes are now <b>ASAI</b> (was APAI) and <b>SDST</b> (was STAT). Old codes are shown
+                        in brackets, so Ctrl/Cmd + F works with either code.</li>
+                    <li>New: <b>COMP3314</b> Introduction to machine learning replaces SDST3612 (STAT3612) Statistical
+                        machine learning in the advanced core.</li>
+                    <li>COMP2113 and SDST3600 (STAT3600) are not compulsory in this syllabus. Their cards are kept
+                        under <a href="#not-core">Not in the core anymore</a>.</li>
+                    <li>Seniors' comments were written by students who took the earlier versions of these courses.</li>
+                </ul>
+            </div>
+
+            <div class="jump-links">
+                <a href="#core-intro">Disciplinary Core (Introductory)</a>
+                <a href="#core-advanced">Disciplinary Core (Advanced)</a>
+                <a href="#basc-core">BASc Core</a>
+                <a href="#ug5">UG5 Requirements</a>
+                <a href="#not-core">Not in the core anymore</a>
+                <a href="#APAISyll">Applied AI Syllabus</a>
+                <a href="#concentrations">Concentrations</a>
+                <a href="#capstone">Capstone &amp; Electives</a>
+            </div>
+
+
+            <!-- ===================== Disciplinary Core: Introductory ===================== -->
+            <h2 class="section-heading" id="core-intro">Disciplinary Core Courses: Introductory Level
+                <span class="credits">(48 credits, all compulsory)</span></h2>
 
             <div class="infoCardContainer">
 
 
                 <div class="infoCard">
-                    <h2>APAI1001</h2>
+                    <h2>ASAI1001 <span class="former">(formerly APAI1001)</span> <span class="tag">Renamed</span></h2>
+                    <p class="course-name">Artificial intelligence: foundation, philosophy and ethics · 6 credits ·
+                        Assessment: 60% coursework, 40% exam</p>
                     <h5 class="semester-info">Sem 1 only</h5>
+                    <h5 class="note">Note: This course is only open to BASc(AppliedAI) students</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
                         <h4 class="half-width">Workload: 2/7</h4>
@@ -97,7 +255,9 @@
 
                 <div class="infoCard">
                     <h2>COMP1117</h2>
+                    <p class="course-name">Computer programming · 6 credits · Assessment: 40% coursework, 60% exam</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: The exam now counts for 60% (it was 50%)</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -124,6 +284,7 @@
 
                 <div class="infoCard">
                     <h2>MATH1013</h2>
+                    <p class="course-name">University mathematics II · 6 credits</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
@@ -152,6 +313,7 @@
 
                 <div class="infoCard">
                     <h2>MATH2014</h2>
+                    <p class="course-name">Multivariable calculus and linear algebra · 6 credits</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
@@ -185,7 +347,9 @@
                 </div>
 
                 <div class="infoCard">
-                    <h2>STAT2601</h2>
+                    <h2>SDST2601 <span class="former">(formerly STAT2601)</span> <span class="tag">Renamed</span></h2>
+                    <p class="course-name">Probability and statistics I · 6 credits · Assessment: 40% coursework, 60%
+                        exam</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 5/7</h4>
@@ -213,36 +377,12 @@
                 </div>
 
                 <div class="infoCard">
-                    <h2>COMP2113</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 2/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Self learning course, be self disciplined</li>
-                            <li>Plan ahead for the group project</li>
-                            <li>Finals will have some out syll algorithm questions</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn C++, understand very basic programming and how functions actually work. e.g. A Python function of sort() actually has a lot of things going on behind the scenes</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
                     <h2>COMP2119</h2>
+                    <p class="course-name">Introduction to data structures and algorithms · 6 credits · Assessment: 40%
+                        coursework, 60% exam</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: Prerequisite of COMP3314 (Machine learning) and COMP3317 (Computer vision),
+                        so do not leave it too late</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -269,7 +409,9 @@
                 </div>
 
                 <div class="infoCard">
-                    <h2>STAT2602</h2>
+                    <h2>SDST2602 <span class="former">(formerly STAT2602)</span> <span class="tag">Renamed</span></h2>
+                    <p class="course-name">Probability and statistics II · 6 credits · Assessment: 40% coursework, 60%
+                        exam</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
@@ -290,16 +432,17 @@
                             <h4 style="display:inline;">Why do I need to learn this</h4>
                         </div>
                         <ul style="margin-left: 20px;">
-                            <li>Learn about statistics (different from STAT2601)</li>
+                            <li>Learn about statistics (different from SDST2601)</li>
                             <li>How to extract information from sets of data, so that you can make predictions later on</li>
                             <li>Foundational information on linear regression.</li>
-                            
+
                         </ul>
                     </div>
                 </div>
 
                 <div class="infoCard">
                     <h2>COMP2120</h2>
+                    <p class="course-name">Computer organization · 6 credits · Assessment: 50% coursework, 50% exam</p>
                     <h5 class="semester-info">Sem 2 only</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
@@ -322,41 +465,26 @@
                         <ul style="margin-left: 20px;">
                             <li>Learn how computer works in terms of its hardware.</li>
                             <li>Understand better on computer specifications.</li>
-                            
+
                         </ul>
                     </div>
                 </div>
+            </div>
+
+
+            <!-- ===================== Disciplinary Core: Advanced ===================== -->
+            <h2 class="section-heading" id="core-advanced">Disciplinary Core Courses: Advanced Level
+                <span class="credits">(18 credits, all compulsory)</span></h2>
+
+            <div class="infoCardContainer">
 
                 <div class="infoCard">
-                    <h2>STAT3600</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Beware when calculating confidence interval</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>The simple neural network is basically doing a lot of linear
-                                regressions, but with a twist in between</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>MATH3904 (Now changes to MATH3900)</h2>
+                    <h2>MATH3900 / MATH3904</h2>
+                    <p class="course-name">Optimization for AI and data analytics / Introduction to optimization · 6
+                        credits</p>
                     <h5 class="semester-info">Sem 1 only</h5>
+                    <h5 class="note">Note: Either course counts. MATH3904 is now changing to MATH3900; the comments
+                        below are from MATH3904</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -385,11 +513,16 @@
                 </div>
 
                 <div class="infoCard">
-                    <h2>STAT3612</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
+                    <h2>COMP3314 <span class="tag tag-new">New in core</span></h2>
+                    <p class="course-name">Introduction to machine learning · 6 credits · Assessment: 50% coursework, 50%
+                        exam</p>
+                    <h5 class="note">Note: Replaces SDST3612 (STAT3612) Statistical machine learning. You cannot take
+                        both: COMP3314 is mutually exclusive with SDST3612 and SDST4904</h5>
+                    <h5 class="note">Prerequisites: MATH1853 or MATH2014 or MATH1013; and COMP2119 or COMP2118 or
+                        COMP2502 or ELEC2543 or FITE2000</h5>
                     <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
+                        <h4 class="half-width">Difficulty: ?/7</h4>
+                        <h4 class="half-width">Workload: ?/7</h4>
                     </div>
                     <div class="comments-and-info">
                         <div style="margin-bottom:15px;margin-top:15px;">
@@ -403,17 +536,22 @@
                             <i class="fa fa-puzzle-piece" aria-hidden="true"
                                 style="margin-right:6px;color:#ffffff;"></i>
                             <h4 style="display:inline;">Why do I need to learn this</h4>
-
                         </div>
                         <ul style="margin-left: 20px;">
-                            <li>Teaches the fundamentals of AI, useful in subsequent courses</li>
+                            <li>Teaches the fundamentals of machine learning, useful in subsequent courses (it is a
+                                prerequisite option for COMP3361 Natural language processing)</li>
+                            <li>Classical supervised learning: perceptrons, linear and logistic regression, decision
+                                trees, SVM, KNN</li>
+                            <li>Unsupervised learning: K-means clustering, PCA</li>
+                            <li>Practical skills: data pre-processing, feature selection, hyper-parameter tuning,
+                                model evaluation, scikit-learn and CPU/GPU programming</li>
                         </ul>
-
                     </div>
                 </div>
 
                 <div class="infoCard">
                     <h2>COMP3340</h2>
+                    <p class="course-name">Applied deep learning · 6 credits · Assessment: 50% coursework, 50% exam</p>
                     <h5 class="semester-info">Sem 2 only</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
@@ -439,9 +577,18 @@
                         </ul>
                     </div>
                 </div>
+            </div>
+
+
+            <!-- ===================== BASc Core ===================== -->
+            <h2 class="section-heading" id="basc-core">BASc Core Courses
+                <span class="credits">(18 credits, all compulsory)</span></h2>
+
+            <div class="infoCardContainer">
 
                 <div class="infoCard">
                     <h2>BASC9001</h2>
+                    <p class="course-name">Approaching interdisciplinarity: knowledge beyond disciplines · 6 credits</p>
                     <h5 class="semester-info">Sem 1 only</h5>
                     <h5 class="note">Note: The course syllabus and staff has changed significantly recently</h5>
                     <div class="flex-container">
@@ -471,7 +618,8 @@
                 </div>
 
                 <div class="infoCard">
-                    <h2>STAT1016</h2>
+                    <h2>SDST1016 <span class="former">(formerly STAT1016)</span> <span class="tag">Renamed</span></h2>
+                    <p class="course-name">Data science 101 · 6 credits · Assessment: 100% coursework</p>
                     <h5 class="semester-info">Sem 2 only</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 3/7</h4>
@@ -493,13 +641,15 @@
                         </div>
                         <ul style="margin-left: 20px;">
                             <li>Basic ideas in Data Science</li>
-                            <li>Some topics will show up again in STAT2602</li>
+                            <li>Some topics will show up again in SDST2602</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="infoCard">
                     <h2>BASC9002</h2>
+                    <p class="course-name">Leadership in practice: project-based approaches to interdisciplinary
+                        challenges · 6 credits</p>
                     <h5 class="semester-info">Sem 1 only</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 3/7</h4>
@@ -527,10 +677,21 @@
                         </ul>
                     </div>
                 </div>
+            </div>
+
+
+            <!-- ===================== UG5 Requirements ===================== -->
+            <h2 class="section-heading" id="ug5">UG5 Requirements
+                <span class="credits">(42 credits: language, AI literacy and Common Core)</span></h2>
+
+            <div class="infoCardContainer">
 
                 <div class="infoCard">
-                    <h2>CAES1000</h2>
+                    <h2>CAES1001</h2>
+                    <p class="course-name">Academic communication in English · 0 credits</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: Exempted if you got Level 5 or above in HKDSE English Language, or
+                        equivalent</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -558,6 +719,8 @@
 
                 <div class="infoCard">
                     <h2>CAES9821</h2>
+                    <p class="course-name">Professional and technical communication for statistical sciences · 6
+                        credits</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 3/7</h4>
@@ -584,7 +747,11 @@
 
                 <div class="infoCard">
                     <h2>CSCI9001</h2>
+                    <p class="course-name">Chinese language enhancement course · 6 credits</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: The syllabus asks you to check the exact Chinese course code with the School
+                        of Computing and Data Science. If you did not study Chinese at secondary school, you take a
+                        Chinese language or culture course from the School of Chinese instead</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 1/7</h4>
                         <h4 class="half-width">Workload: 1/7</h4>
@@ -607,47 +774,275 @@
                         </ul>
                     </div>
                 </div>
+
+                <div class="infoCard">
+                    <h2>AILT1001</h2>
+                    <p class="course-name">Artificial intelligence literacy I · 3 credits · Assessment: 100% coursework
+                    </p>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: ?/7</h4>
+                        <h4 class="half-width">Workload: ?/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Coming Soon</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Understand AI concepts, interact with AI systems and critically evaluate their impact
+                            </li>
+                            <li>Covers the ethical, social and technological sides of AI through lectures, online
+                                activities and a practical project</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="infoCard">
+                    <h2>AILT9019</h2>
+                    <p class="course-name">AI literacy for computing and data science · 3 credits · Assessment: 100%
+                        coursework</p>
+                    <h5 class="note">Note: To take an AILT course from another unit instead, you need prior approval
+                        from the Programme Director</h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: ?/7</h4>
+                        <h4 class="half-width">Workload: ?/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Coming Soon</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Project-based: build and present AI-driven solutions for real-world problems in
+                                different domains</li>
+                            <li>Builds on AILT1001, with a focus on practical use, ethics and collaboration</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="infoCard">
+                    <h2>Common Core</h2>
+                    <p class="course-name">24 credits</p>
+                    <ul>
+                        <li>Take one 6-credit course from each of any four different Areas of Inquiry</li>
+                        <li>Common Core courses do not count towards your 84 credits of free electives</li>
+                    </ul>
+                </div>
             </div>
 
-            <h2 id="APAISyll"> The Applied AI Syllabus </h2>
-            <p>The Applied AI Syllabus consists of MATH, STAT, COMP courses, as well as APAI courses. At the start, you
-                will be studying mostly theoretical and foundational knowledge, it is easy to lose a sense of direction.
+
+            <!-- ===================== No longer core ===================== -->
+            <h2 class="section-heading" id="not-core">Not in the core anymore</h2>
+            <p class="section-intro">These courses are not compulsory in the 2027-28 syllabus. The seniors' comments
+                are kept here because you can still take them as electives, and students from earlier intakes may
+                still need them.</p>
+
+            <div class="infoCardContainer">
+
+                <div class="infoCard">
+                    <h2>COMP2113 <span class="tag tag-moved">Free elective</span></h2>
+                    <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: No longer a core course. Still a good free elective if you want to go deeper
+                        into programming</h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: 4/7</h4>
+                        <h4 class="half-width">Workload: 2/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Self learning course, be self disciplined</li>
+                            <li>Plan ahead for the group project</li>
+                            <li>Finals will have some out syll algorithm questions</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Learn C++, understand very basic programming and how functions actually work. e.g. A Python function of sort() actually has a lot of things going on behind the scenes</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="infoCard">
+                    <h2>SDST3600 <span class="former">(formerly STAT3600)</span> <span class="tag tag-moved">Other
+                            elective</span></h2>
+                    <p class="course-name">Linear statistical analysis · 6 credits · Assessment: 40% coursework, 60%
+                        exam</p>
+                    <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note">Note: No longer a core course. It is now in the <a href="#other-electives">List of
+                            Other Elective Courses</a></h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: 3/7</h4>
+                        <h4 class="half-width">Workload: 3/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Beware when calculating confidence interval</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>The simple neural network is basically doing a lot of linear
+                                regressions, but with a twist in between</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="infoCard">
+                    <h2>SDST3612 <span class="former">(formerly STAT3612)</span> <span class="tag tag-moved">Replaced by
+                            COMP3314</span></h2>
+                    <p class="course-name">Statistical machine learning · 6 credits</p>
+                    <h5 class="semester-info">Sem 1 only</h5>
+                    <h5 class="note">Note: Removed from the 2027-28 syllabus and replaced by <a
+                            href="#core-advanced">COMP3314</a>. The two courses are mutually exclusive</h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: 3/7</h4>
+                        <h4 class="half-width">Workload: 3/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Coming Soon</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Teaches the fundamentals of AI, useful in subsequent courses</li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ===================== The Applied AI Syllabus ===================== -->
+            <h2 id="APAISyll" class="section-heading"> The Applied AI Syllabus </h2>
+            <p class="section-intro">The Applied AI Syllabus consists of MATH, SDST (formerly STAT), COMP courses, as
+                well as ASAI (formerly APAI) courses. At the start, you will be studying mostly theoretical and
+                foundational knowledge, it is easy to lose a sense of direction.
             </p>
             <div class="infoCardContainer">
                 <div class="infoCard">
+                    <h2>Credit Structure</h2>
+                    <h5>BASc(AppliedAI), for students admitted in 2027-28 and after: 240 credits in total</h5>
+                    <table class="course-table credit-table">
+                        <tr>
+                            <th>Course category</th>
+                            <th>Credits</th>
+                        </tr>
+                        <tr>
+                            <td><a href="#ug5">UG5 Requirements</a></td>
+                            <td>42</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#basc-core">BASc Core Courses</a></td>
+                            <td>18</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#core-intro">Disciplinary Core Courses (Introductory)</a></td>
+                            <td>48</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#core-advanced">Disciplinary Core Courses (Advanced)</a></td>
+                            <td>18</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#concentrations">Disciplinary Elective Courses (Advanced)</a></td>
+                            <td>24</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#capstone">Capstone Experience Courses</a></td>
+                            <td>6</td>
+                        </tr>
+                        <tr>
+                            <td><a href="#capstone">Elective Courses</a></td>
+                            <td>84</td>
+                        </tr>
+                        <tr class="total">
+                            <td>Total</td>
+                            <td>240</td>
+                        </tr>
+                    </table>
+                    <p class="small-note">114 of these credits are disciplinary and capstone courses. BASc(AppliedAI)
+                        students cannot take the Major in Decision Analytics.</p>
+                </div>
+
+                <div class="infoCard">
                     <h2>The MATH Track</h2>
-                    <h5>MATH1013 → MATH2014 → MATH3904 (Now changes to MATH3900)</h5>
+                    <h5>MATH1013 → MATH2014 → MATH3900 / MATH3904</h5>
                     <p>Basic Mathematics Foundation → Multivariate Calculus & Linear Algebra (Core Foundation for
                         Mathematics) → How to apply the mathematics into theoretical optimisation</p>
                     <p>Multivariable calculus : For calculations & theorising in Bayesian learning models</p>
                     <p>Linear algebra : Basically all models (MLP, Transformer, etc.) will have representation, and is calculated in linear algebra</p>
                     <p>Optimisation : How to make AI find the best / a good enough output?</p>
+                    <h4>Note : MATH3904 is now changing to MATH3900. Either one fulfils the advanced core requirement</h4>
 
                 </div>
 
                 <div class="infoCard">
-                    <h2>The STAT Track</h2>
-                    <h5>MATH2014 → STAT2601 → STAT2602 → STAT3600 → STAT3612</h5>
+                    <h2>The SDST Track <span class="former">(formerly STAT)</span></h2>
+                    <h5>MATH2014 → SDST2601 → SDST2602 → (SDST3600, optional)</h5>
                     <p>Probability : Given a random variable with some distribution, what will the variable be?</p>
                     <p>Statistics : Given the random variable outputs, what will the distribution be?</p>
                     <p>Regression : Given a set of inputs and the corresponding outputs, what will the distribution be compared with the input?</p>
                     <p>Statistical Learning : Using the regression formula, modify it, and you have statistical learning</p>
-                    <h4>Note : STAT3612 is only offered in Sem 1, and have a chain of pre-requisites, it is suggested to take STAT2601 no later than Y2S1 </h4>
+                    <h4>Note : SDST3612 (STAT3612) Statistical machine learning is replaced by COMP3314 Introduction
+                        to machine learning (see the COMP Track). SDST3600 (STAT3600) is no longer compulsory and is
+                        now an elective</h4>
                 </div>
                 <div class="infoCard">
                     <h2>The COMP Track</h2>
-                    <h5>COMP1117 → COMP2113 → COMP2119 → COMP3340</h5>
+                    <h5>COMP1117 → COMP2119 → COMP3314 / COMP3340</h5>
                     <h5>COMP1117 → COMP2120</h5>
-                    <p>Basic programming (Python) → More advanced programming (C++), Foundation on computer programming
-                        → Algorithms and how to make code efficient → Deep Learning</p>
+                    <p>Basic programming (Python) → Algorithms and how to make code efficient → Machine Learning and
+                        Deep Learning</p>
                     <p>Also how do computers work and calculate in the hardware</p>
-                    
-                    <h4>Note : Many courses related to AI and Computer Science have pre-requisite on COMP2113 or COMP2119. Take these courses ASAP</h4>
+
+                    <h4>Note : Many courses related to AI and Computer Science have pre-requisite on COMP2119 (e.g.
+                        COMP3314 and COMP3317). Take it ASAP</h4>
+                    <h4>Note : COMP2113 (C++) is no longer a core course, but it is still a good free elective if
+                        you want more programming practice</h4>
                     <!-- Add Links to the comments on previous courses? -->
                 </div>
                 <div class="infoCard">
                     <h2>The BASc Track</h2>
-                    <h5>BASC9001 → STAT1016 → BASC9002 </h5>
+                    <h5>BASC9001 → SDST1016 → BASC9002 </h5>
                     <p>Interdiscipline : How people from others background may think</p>
                     <p>Data Science : Basic idea of how to organise messy data into visible ideas/deductions</p>
                     <p>Leadership : How to work with different people</p>
@@ -657,9 +1052,14 @@
                 <div class="infoCard">
                     <h2>Language Requirements and Common Core</h2>
                     <h5>CAES1001 → CAES9821 → CSCI9001/CUND900X </h5>
+                    <h5>AILT1001 → AILT9019</h5>
                     <p>Basic English in University → Somehow we need to learn the English for consultants → Chinese for
                         when you have to explain stuff to others </p>
                     <p>This path teaches you how to talk and write like a University student, and express your ideas clearly</p>
+                    <p>AI literacy : Two 3-credit courses on using AI responsibly, from the basics to applying it in
+                        computing and data science projects</p>
+                    <p>Common Core : 24 credits, one 6-credit course from each of any four different Areas of Inquiry
+                    </p>
                 </div>
                 <!-- <div class="infoCard">
                     <h2>Common Core (for APAI students)</h2>
@@ -672,30 +1072,156 @@
                     <p>CCGL : </p>
                     <p>CCCH : </p>
                     <p>CCAI : </p>
-                </div>
-                <div class="infoCard">
-                    <h2>APAI and Concentration Courses</h2>
-                    <h3>Coming Soon</h3>
-                    <p>Stay tuned</p>
                 </div> -->
 
             </div>
 
+
+            <!-- ===================== Disciplinary Electives & Concentrations ===================== -->
+            <h2 class="section-heading" id="concentrations">Disciplinary Electives and Concentrations
+                <span class="credits">(at least 24 credits)</span></h2>
+            <div class="infoCardContainer">
+                <div class="infoCard">
+                    <h2>How it works</h2>
+                    <ul>
+                        <li>Take at least 24 credits from the concentration lists below and the
+                            <a href="#other-electives">List of Other Elective Courses</a>.</li>
+                        <li>You must complete <b>at least one</b> of the five concentrations: at least 18 credits from
+                            that concentration's list, with at least 6 of them at advanced level.</li>
+                        <li>You declare your concentration(s) in your senior years (e.g. Year 3 or 4).</li>
+                        <li>The syllabus recommends <b>(a) AI Technology</b>, and if you want, a second concentration
+                            from (b) to (e).</li>
+                        <li>You get a certification letter for each concentration you complete when you graduate.</li>
+                    </ul>
+                </div>
+
+                <div class="infoCard">
+                    <h2>(a) AI Technology</h2>
+                    <table class="course-table">
+                        <tr><td>COMP3271</td><td>Computer graphics</td><td>6</td></tr>
+                        <tr><td>COMP3356</td><td>Robotics</td><td>6</td></tr>
+                        <tr><td>COMP3317 <span class="tag tag-new">New</span></td><td>Introduction to computer vision
+                                <br><span class="small-note">Replaces ASAI3010 (APAI3010) Image processing and computer
+                                    vision; mutually exclusive with ASAI3010 / SDST3010. Prerequisites: COMP2119 or
+                                    COMP2118; and MATH1853 or MATH2014 or MATH2101 or MATH1013</span></td><td>6</td></tr>
+                        <tr><td>COMP3361 <span class="tag tag-new">New</span></td><td>Natural language processing
+                                <br><span class="small-note">Replaces ASAI4011 (APAI4011); mutually exclusive with
+                                    ASAI4011 / SDST4011. Prerequisites: COMP3314 or COMP3340; and MATH1853 or
+                                    MATH1013</span></td><td>6</td></tr>
+                        <tr><td>ASAI4012</td><td>High-performance computing: algorithms and applications</td><td>6</td></tr>
+                        <tr><td>ASAI4013</td><td>Applied high-performance computing and parallel programming</td><td>6</td></tr>
+                        <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
+                    </table>
+                </div>
+
+                <div class="infoCard">
+                    <h2>(b) AI in Business and Finance</h2>
+                    <table class="course-table">
+                        <tr><td>COMP3320</td><td>Electronic commerce technology</td><td>6</td></tr>
+                        <tr><td>MATH3901</td><td>Operations research I</td><td>6</td></tr>
+                        <tr><td>MATH3906</td><td>Financial calculus</td><td>6</td></tr>
+                        <tr><td>SDST3613</td><td>Marketing analytics</td><td>6</td></tr>
+                        <tr><td>SDST4601</td><td>Time-series analysis</td><td>6</td></tr>
+                        <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
+                    </table>
+                </div>
+
+                <div class="infoCard">
+                    <h2>(c) AI in Medicine</h2>
+                    <table class="course-table">
+                        <tr><td>SDST3655</td><td>Survival analysis</td><td>6</td></tr>
+                        <tr><td>SDST4610</td><td>Bayesian learning</td><td>6</td></tr>
+                        <tr><td>ASAI3021</td><td>Modern biostatistics</td><td>6</td></tr>
+                        <tr><td>ASAI4022</td><td>Omics data analysis</td><td>6</td></tr>
+                        <tr><td>ASAI4023</td><td>Medical image analysis</td><td>6</td></tr>
+                        <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
+                    </table>
+                </div>
+
+                <div class="infoCard">
+                    <h2>(d) AI in Smart City</h2>
+                    <table class="course-table">
+                        <tr><td>URBS1003</td><td>Theories and global trends in urban development</td><td>6</td></tr>
+                        <tr><td>URBS1005</td><td>Urban problems, interventions and design thinking</td><td>6</td></tr>
+                        <tr><td>GEOG2090</td><td>Introduction to geographic information systems</td><td>6</td></tr>
+                        <tr><td>GEOG2147</td><td>Building smart cities with GIS</td><td>6</td></tr>
+                        <tr><td>GEOG2156</td><td>Introduction to remote sensing</td><td>6</td></tr>
+                        <tr><td>GEOG3202</td><td>GIS in environmental studies</td><td>6</td></tr>
+                        <tr><td>GEOG3420</td><td>Transport and society</td><td>6</td></tr>
+                        <tr><td>GEOG3430</td><td>Geospatial data for environmental change</td><td>6</td></tr>
+                        <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
+                    </table>
+                </div>
+
+                <div class="infoCard">
+                    <h2>(e) AI in Neurocognitive Science</h2>
+                    <table class="course-table">
+                        <tr><td>PSYC1001</td><td>Introduction to psychology</td><td>6</td></tr>
+                        <tr><td>PSYC2007</td><td>Cognitive psychology</td><td>6</td></tr>
+                        <tr><td>PSYC2051</td><td>Perception</td><td>6</td></tr>
+                        <tr><td>PSYC2066</td><td>Foundations of cognitive science</td><td>6</td></tr>
+                        <tr><td>PSYC2067</td><td>Seminars in cognitive science</td><td>6</td></tr>
+                        <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
+                    </table>
+                </div>
+
+                <div class="infoCard" id="other-electives">
+                    <h2>List of Other Elective Courses</h2>
+                    <p class="small-note">These also count towards the 24 credits of disciplinary electives.</p>
+                    <table class="course-table">
+                        <tr><td>COMP3251</td><td>Algorithm design</td><td>6</td></tr>
+                        <tr><td>COMP3252</td><td>Algorithm design and analysis</td><td>6</td></tr>
+                        <tr><td>COMP3278</td><td>Introduction to database management systems</td><td>6</td></tr>
+                        <tr><td>MATH3600</td><td>Discrete mathematics</td><td>6</td></tr>
+                        <tr><td>MATH3601</td><td>Numerical analysis</td><td>6</td></tr>
+                        <tr><td>MATH3911</td><td>Game theory and strategy</td><td>6</td></tr>
+                        <tr><td>MATH3943</td><td>Network models in operations research</td><td>6</td></tr>
+                        <tr><td>SDST3600</td><td>Linear statistical analysis</td><td>6</td></tr>
+                        <tr><td>SDST3622</td><td>Data visualization</td><td>6</td></tr>
+                        <tr><td>SDST4602</td><td>Multivariate data analysis</td><td>6</td></tr>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- ===================== Capstone & Electives ===================== -->
+            <h2 class="section-heading" id="capstone">Capstone Experience and Free Electives</h2>
+            <div class="infoCardContainer">
+                <div class="infoCard">
+                    <h2>Capstone Experience Courses</h2>
+                    <h5>At least 6 credits, normally taken in Year 3 or 4</h5>
+                    <table class="course-table">
+                        <tr><td>ASAI3799</td><td>Directed studies in applied AI</td><td>6</td></tr>
+                        <tr><td>ASAI4766</td><td>Applied AI internship
+                                <br><span class="small-note">At least 160 hours of project-driven internship work.
+                                    Assessment: 100% coursework</span></td><td>6</td></tr>
+                        <tr><td>ASAI4798</td><td>Applied AI project</td><td>12</td></tr>
+                    </table>
+                    <ul>
+                        <li>If you take the 12-credit ASAI4798, you do not need to take a 6-credit course from the
+                            <a href="#other-electives">List of Other Elective Courses</a>.</li>
+                        <li>If you do not take ASAI4798, you may take a course from one of the concentrations as an
+                            elective instead.</li>
+                    </ul>
+                </div>
+
+                <div class="infoCard">
+                    <h2>Free Electives</h2>
+                    <h5>84 credits</h5>
+                    <ul>
+                        <li>Courses from any department count, except Common Core courses.</li>
+                        <li>You only need 78 credits of electives if you took ASAI4798 Applied AI project (12 credits)
+                            as your capstone.</li>
+                        <li>Tip : COMP2113 and SDST3600 are no longer compulsory, but you can still take them as
+                            electives. Seniors' comments on them are under <a href="#not-core">Not in the core
+                                anymore</a>.</li>
+                    </ul>
+                </div>
+            </div>
+
         </div>
 
-
-
-
-
-
-
-
-
-
-</body>
-
-
-</div>
+    </div>
 
 </body>
 
