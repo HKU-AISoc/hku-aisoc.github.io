@@ -124,7 +124,7 @@ function footerLoad() {
         '  <a href="./faq.html">faq</a>' +
         '  <a href="./links.html">links</a>' +
         '</nav>' +
-        '<span class="copy">© ' + new Date().getFullYear() + ' HKU AI Society · utf-8</span>';
+        '<span class="copy">© ' + new Date().getFullYear() + ' HKU AI Society<span class="enc"> · utf-8</span></span>';
     footer.querySelector(".file").textContent = currentPage();
     container.appendChild(footer);
 }

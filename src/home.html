@@ -18,11 +18,11 @@
 
     .neofetch { margin-top: 48px; }
     .neo { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
-    .neo img { width: 100%; filter: drop-shadow(0 0 24px rgba(255, 112, 173, 0.25)); }
-    .neo dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; }
+    .neo img { width: 100%; filter: drop-shadow(0 0 22px rgba(79, 211, 245, 0.22)); }
+    .neo dl { margin: 0; font-family: var(--mono); font-size: 15px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; }
     .neo .who { grid-column: 1 / -1; font-weight: 700; }
     .neo .rule { grid-column: 1 / -1; color: var(--dim); overflow: hidden; white-space: nowrap; }
-    .neo dt { color: var(--blue); font-weight: 700; }
+    .neo dt { color: var(--cyan); font-weight: 700; }
     .neo dd { margin: 0; }
     .swatches { grid-column: 1 / -1; display: flex; margin-top: 14px; }
     .swatches i { width: 28px; height: 16px; }
@@ -36,22 +36,23 @@
     /* ---------- Award ---------- */
     .award .win-body { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
     .award img { display: block; border-radius: 6px; border: 1px solid var(--line); }
-    .award dl { margin: 14px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; }
-    .award dt { color: var(--blue); }
+    .award dl { margin: 14px 0 0; font-family: var(--mono); font-size: 15px; display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; }
+    .award dt { color: var(--cyan); }
     .award dd { margin: 0; }
     .award h3 { font-size: clamp(20px, 2.4vw, 28px); margin: 12px 0 0; }
 
     @media (max-width: 960px) {
       .files { grid-template-columns: 1fr; }
       .neo, .award .win-body { grid-template-columns: 1fr; }
-      .neo img { max-width: 150px; }
+      .neo { gap: 16px; }
+      .neo img { max-width: 150px; margin: -18px 0 -34px -37px; }
       .award img { max-width: 220px; }
     }
 
     @media (max-width: 600px) {
       .neo dl, .award dl { grid-template-columns: 1fr; gap: 0; }
       .neo dd { margin-bottom: 6px; }
-      .neo img { max-width: 110px; }
+      .neo img { max-width: 110px; margin: -13px 0 -25px -27px; }
     }
   </style>
 </head>
@@ -73,7 +74,7 @@
       <!-- ===== Hero ===== -->
       <div class="hero">
         <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat welcome.txt</div>
-        <h1>Welcome to HKU<br><span class="pink">Artificial Intelligence</span> <span class="nw">Society<span class="cur" aria-hidden="true"></span></span></h1>
+        <h1>Welcome to HKU<br><span class="green">Artificial Intelligence</span> <span class="nw">Society<span class="cur" aria-hidden="true"></span></span></h1>
         <p class="sub">New to AI? AI enjoyers? Technical enthusiasts? <b>No worries, we've got you all covered.</b> Let's explore the world of AI together!</p>
         <div class="actions">
           <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">$ ./join --member</a>
@@ -85,7 +86,7 @@
           <div class="win-body neo">
             <img src="../images/AIS_logo.png" alt="HKU AI Society logo">
             <dl>
-              <div class="who"><span class="pink">aisoc</span>@<span class="blue">hku</span></div>
+              <div class="who"><span class="green">aisoc</span>@<span class="cyan">hku</span></div>
               <div class="rule">-------------------------------</div>
               <dt>Name</dt><dd>HKU Artificial Intelligence Society</dd>
               <dt>Founded</dt><dd>2023, by BASc (Applied AI) students</dd>
@@ -94,7 +95,7 @@
               <dt>Events</dt><dd>Talks, exhibitions, mentoring, competitions, socials</dd>
               <dt>Awards</dt><dd>Excellence Award for Community Engagement</dd>
               <dt>Contact</dt><dd>aisoc@connect.hku.hk · @hku.ai.soc</dd>
-              <div class="swatches" aria-hidden="true"><i style="background:hsl(333,100%,18%)"></i><i style="background:hsl(333,100%,72%)"></i><i style="background:#000"></i><i style="background:hsl(207,100%,64%)"></i><i style="background:hsl(219,100%,18%)"></i><i style="background:#3cd3f5"></i><i style="background:#f7b733"></i></div>
+              <div class="swatches" aria-hidden="true"><i style="background:#ff7ab6"></i><i style="background:#7ee787"></i><i style="background:#f7b733"></i><i style="background:#4fd3f5"></i><i style="background:#c3a6ff"></i><i style="background:#e8edf3"></i></div>
             </dl>
           </div>
         </div>
@@ -185,10 +186,10 @@
         <div class="win menu-list">
           <div class="win-bar">join.sh</div>
           <div class="win-body">
-            <div><span class="pink">?</span> Curious about AI? Pick an option to get started:</div>
+            <div><span class="green">?</span> Curious about AI? Pick an option to get started:</div>
             <ol>
-              <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[1]</span><b>Membership application</b><span class="note"># every HKU student is welcome ↗</span></a></li>
-              <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[2]</span><b>Instagram</b><span class="note"># @hku.ai.soc ↗</span></a></li>
+              <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[1]</span><b>Membership application</b><span class="note"># every HKU student is welcome&nbsp;↗</span></a></li>
+              <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[2]</span><b>Instagram</b><span class="note"># @hku.ai.soc&nbsp;↗</span></a></li>
               <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[3]</span><b>Email</b><span class="note addr"><span class="dim">#</span> aisoc@connect.hku.hk</span></a></li>
               <li><a href="./faq.html"><span class="k">[4]</span><b>FAQs</b><span class="note"># membership fee, events and more</span></a></li>
             </ol>

@@ -71,7 +71,7 @@
             background: color-mix(in srgb, var(--c) 70%, transparent) padding-box;
         }
 
-        /* AI concentration: dashed outline as a second cue next to cyan "AI core" */
+        /* AI concentration: dashed outline as a second cue next to the cyan "AI core" */
         .legend i.aiconc {
             border-style: dashed;
             border-left-style: solid;
@@ -146,11 +146,11 @@
             margin: 0 0 32px;
             padding-bottom: 6px;
             scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+            scrollbar-color: var(--dim) transparent;
         }
 
         .planner-scroll:focus-visible {
-            outline: 2px solid var(--pink);
+            outline: 2px solid var(--amber);
             outline-offset: 2px;
         }
 
@@ -206,7 +206,7 @@
         }
 
         .semester-header {
-            --yc: var(--pink);
+            --yc: var(--green);
             padding: 8px 10px;
             border: 1px solid var(--line);
             border-top: 2px solid var(--yc);
@@ -219,10 +219,10 @@
             white-space: nowrap;
         }
 
-        /* Year accent runs from magenta to blue, like the page gradient */
-        .semester-header.year2 { --yc: color-mix(in srgb, var(--pink) 65%, var(--blue)); }
-        .semester-header.year3 { --yc: color-mix(in srgb, var(--pink) 35%, var(--blue)); }
-        .semester-header.year4 { --yc: var(--blue); }
+        /* One accent per study year */
+        .semester-header.year2 { --yc: var(--cyan); }
+        .semester-header.year3 { --yc: var(--amber); }
+        .semester-header.year4 { --yc: var(--purple); }
 
         .drop-zone {
             min-height: 380px;
@@ -234,9 +234,9 @@
         }
 
         .drop-zone.drag-over {
-            border-color: var(--pink);
+            border-color: var(--green);
             border-style: dashed;
-            background: rgba(255, 112, 173, 0.08);
+            background: rgba(126, 231, 135, 0.08);
         }
 
         .drop-zone:not(:has(.course-block))::after {
@@ -263,7 +263,7 @@
             line-height: 1.55;
             cursor: grab;
             user-select: none;
-            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.2s;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.2s, transform 0.2s ease;
         }
 
         .course-block:last-child {
@@ -272,7 +272,7 @@
 
         /* Category colours (shared by the legend and the course blocks; after .course-block) */
         .aicore { --c: var(--cyan); }
-        .aiconc { --c: var(--blue); }
+        .aiconc { --c: var(--purple); }
         .freeelec { --c: var(--amber); }
         .bascLangCC { --c: var(--pink); }
 
@@ -298,7 +298,7 @@
 
         .course-block.dragging {
             filter: opacity(0.5);
-            outline: 1px dashed var(--pink);
+            outline: 1px dashed var(--green);
             outline-offset: 2px;
         }
 
@@ -358,7 +358,7 @@
 
         .course-adder h3::before {
             content: "+ ";
-            color: var(--pink);
+            color: var(--green);
         }
 
         .adder-form {
@@ -517,7 +517,7 @@
         <main class="content">
             <div class="planner-container">
                 <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./course-planner</span></div>
-                <h1>Applied AI <span class="pink">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
+                <h1>Applied AI <span class="green">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
 
                 <div class="instructions">
                     <p>Drag and drop courses between semesters to plan your degree. Courses start in the pool below -
