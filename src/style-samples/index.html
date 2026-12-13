@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HKU AI Society · Homepage style samples</title>
+  <link rel="icon" type="image/png" href="../../images/AIS_logo.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f2f2f4;
+      color: #16181d;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 48px 24px 64px; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+    h1 { margin: 0 0 6px; font-size: 32px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: #5b6070; max-width: 720px; }
+    .current { font-size: 14px; padding: 8px 14px; border: 1px solid #cfd2da; border-radius: 999px; background: #fff; text-decoration: none; white-space: nowrap; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+    .card { background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .preview { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #ddd; border-bottom: 1px solid #e2e4ea; }
+    .preview iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .preview a { position: absolute; inset: 0; }
+    .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .title { display: flex; align-items: baseline; gap: 10px; }
+    .letter { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #16181d; color: #fff; font-weight: 700; flex: none; }
+    .title h2 { margin: 0; font-size: 21px; }
+    .title small { color: #6a7080; font-size: 15px; }
+    .body p { margin: 0; color: #3d424f; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tags span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: #f0f1f4; color: #4a5060; }
+    .fit { font-size: 14px; color: #5b6070; }
+    .open { margin-top: auto; align-self: flex-start; padding: 9px 16px; border-radius: 10px; background: #16181d; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .open:hover { background: #333845; }
+
+    .notes { margin-top: 36px; padding: 22px 24px; background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; color: #3d424f; }
+    .notes h3 { margin: 0 0 8px; font-size: 17px; color: #16181d; }
+    .notes ul { margin: 0; padding-left: 20px; }
+
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Homepage style samples · 首页风格样例</h1>
+        <p>Four directions for the HKU AI Society homepage, all using the same content and photos. Open each one to try the menu, the event filters and the mobile layout. 四个方向，内容和照片完全相同，只换风格。</p>
+      </div>
+      <a class="current" href="../home.html">View the current homepage →</a>
+    </header>
+
+    <div class="grid">
+      <article class="card">
+        <div class="preview"><iframe src="a-neural-night.html" title="Style A preview" loading="lazy" tabindex="-1"></iframe><a href="a-neural-night.html" aria-label="Open style A"></a></div>
+        <div class="body">
+          <div class="title"><span class="letter">A</span><h2>Neural Night</h2><small>深色科技</small></div>
+          <p>An upgrade of today's dark look: near-black navy, the logo's cyan and amber as glowing accents, glass cards, an orbiting-logo hero and year filters for events.</p>
+          <div class="tags"><span>Dark</span><span>Space Grotesk + Inter</span><span>Closest to current site</span></div>
+          <div class="fit">适合：保留现有"科技感"，整体变精致、现代。</div>
+          <a class="open" href="a-neural-night.html">Open style A</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview"><iframe src="b-campus-editorial.html" title="Style B preview" loading="lazy" tabindex="-1"></iframe><a href="b-campus-editorial.html" aria-label="Open style B"></a></div>
+        <div class="body">
+          <div class="title"><span class="letter">B</span><h2>Campus Editorial</h2><small>明亮学术 / 杂志风</small></div>
+          <p>Light paper background, serif headlines and numbered sections, a full-width group photo, and events laid out as a timeline by academic year.</p>
+          <div class="tags"><span>Light</span><span>Fraunces + Inter</span><span>Formal, trustworthy</span></div>
+          <div class="fit">适合：面向教授、企业合作方和赞助商，显得正式可信。</div>
+          <a class="open" href="b-campus-editorial.html">Open style B</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview"><iframe src="c-bento-pop.html" title="Style C preview" loading="lazy" tabindex="-1"></iframe><a href="c-bento-pop.html" aria-label="Open style C"></a></div>
+        <div class="body">
+          <div class="title"><span class="letter">C</span><h2>Bento Pop</h2><small>活泼便当格</small></div>
+          <p>Bright colour tiles with thick outlines and offset shadows, stickers, a scrolling marquee, and a masonry wall of event photos.</p>
+          <div class="tags"><span>Light, colourful</span><span>Bricolage Grotesque</span><span>Friendly</span></div>
+          <div class="fit">适合：招新、吸引新生和非技术背景的同学。</div>
+          <a class="open" href="c-bento-pop.html">Open style C</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview"><iframe src="d-terminal.html" title="Style D preview" loading="lazy" tabindex="-1"></iframe><a href="d-terminal.html" aria-label="Open style D"></a></div>
+        <div class="body">
+          <div class="title"><span class="letter">D</span><h2>Terminal</h2><small>极客终端</small></div>
+          <p>Monospace everything: a command-prompt hero, a neofetch-style society profile, markdown "files" for values, and events listed like <code>ls</code> output.</p>
+          <div class="tags"><span>Dark</span><span>JetBrains Mono</span><span>For techies</span></div>
+          <div class="fit">适合：突出技术氛围；对非技术同学可读性稍弱。</div>
+          <a class="open" href="d-terminal.html">Open style D</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="notes">
+      <h3>Shared improvements in every sample · 所有样例共有的改进</h3>
+      <ul>
+        <li>Mobile menu (hamburger) instead of a wrapping nav bar; dropdowns also work with the keyboard. 手机端汉堡菜单，下拉菜单支持键盘。</li>
+        <li>Events grouped or filterable by academic year (2025–26, 2024–25, 2023–24). 活动按学年分组/筛选。</li>
+        <li>Clear "Become a member" call to action, plus Instagram and email. 首屏有入会按钮，底部有 Instagram 和邮箱。</li>
+        <li>Lighter images: the 19 MB annual-dinner photo, the 2.4 MB award scan and the 1.6 MB MiniMax image now have web copies under 0.25 MB each. 三张大图压缩到 0.25 MB 以内。</li>
+        <li>No jQuery or Bootstrap; each sample is one self-contained HTML file. 不依赖 jQuery/Bootstrap，单文件即可运行。</li>
+        <li>Typos fixed in the copy ("stuents", "passionate on AI", "share idea"). 修正了原文的几处拼写和语法。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Scale each 1440×900 iframe to fit its card.
+    function fit() {
+      document.querySelectorAll('.preview').forEach(p => {
+        p.querySelector('iframe').style.transform = `scale(${p.clientWidth / 1440})`;
+      });
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  </script>
+</body>
+
+</html>
