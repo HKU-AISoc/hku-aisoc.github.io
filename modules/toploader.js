@@ -1,57 +1,109 @@
+// Shared header (into #title) and footer status bar for every page in src/.
+// Pages call loadModules() from <body onload>; it also runs on DOMContentLoaded
+// so the header appears before images finish loading. It only runs once.
+
+var MEMBERSHIP_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u";
+
+var modulesLoaded = false;
+
 function loadModules() {
+    if (modulesLoaded) return;
+    modulesLoaded = true;
     topBarLoad();
     navBarLoad();
+    footerLoad();
 }
+
+document.addEventListener("DOMContentLoaded", loadModules);
+
+function currentPage() {
+    var file = decodeURIComponent(window.location.pathname.split("/").pop() || "home.html");
+    return file || "home.html";
+}
+
+function navSection(file) {
+    if (file === "home.html") return "home";
+    if (file === "courses.html" || file === "sourceaccess.html" || file === "course helper.html") return "freshmen";
+    if (file === "aisoc.html") return "society";
+    if (file === "faq.html") return "faq";
+    if (file === "links.html") return "links";
+    return "";
+}
+
 function topBarLoad() {
-    var title = document.getElementById("title")
-    title.innerHTML = '<div id="logoContainer">\
-                            <img id="socLogo" src="../images/AIS_logo.png">\
-                        </div>\
-                        <div id="titleContainer">\
-                            <h1 id="socName">HKU AI Society</h1>\
-                        </div>'
+    var title = document.getElementById("title");
+    if (!title) return;
+    var section = navSection(currentPage());
+    var on = function (name) { return section === name ? ' class="active" aria-current="page"' : ""; };
+
+    title.innerHTML =
+        '<div class="header-in">' +
+        '  <a class="brand" href="./home.html" aria-label="HKU AI Society home">' +
+        '    <img src="../images/AIS_logo.png" alt="">' +
+        '    <span><span class="host">aisoc@hku</span>:<span class="path">~</span></span><span class="cur" aria-hidden="true"></span>' +
+        '  </a>' +
+        '  <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">≡</button>' +
+        '  <nav class="site-nav" id="siteNav" aria-label="Main">' +
+        '    <div class="nav-dd">' +
+        '      <a href="./home.html"' + on("home") + '>home.html</a>' +
+        '      <ul class="nav-menu">' +
+        '        <li><a href="./home.html#whoweare">who-we-are</a></li>' +
+        '        <li><a href="./home.html#awards">awards</a></li>' +
+        '        <li><a href="./home.html#events">events</a></li>' +
+        '      </ul>' +
+        '    </div>' +
+        '    <div class="nav-dd">' +
+        '      <a href="./courses.html"' + on("freshmen") + '>freshmen-guide/</a>' +
+        '      <ul class="nav-menu">' +
+        '        <li><a href="./courses.html">course-info</a></li>' +
+        '        <li><a href="./courses.html#APAISyll">applied-ai-syllabus</a></li>' +
+        '        <li><a href="./sourceaccess.html">academic-source-guide</a></li>' +
+        '        <li><a href="./course%20helper.html">course-selection-tool</a></li>' +
+        '      </ul>' +
+        '    </div>' +
+        '    <div class="nav-dd">' +
+        '      <a href="./aisoc.html"' + on("society") + '>society/</a>' +
+        '      <ul class="nav-menu">' +
+        '        <li><a href="./aisoc.html">exco-team</a></li>' +
+        '      </ul>' +
+        '    </div>' +
+        '    <a href="./faq.html"' + on("faq") + '>faq.md</a>' +
+        '    <a href="./links.html"' + on("links") + '>links.txt</a>' +
+        '    <a class="btn sm" href="' + MEMBERSHIP_FORM + '" target="_blank" rel="noopener">./join</a>' +
+        '  </nav>' +
+        '</div>';
+
+    var button = title.querySelector(".menu-btn");
+    var nav = title.querySelector(".site-nav");
+    button.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
 }
 
+// The navigation now lives in the header; the old .navbar placeholder is emptied.
 function navBarLoad() {
-    var navBar = document.getElementsByClassName("navbar")[0]
-    navBar.innerHTML = `<nav class="navbar" role="navigation">\ 
-                            <ul class="main-menu">\ 
-                            <li class="menu-item has-dropdown" aria-haspopup="true">\ 
-                                <a href="./home.html">Home</a>\ 
-                                <ul class="dropdown-menu">\ 
-                                <li class="submenu-item"><a href="./home.html#whoweare">Who We Are</a></li>\ 
-                                <li class="submenu-item"><a href="./home.html#awards">Awards</a></li>\ 
-                                <li class="submenu-item"><a href="./home.html#events">Events</a></li>\ 
-                                </ul>\ 
-                            </li>\ 
-                                
-                            <li class="menu-item has-dropdown" aria-haspopup="true">\ 
-                                <a href="#">Freshmen Guide</a>\ 
-                                <ul class="dropdown-menu">\ 
-                                <li class="submenu-item"><a href="./courses.html">Course Info</a></li>\ 
-                                <li class="submenu-item"><a href="./courses.html#APAISyll">Applied AI Syllabus</a></li>\ 
-                                <li class="submenu-item"><a href="./sourceaccess.html">Academic Source Guide</a></li>\ 
-                                <li class="submenu-item"><a href="./course helper.html">Course Selection Tool </a></li>\ 
-                                </ul>\ 
-                            </li>\ 
-                            <li class="menu-item has-dropdown" aria-haspopup="true">\ 
-                                <a href="./aisoc.html">AI Society</a>\ 
-                                <ul class="dropdown-menu">\ 
-                                <li class="submenu-item"><a href="./aisoc.html">The Exco Team</a></li>\ 
-                                </ul>\ 
-                            </li>\ 
-                            <li class="menu-item"><a href="./faq.html">FAQs</a></li>\ 
-                            <li class="menu-item"><a href="links.html">Links</a></li>\ 
-                            <li class="menu-item"><a href="#">More Coming Soon!</a></li>\ 
-                            </ul>\ 
-                            <!-- AI Resources in HKU -->
-                            
-                        </nav>`
-
-
-
-
-
-
+    var navBar = document.getElementsByClassName("navbar")[0];
+    if (navBar) navBar.innerHTML = "";
 }
 
+function footerLoad() {
+    var container = document.querySelector(".container") || document.body;
+    if (container.querySelector(".statusbar")) return;
+    var footer = document.createElement("footer");
+    footer.className = "statusbar";
+    footer.innerHTML =
+        '<span class="mode">NORMAL</span>' +
+        '<span class="branch">⎇ main</span>' +
+        '<span class="file"></span>' +
+        '<span class="spacer"></span>' +
+        '<nav aria-label="Footer">' +
+        '  <a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">instagram</a>' +
+        '  <a href="mailto:aisoc@connect.hku.hk">aisoc@connect.hku.hk</a>' +
+        '  <a href="./faq.html">faq</a>' +
+        '  <a href="./links.html">links</a>' +
+        '</nav>' +
+        '<span class="copy">© ' + new Date().getFullYear() + ' HKU AI Society · utf-8</span>';
+    footer.querySelector(".file").textContent = currentPage();
+    container.appendChild(footer);
+}

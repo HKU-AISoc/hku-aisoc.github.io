@@ -1,253 +1,232 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HKU AIS</title>
+  <meta name="description" content="HKU Artificial Intelligence Society: a student community bridging students, faculty and the world of AI.">
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    /* ---------- Hero ---------- */
+    .hero h1 { margin: 14px 0 0; }
+    .hero h1 .nw { white-space: nowrap; }
+    .hero .sub { max-width: 760px; margin: 22px 0 30px; color: var(--soft); font-size: 17px; }
+    .hero .sub b { color: var(--text); font-weight: 500; }
 
-  <script>
-  </script>
+    .neofetch { margin-top: 48px; }
+    .neo { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
+    .neo img { width: 100%; filter: drop-shadow(0 0 24px rgba(255, 112, 173, 0.25)); }
+    .neo dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; }
+    .neo .who { grid-column: 1 / -1; font-weight: 700; }
+    .neo .rule { grid-column: 1 / -1; color: var(--dim); overflow: hidden; white-space: nowrap; }
+    .neo dt { color: var(--blue); font-weight: 700; }
+    .neo dd { margin: 0; }
+    .swatches { grid-column: 1 / -1; display: flex; margin-top: 14px; }
+    .swatches i { width: 28px; height: 16px; }
 
+    /* ---------- About ---------- */
+    .intro { max-width: 820px; color: var(--soft); font-size: 16px; }
+    .files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .files h3::before { content: "# "; color: var(--pink); }
+    .files p { color: var(--soft); }
+
+    /* ---------- Award ---------- */
+    .award .win-body { display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center; }
+    .award img { display: block; border-radius: 6px; border: 1px solid var(--line); }
+    .award dl { margin: 14px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; }
+    .award dt { color: var(--blue); }
+    .award dd { margin: 0; }
+    .award h3 { font-size: clamp(20px, 2.4vw, 28px); margin: 12px 0 0; }
+
+    /* ---------- Join ---------- */
+    .join ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; }
+    .join li { margin: 0; }
+    .join li a,
+    .join li a:link,
+    .join li a:visited { display: grid; grid-template-columns: 40px 280px 1fr; gap: 8px; padding: 10px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+    .join li a:hover { background: rgba(255, 255, 255, 0.06); }
+    .join li a:hover .k { color: var(--pink); }
+    .join .k, .join .note { color: var(--dim); }
+
+    @media (max-width: 960px) {
+      .files { grid-template-columns: 1fr; }
+      .neo, .award .win-body { grid-template-columns: 1fr; }
+      .neo img { max-width: 150px; }
+      .award img { max-width: 220px; }
+      .join li a,
+      .join li a:link,
+      .join li a:visited { grid-template-columns: 32px 1fr; }
+      .join .note { grid-column: 2; }
+    }
+
+    @media (max-width: 600px) {
+      .neo dl, .award dl { grid-template-columns: 1fr; gap: 0; }
+      .neo dd { margin-bottom: 6px; }
+      .neo img { max-width: 110px; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  .welcomeCard {
-    margin: 30px;
-    border-color: #FFFFFF;
-    background-color: #888888;
-    border-width: 3px;
-    border-radius: 5px;
-    border-style: solid;
-  }
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-  .imageHolder{
-    text-align: center;
-    margin:20px;
-  }
-
-  .eventImages {
-    margin: 10px;
-    border-radius: 10px;
-  }
-
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .eventDescription {
-    margin: 0;
-  }
-
-  .eventImageHolder {
-    text-align: center;
-    border-style: solid;
-    border-width: 3px;
-    border-color: #888888;
-    border-radius: 25px;
-  }
-
-
-  .ExcoInfo {
-    margin: 20px;
-  }
-
-  .ExcosDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .awardDisplay {
-    text-align: center;
-    margin: 20px auto 40px;
-  }
-
-  .awardImage {
-    max-width: min(85%, 560px);
-    height: auto;
-    border-radius: 10px;
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content">
 
-    <div class="content">
-      <h1 style="text-align: center;">Welcome to HKU Artificial Intelligence Society!</h1>
-      <div class="infoCardContainer">
-        <div class="infoCard" style="width: 80%; margin:auto;">
-          <h3>New to AI? AI enjoyers? Technical enthusiasts?</h3>
-          <p>No worries! We got you all covered! Let's explore the world of AI together!</p>
+      <!-- ===== Hero ===== -->
+      <div class="hero">
+        <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat welcome.txt</div>
+        <h1>Welcome to HKU<br><span class="pink">Artificial Intelligence</span> <span class="nw">Society<span class="cur" aria-hidden="true"></span></span></h1>
+        <p class="sub">New to AI? AI enjoyers? Technical enthusiasts? <b>No worries, we've got you all covered.</b> Let's explore the world of AI together!</p>
+        <div class="actions">
+          <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">$ ./join --member</a>
+          <a class="btn ghost" href="./courses.html">$ cd freshmen-guide/</a>
+        </div>
+
+        <div class="win neofetch">
+          <div class="win-bar">aisoc@hku: ~ — neofetch</div>
+          <div class="win-body neo">
+            <img src="../images/AIS_logo.png" alt="HKU AI Society logo">
+            <dl>
+              <div class="who"><span class="pink">aisoc</span>@<span class="blue">hku</span></div>
+              <div class="rule">-------------------------------</div>
+              <dt>Name</dt><dd>HKU Artificial Intelligence Society</dd>
+              <dt>Founded</dt><dd>2023, by BASc (Applied AI) students</dd>
+              <dt>Mission</dt><dd>Bridge students, faculty and the world of AI</dd>
+              <dt>Open to</dt><dd>All majors and backgrounds</dd>
+              <dt>Events</dt><dd>Talks, exhibitions, mentoring, competitions, socials</dd>
+              <dt>Awards</dt><dd>Excellence Award for Community Engagement</dd>
+              <dt>Contact</dt><dd>aisoc@connect.hku.hk · @hku.ai.soc</dd>
+              <div class="swatches" aria-hidden="true"><i style="background:hsl(333,100%,18%)"></i><i style="background:hsl(333,100%,72%)"></i><i style="background:#000"></i><i style="background:hsl(207,100%,64%)"></i><i style="background:hsl(219,100%,18%)"></i><i style="background:#3cd3f5"></i><i style="background:#f7b733"></i></div>
+            </dl>
+          </div>
         </div>
       </div>
-      <h2 id="whoweare"> Who we are </h2>
-        <p>Founded in 2023 by BASc (Applied AI) students, HKU AI Society is a community building the bridge between
-          students, faculty and the world of AI.</p>
-        <div class="infoCardContainer">
-          <div class="infoCard">
-            <h3>We Welcome</h3>
-            <p>We strive to build connections among all stuents and form a community passionate on AI. Students from all
-              majors and backgrounds welcomed!</p>
-          </div>
-          <div class="infoCard">
-            <h3>We Inspire</h3>
-            <p>We provide events, both casual and technical, in hopes to share idea and insights between every student.
-            </p>
-          </div>
-          <div class="infoCard">
-            <h3>We Pioneer</h3>
-            <p>Founded in 2023, our society features novel events, and promote novel ideas. We wish to spread our
-              passion of AI to other students! </p>
-          </div>
 
-        </div>
-
-        <h2 id="awards"> Awards </h2>
-
-        <div class="awardDisplay">
-          <img class="awardImage" src="../images/award_excellence.png" alt="Excellence Award for Community Engagement">
-        </div>
-
-
-
-        <h2 id="events"> Previous Events </h2>
-
-        <p>Our society offers a blend of various activities for different types of people, whether you are academically
-          focused or just want to have fun, there will be an event that you will enjoy!</p>
-
-        <div class="eventsDisplay">
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_exhibition.jpg">
-            <p class="eventDescription">Exhibition 2026</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_career_mentoring.jpg">
-            <p class="eventDescription">Career Mentoring</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_aiso_minimax.png">
-            <p class="eventDescription">AISO×MiniMax</p>
-          </div>
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_exhi.jpeg">
-            <p class="eventDescription">Exhibition 2025</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_anndin1.JPG">
-            <p class="eventDescription">Annual Dinner 2025</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <div>
-              <img class="eventImages images" src="../images/events_2425_tamee.jpeg">
-              <img class="eventImages images" src="../images/events_2425_tamee_cere.jpeg">
+      <!-- ===== Who we are ===== -->
+      <section id="whoweare">
+        <div class="cmd">cat about/*.md</div>
+        <h2 class="md-h">Who we are</h2>
+        <p class="intro">Founded in 2023 by BASc (Applied AI) students, HKU AI Society is a community building the bridge between students, faculty and the world of AI.</p>
+        <div class="files">
+          <div class="win">
+            <div class="win-bar">welcome.md</div>
+            <div class="win-body">
+              <h3>We Welcome</h3>
+              <p>We strive to build connections among all students and form a community passionate about AI. Students from all majors and backgrounds are welcome!</p>
             </div>
-            <p class="eventDescription">Digital Twin Competition</p>
           </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_superpass.jpeg">
-            <p class="eventDescription">Superpass</p>
-          </div>
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_oday.jpeg">
-            <p class="eventDescription">Orientation Day</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_ocamp.jpeg">
-            <p class="eventDescription">Orientation Camp</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_prof_yu.jpeg">
-            <p class="eventDescription">Technical Talk</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2324_exhi.jpeg">
-            <p class="eventDescription">Exhibition 2024</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <div>
-              <img class="eventImages images" src="../images/events_2324_nvda_talk0.jpeg">
-              <img class="eventImages images" src="../images/events_2324_nvda_talk1.jpeg">
+          <div class="win">
+            <div class="win-bar">inspire.md</div>
+            <div class="win-body">
+              <h3>We Inspire</h3>
+              <p>We provide events, both casual and technical, in hopes of sharing ideas and insights between every student.</p>
             </div>
-            <p class="eventDescription">Talk from Nvidia</p>
           </div>
-
-
-
-
+          <div class="win">
+            <div class="win-bar">pioneer.md</div>
+            <div class="win-body">
+              <h3>We Pioneer</h3>
+              <p>Founded in 2023, our society features novel events and promotes novel ideas. We wish to spread our passion for AI to other students!</p>
+            </div>
+          </div>
         </div>
-      <!-- <h3> Upcoming Events </h3>
+      </section>
 
-      <div class="eventsDisplay">
+      <!-- ===== Awards ===== -->
+      <section id="awards">
+        <div class="cmd">ls -l awards/</div>
+        <h2 class="md-h">Awards</h2>
+        <div class="win award">
+          <div class="win-bar">awards/excellence_community_engagement.png</div>
+          <div class="win-body">
+            <img src="../images/award_excellence_web.jpg" alt="Excellence Award for Community Engagement certificate" loading="lazy">
+            <div>
+              <span class="badge">✔ AWARDED</span>
+              <h3>Excellence Award for Community Engagement</h3>
+              <dl>
+                <dt>issuer</dt><dd>Sustainability Impact for SDGs</dd>
+                <dt>holder</dt><dd>HKU AI Society</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <!-- ===== Events ===== -->
+      <section id="events">
+        <div class="cmd">ls events/ <span class="dim">--sort=date --reverse</span></div>
+        <h2 class="md-h">Previous events</h2>
+        <p class="intro">Our society offers a blend of various activities for different types of people: whether you are academically focused or just want to have fun, there will be an event that you will enjoy!</p>
+        <div class="flags" role="group" aria-label="Filter events by academic year">
+          <button type="button" class="on" data-filter="all">--all</button>
+          <button type="button" data-filter="2526">--year=2025-26</button>
+          <button type="button" data-filter="2425">--year=2024-25</button>
+          <button type="button" data-filter="2324">--year=2023-24</button>
+        </div>
 
-        <div class="imageHolder">
-          <img class="images" src="../images/AISoc Orientation.png">
-          <h4>Orientation Series 2025</h4>
-        </div> -->
-        
-      </div>
+        <div class="grid">
+          <figure class="shot" data-year="2526"><div class="fname">exhibition_2026.jpg</div><div class="media"><img src="../images/events_2526_exhibition.jpg" alt="Multimodal AI Exhibition 2026" loading="lazy"></div><figcaption><b>Exhibition 2026</b><span>25-26</span></figcaption></figure>
+          <figure class="shot" data-year="2526"><div class="fname">career_mentoring.jpg</div><div class="media"><img src="../images/events_2526_career_mentoring.jpg" alt="Career Mentoring session" loading="lazy"></div><figcaption><b>Career Mentoring</b><span>25-26</span></figcaption></figure>
+          <figure class="shot" data-year="2526"><div class="fname">aiso_x_minimax.jpg</div><div class="media"><img src="../images/events_2526_aiso_minimax_web.jpg" alt="AISO × MiniMax booth" loading="lazy"></div><figcaption><b>AISO×MiniMax</b><span>25-26</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">exhibition_2025.jpg</div><div class="media"><img src="../images/events_2425_exhi.jpeg" alt="AI Exhibition 2025" loading="lazy"></div><figcaption><b>Exhibition 2025</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">annual_dinner_2025.jpg</div><div class="media"><img src="../images/events_2425_anndin1_web.jpg" alt="Annual Dinner 2025 group photo" loading="lazy"></div><figcaption><b>Annual Dinner 2025</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">digital_twin_competition/</div><div class="media"><img src="../images/events_2425_tamee.jpeg" alt="Digital Twin Competition" loading="lazy"><img src="../images/events_2425_tamee_cere.jpeg" alt="Digital Twin Competition ceremony" loading="lazy"></div><figcaption><b>Digital Twin Competition</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">superpass.jpg</div><div class="media"><img src="../images/events_2425_superpass.jpeg" alt="Superpass" loading="lazy"></div><figcaption><b>Superpass</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">orientation_day.jpg</div><div class="media"><img src="../images/events_2425_oday.jpeg" alt="Orientation Day" loading="lazy"></div><figcaption><b>Orientation Day</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">orientation_camp.jpg</div><div class="media"><img src="../images/events_2425_ocamp.jpeg" alt="Orientation Camp" loading="lazy"></div><figcaption><b>Orientation Camp</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2425"><div class="fname">technical_talk.jpg</div><div class="media"><img src="../images/events_2425_prof_yu.jpeg" alt="Technical Talk" loading="lazy"></div><figcaption><b>Technical Talk</b><span>24-25</span></figcaption></figure>
+          <figure class="shot" data-year="2324"><div class="fname">exhibition_2024.jpg</div><div class="media"><img src="../images/events_2324_exhi.jpeg" alt="Exhibition 2024" loading="lazy"></div><figcaption><b>Exhibition 2024</b><span>23-24</span></figcaption></figure>
+          <figure class="shot" data-year="2324"><div class="fname">nvidia_talk/</div><div class="media"><img src="../images/events_2324_nvda_talk0.jpeg" alt="Talk from Nvidia" loading="lazy"><img src="../images/events_2324_nvda_talk1.jpeg" alt="Talk from Nvidia audience" loading="lazy"></div><figcaption><b>Talk from Nvidia</b><span>23-24</span></figcaption></figure>
+        </div>
+      </section>
 
-    </div>
+      <!-- ===== Join ===== -->
+      <section>
+        <div class="cmd">./join.sh</div>
+        <h2 class="md-h">Join us</h2>
+        <div class="win join">
+          <div class="win-bar">join.sh</div>
+          <div class="win-body">
+            <div><span class="pink">?</span> Curious about AI? Pick an option to get started:</div>
+            <ol>
+              <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[1]</span><b>Membership application</b><span class="note"># every HKU student is welcome ↗</span></a></li>
+              <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[2]</span><b>Instagram</b><span class="note"># @hku.ai.soc ↗</span></a></li>
+              <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[3]</span><b>Email</b><span class="note"># aisoc@connect.hku.hk</span></a></li>
+              <li><a href="./faq.html"><span class="k">[4]</span><b>FAQs</b><span class="note"># membership fee, events and more</span></a></li>
+            </ol>
+          </div>
+        </div>
+      </section>
 
-
-
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 
+  <script>
+    // Event filter by academic year
+    document.querySelectorAll('[data-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        var f = btn.dataset.filter;
+        document.querySelectorAll('.shot').forEach(function (card) {
+          card.hidden = f !== 'all' && card.dataset.year !== f;
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>
