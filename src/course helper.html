@@ -33,11 +33,13 @@
             margin: 0 0 16px;
         }
 
+        /* Body size, with its own measure (ch is worked out at this element's 16px) */
         .instructions .disclaimer {
+            max-width: 68ch;
             margin: 0;
             padding: 2px 0 2px 14px;
             border-left: 3px solid var(--amber);
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1.65;
         }
 
@@ -321,10 +323,17 @@
         }
 
         /* The grid needs 8 x 112px + 7 x 8px = 952px. Up to ~1100px the columns are narrow,
-           so the course blocks use a slightly smaller size there. */
+           so the course blocks use a slightly smaller size and side padding there, and the
+           invalid ✗ sits closer to the edge so it keeps a clear gap from the course code. */
         @container (min-width: 952px) and (max-width: 1099.98px) {
             .course-block {
                 --code: 14px;
+                padding-inline: 7px;
+                font-size: 13px;
+            }
+
+            .course-block.invalid::after {
+                right: 3px;
                 font-size: 13px;
             }
         }
@@ -537,7 +546,7 @@
                 <ul class="legend" aria-label="Legend">
                     <li><i class="aicore" aria-hidden="true"></i>AI core</li>
                     <li><i class="aiconc" aria-hidden="true"></i>AI concentration</li>
-                    <li><i class="freeelec" aria-hidden="true"></i>Free elective</li>
+                    <li><i class="freeelec" aria-hidden="true"></i>free elective</li>
                     <li><i class="bascLangCC" aria-hidden="true"></i>BASc / language / CC</li>
                     <li><i class="prereq" aria-hidden="true"></i>prerequisite (while dragging)</li>
                     <li><i class="invalid" aria-hidden="true"></i>invalid</li>

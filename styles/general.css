@@ -37,6 +37,7 @@
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
 
+  --measure: 66ch; /* comfortable line length for prose */
   --max: 1200px;
   --radius: 10px;
   --header-h: 60px;
@@ -816,17 +817,13 @@ section {
   color: var(--green);
 }
 
-.menu-list .k,
-.menu-list .note {
+.menu-list .k {
   color: var(--dim);
 }
 
 .menu-list .note {
-  overflow-wrap: anywhere;
-}
-
-.menu-list .note.addr {
   color: var(--soft);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 960px) {
@@ -974,7 +971,14 @@ section {
   .site-nav .btn {
     align-self: stretch;
     justify-content: center;
+    min-height: 40px;
     margin: 10px 0 0;
+  }
+
+  /* Comfortable tap targets */
+  .flags button {
+    min-height: 40px;
+    padding: 9px 14px;
   }
 }
 
@@ -999,6 +1003,16 @@ section {
   .win-body,
   .infoCard {
     padding: 18px 16px;
+  }
+
+  /* Keep section headings clearly larger than card titles on phones */
+  .content > h2,
+  .md-h {
+    font-size: clamp(25px, 6.5vw, 32px);
+  }
+
+  .infoCard h2 {
+    font-size: 19px;
   }
 
   /* Keep the footer on one row on phones */
