@@ -36,7 +36,11 @@ function topBarLoad() {
     var section = navSection(currentPage());
     var on = function (name) { return section === name ? ' class="active" aria-current="page"' : ""; };
 
+    var main = document.querySelector("main.content");
+    if (main && !main.id) main.id = "main";
+
     title.innerHTML =
+        (main ? '<a class="skip" href="#' + main.id + '">skip to content</a>' : '') +
         '<div class="header-in">' +
         '  <a class="brand" href="./home.html" aria-label="HKU AI Society home">' +
         '    <img src="../images/AIS_logo.png" alt="">' +
@@ -75,9 +79,26 @@ function topBarLoad() {
 
     var button = title.querySelector(".menu-btn");
     var nav = title.querySelector(".site-nav");
+    var close = function () {
+        nav.classList.remove("open");
+        button.setAttribute("aria-expanded", "false");
+    };
     button.addEventListener("click", function () {
         var open = nav.classList.toggle("open");
         button.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    // Close the mobile menu after choosing a link, on Escape, or on a tap outside the header.
+    nav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) close();
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+            close();
+            button.focus();
+        }
+    });
+    document.addEventListener("click", function (e) {
+        if (!title.contains(e.target)) close();
     });
 }
 

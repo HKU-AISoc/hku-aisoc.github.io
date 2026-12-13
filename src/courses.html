@@ -1,701 +1,563 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HKU AIS</title>
-    <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HKU AIS</title>
+  <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+  <link rel="stylesheet" href="../styles/general.css">
+  <script src="../modules/toploader.js"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+  <style>
+    /* ---------- Intro ---------- */
+    .hero h1 { margin: 14px 0 0; }
+    .hero .sub { max-width: 760px; margin: 22px 0 14px; color: var(--soft); font-size: 17px; }
+    .hero .sub b { color: var(--text); font-weight: 500; }
+    .hero .intro { max-width: 760px; margin: 0 0 6px; color: var(--soft); font-size: 16px; }
+    .hero .tip { margin: 0; color: var(--soft); font-size: 14px; }
+    .hero .tip kbd { color: var(--text); }
 
-    <script src="../modules/toploader.js"></script>
+    /* ---------- ls courses/ ---------- */
+    .ls { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0 0 28px; font-size: 14px; }
+    .ls a,
+    .ls a:link,
+    .ls a:visited { color: var(--blue); text-decoration: none; }
+    .ls a.dir,
+    .ls a.dir:link,
+    .ls a.dir:visited { color: var(--pink); font-weight: 700; }
+    .ls a:hover { color: var(--pink); text-decoration: underline; }
 
+    /* ---------- Course cards ---------- */
+    /* Two balanced columns (reading order runs down each column), so cards keep their natural height
+       and the odd card count leaves no empty cell. */
+    .courses { columns: 2; column-gap: 18px; }
+    .courses > .course { break-inside: avoid; margin: 0 0 18px; }
+    .course-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin: 0 0 12px; }
+    .course-head h2 { margin: 0; }
+    /* Rename note sits on its own row under the code + tag, indented to line up with the code after the "# " prefix */
+    .course-head .renamed { flex: 0 0 100%; margin: -2px 0 0; padding-left: 1.69em; color: var(--soft); font-size: 14px; }
+    .course .note { margin: 0 0 12px; color: var(--soft); font-size: 14px; }
+    .note b { color: var(--amber); font-weight: 700; }
 
-    <script>
-    </script>
+    .meters { display: grid; grid-template-columns: max-content 1fr; gap: 0 14px; margin: 0 0 6px; font-size: 14px; }
+    .meters dt { color: var(--soft); }
+    .meters dd { margin: 0; white-space: nowrap; }
+    .meters b { display: inline-block; min-width: 3ch; margin-right: 8px; color: var(--text); }
+    .bar { color: var(--dim); letter-spacing: 1px; }
+    .bar i { font-style: normal; }
+    .bar.d i { color: var(--pink); }
+    .bar.w i { color: var(--blue); }
+    .bar i.over { color: var(--amber); }
 
+    .lbl { margin: 20px 0 6px; font-size: 14px; color: var(--text); }
+    .lbl span { display: inline-block; width: 1.6em; color: var(--pink); }
+    .lbl.why span { color: var(--blue); }
+    .course ul { margin: 0; padding-left: 1.6em; color: var(--soft); font-size: 14px; }
+    .course ul.why li::marker { color: var(--blue); }
+
+    /* ---------- Syllabus tracks ---------- */
+    #APAISyll .intro { max-width: 820px; color: var(--soft); font-size: 16px; }
+    .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+    .tracks > .win:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .track h3::before { content: "# "; color: var(--pink); }
+    .track p { color: var(--soft); }
+    .track .k { color: var(--blue); font-weight: 700; }
+    .track .route { margin: 0 0 8px; padding: 8px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: var(--cyan); font-size: 14px; }
+    .track .route + p:not(.route) { margin-top: 16px; }
+    .arr { color: var(--dim); }
+    .track .note { margin: 18px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 14px; }
+
+    @media (max-width: 860px) {
+      .courses { columns: 1; }
+      .tracks { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .ls { gap: 0 16px; }
+      .ls a { padding: 6px 0; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-    .infoCard {
-        width: 80%;
-        margin: 24px auto;
-
-    }
-
-    .half-width {
-        width: 45%;
-    }
-
-    .flex-container {
-        display: flex;
-        flex-wrap: wrap;
-        margin-top: 10px;
-    }
-
-    .comments-and-info {
-        margin-left: 10px;
-    }
-</style>
-
 
 <body onload="loadModules()">
 
-    <div class="container">
+  <div class="container">
 
-        <div id="title">
-            <!-- Go check toploader.js -->
+    <div id="title">
+      <!-- Header: see modules/toploader.js -->
+    </div>
+
+    <div class="navbar">
+      <!-- Navigation now lives in the header -->
+    </div>
+
+    <main class="content">
+
+      <!-- ===== Intro ===== -->
+      <div class="hero">
+        <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ cat README.md</div>
+        <h1>Course Selection <span class="nw">Tips<span class="cur" aria-hidden="true"></span></span></h1>
+        <p class="sub"><b>Course selection can be hard!</b> But AI Soc got your back!</p>
+        <p class="intro">Here are some info on each course from people who have walked your path</p>
+        <p class="tip"><span class="amber">Tip :</span> press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>F</kbd> to find the course you need</p>
+        <p class="see-also"><span class="dim">see also:</span> <a href="./course%20helper.html">course-selection-tool</a> <span class="dim">·</span> <a href="./sourceaccess.html">academic-source-guide</a></p>
+      </div>
+
+      <!-- ===== Courses ===== -->
+      <section aria-label="Courses">
+        <div class="cmd">ls courses/</div>
+        <nav class="ls" aria-label="Jump to a course">
+          <a href="#APAI1001">APAI1001</a>
+          <a href="#COMP1117">COMP1117</a>
+          <a href="#MATH1013">MATH1013</a>
+          <a href="#MATH2014">MATH2014</a>
+          <a href="#STAT2601">STAT2601</a>
+          <a href="#COMP2113">COMP2113</a>
+          <a href="#COMP2119">COMP2119</a>
+          <a href="#STAT2602">STAT2602</a>
+          <a href="#COMP2120">COMP2120</a>
+          <a href="#STAT3600">STAT3600</a>
+          <a href="#MATH3904">MATH3904</a>
+          <a href="#STAT3612">STAT3612</a>
+          <a href="#COMP3340">COMP3340</a>
+          <a href="#BASC9001">BASC9001</a>
+          <a href="#STAT1016">STAT1016</a>
+          <a href="#BASC9002">BASC9002</a>
+          <a href="#CAES1000">CAES1000</a>
+          <a href="#CAES9821">CAES9821</a>
+          <a href="#CSCI9001">CSCI9001</a>
+          <a class="dir" href="#APAISyll">applied-ai-syllabus/</a>
+        </nav>
+
+        <div class="courses">
+
+          <article class="infoCard course" id="APAI1001">
+            <header class="course-head"><h2>APAI1001</h2><span class="tag">Sem 1 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>2/7</b> <span class="bar d" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>2/7</b> <span class="bar w" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Ask Yuan Cao more questions if you don't understand</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic machine algorithms, Intro to Bayesian Statistics</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="COMP1117">
+            <header class="course-head"><h2>COMP1117</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>2/7</b> <span class="bar d" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>For mid-term pay attention to details</li>
+              <li>Finals will have some out syll algorithm questions</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic Python, the language you most likely is going to use for AI</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="MATH1013">
+            <header class="course-head"><h2>MATH1013</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Wolfram Alpha can be your friend</li>
+              <li>Drill more on questions</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic Calculus and mathematics</li>
+              <li>Complex numbers : Signal processing, Math</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="MATH2014">
+            <header class="course-head"><h2>MATH2014</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>2/7</b> <span class="bar d" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Wolfram alpha will still be your friend</li>
+              <li>Think more on 3D space</li>
+              <li>Linear algebra are arrows in a high dimensional space</li>
+              <li>Do more questions</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic multivariate calculus and linear algebra</li>
+              <li>multivariate calculus : Used in 2601, multivariate distribution (Bayesian statistics for AI)</li>
+              <li>Linear algebra : vectors and matrices used in neural networks and transformers</li>
+              <li>vectors in AI becomes "meaning" of information</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="STAT2601">
+            <header class="course-head"><h2>STAT2601</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>5/7</b> <span class="bar d" aria-hidden="true">[<i>█████</i>░░]</span></dd>
+              <dt>Workload:</dt><dd><b>8/7</b> <span class="bar w" aria-hidden="true">[<i>███████</i>]<i class="over" title="over the scale">█</i></span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Be mature, listen to and follow Dr. Wat's instructions</li>
+              <li>Be active in forums, don't be afraid to ask</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic probability theory (useful for Bayesian models) and buildup for statistics</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="COMP2113">
+            <header class="course-head"><h2>COMP2113</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>2/7</b> <span class="bar w" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Self learning course, be self disciplined</li>
+              <li>Plan ahead for the group project</li>
+              <li>Finals will have some out syll algorithm questions</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Learn C++, understand very basic programming and how functions actually work. e.g. A Python function of sort() actually has a lot of things going on behind the scenes</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="COMP2119">
+            <header class="course-head"><h2>COMP2119</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Finals will have some questions that require thinking out of the box and devising an algorithm</li>
+              <li>Doing Leetcode on a daily basis can help a bit</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Learn algorithms, understand the programs you make are fast and storage efficient or not.</li>
+              <li>Important to make algorithms that are fast and space efficient in real products. (An online software may be used by millions of people per day)</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="STAT2602">
+            <header class="course-head"><h2>STAT2602</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Ask more questions from the professor, since you may not understand the concept when you first listened to it</li>
+              <li>The exam is more about knowing how to apply formula, with only one question about theoretically proving something</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Learn about statistics (different from STAT2601)</li>
+              <li>How to extract information from sets of data, so that you can make predictions later on</li>
+              <li>Foundational information on linear regression.</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="COMP2120">
+            <header class="course-head"><h2>COMP2120</h2><span class="tag">Sem 2 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>2/7</b> <span class="bar d" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Be careful when dealing with machine code avoid typos</li>
+              <li>Better to ideate the whole pipeline before writing hexadecimal machine code</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Learn how computer works in terms of its hardware.</li>
+              <li>Understand better on computer specifications.</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="STAT3600">
+            <header class="course-head"><h2>STAT3600</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>3/7</b> <span class="bar d" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Beware when calculating confidence interval</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>The simple neural network is basically doing a lot of linear regressions, but with a twist in between</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="MATH3904">
+            <header class="course-head"><h2>MATH3904</h2><span class="tag">Sem 1 only</span><p class="renamed">(Now changes to MATH3900)</p></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Suggest to learn linear algebra before taking this course or you will have a hard time understanding the terms</li>
+              <li>The math content at MATH2014 is not enough</li>
+              <li>Need more theoretical knowledge and understanding on mathematics</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>AI is about optimising the output</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="STAT3612">
+            <header class="course-head"><h2>STAT3612</h2><span class="tag">Sem 1 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>3/7</b> <span class="bar d" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Coming Soon</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Teaches the fundamentals of AI, useful in subsequent courses</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="COMP3340">
+            <header class="course-head"><h2>COMP3340</h2><span class="tag">Sem 2 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>4/7</b> <span class="bar d" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>2/7</b> <span class="bar w" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>For the group AI paper presentation, have more visuals to easily show what the paper is talking about</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Teaches all the conventional AI algorithms, what techniques they have used to make it do their jobs.</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="BASC9001">
+            <header class="course-head"><h2>BASC9001</h2><span class="tag">Sem 1 only</span></header>
+            <p class="note"><b>Note:</b> The course syllabus and staff has changed significantly recently</p>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>5/7</b> <span class="bar d" aria-hidden="true">[<i>█████</i>░░]</span></dd>
+              <dt>Workload:</dt><dd><b>4/7</b> <span class="bar w" aria-hidden="true">[<i>████</i>░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Teaches about philosophical ways of how different people think differently</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>How to see things from other peoples' point of view</li>
+              <li>To know that thinking styles will differ a lot between people</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="STAT1016">
+            <header class="course-head"><h2>STAT1016</h2><span class="tag">Sem 2 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>3/7</b> <span class="bar d" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>2/7</b> <span class="bar w" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Learn to use Excel effectively and some analysis techniques for project</li>
+              <li>Having some knowledge of confusion matrix and statistics can be helpful</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Basic ideas in Data Science</li>
+              <li>Some topics will show up again in STAT2602</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="BASC9002">
+            <header class="course-head"><h2>BASC9002</h2><span class="tag">Sem 1 only</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>3/7</b> <span class="bar d" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>6/7</b> <span class="bar w" aria-hidden="true">[<i>██████</i>░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Teaches you how to do a group project, then act like you are having a start-up and make a prototype of the product. Pitch it to fellow students and</li>
+              <li>Have more friends in this course and group project, good luck!</li>
+              <li>Know more people from other majors, group formation requires students from different majors</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>To learn how to work with other people from different backgrounds</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="CAES1000">
+            <header class="course-head"><h2>CAES1000</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>2/7</b> <span class="bar d" aria-hidden="true">[<i>██</i>░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>3/7</b> <span class="bar w" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Have a clear structure of the essay and follow the citation requirements</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Makes you know how to write an academic essay properly (useful for Common Core courses)</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="CAES9821">
+            <header class="course-head"><h2>CAES9821</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>3/7</b> <span class="bar d" aria-hidden="true">[<i>███</i>░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>5/7</b> <span class="bar w" aria-hidden="true">[<i>█████</i>░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Write a consultancy report and do a consultant presentation</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Useful if you go to become a consultant later on</li>
+            </ul>
+          </article>
+
+          <article class="infoCard course" id="CSCI9001">
+            <header class="course-head"><h2>CSCI9001</h2><span class="tag">Sem 1 and 2</span></header>
+            <dl class="meters">
+              <dt>Difficulty:</dt><dd><b>1/7</b> <span class="bar d" aria-hidden="true">[<i>█</i>░░░░░░]</span></dd>
+              <dt>Workload:</dt><dd><b>1/7</b> <span class="bar w" aria-hidden="true">[<i>█</i>░░░░░░]</span></dd>
+            </dl>
+            <h3 class="lbl tips"><span aria-hidden="true">&gt;</span>Seniors' Suggestions &amp; Comments</h3>
+            <ul class="tips">
+              <li>Group with your friends for tutorials</li>
+            </ul>
+            <h3 class="lbl why"><span aria-hidden="true">?</span>Why do I need to learn this</h3>
+            <ul class="why">
+              <li>Learn the correct Chinese so you show your ideas clearly in workplace</li>
+            </ul>
+          </article>
+
         </div>
+      </section>
 
-        <div class="navbar">
-            <!-- Go check toploader.js -->
-        </div>
+      <!-- ===== Applied AI Syllabus ===== -->
+      <section id="APAISyll">
+        <div class="cmd">cat tracks/*.md</div>
+        <h2 class="md-h">The Applied AI Syllabus</h2>
+        <p class="intro">The Applied AI Syllabus consists of MATH, STAT, COMP courses, as well as APAI courses. At the start, you will be studying mostly theoretical and foundational knowledge, it is easy to lose a sense of direction.</p>
 
-
-        <div class="content">
-            <h1 style="text-align: center;">Course Selection Tips</h1>
-
-            <h2> Course selection can be hard! But AI Soc got your back!</h2>
-
-            <p style="margin: 10px 0">Here are some info on each course from people who have walked your path</p>
-            <p style="margin: 10px 0">Tip : press Ctrl/Cmd + F to find the course you need </p>
-
-
-            <div class="infoCardContainer">
-
-
-                <div class="infoCard">
-                    <h2>APAI1001</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 2/7</h4>
-                        <h4 class="half-width">Workload: 2/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Ask Yuan Cao more questions if you don't understand</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic machine algorithms, Intro to Bayesian Statistics</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>COMP1117</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 2/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>For mid-term pay attention to details</li>
-                            <li>Finals will have some out syll algorithm questions</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic Python, the language you most likely is going to use for AI</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>MATH1013</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Wolfram Alpha can be your friend</li>
-                            <li>Drill more on questions</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic Calculus and mathematics</li>
-                            <li>Complex numbers : Signal processing, Math</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>MATH2014</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 2/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Wolfram alpha will still be your friend</li>
-                            <li>Think more on 3D space</li>
-                            <li>Linear algebra are arrows in a high dimensional space</li>
-                            <li>Do more questions</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic multivariate calculus and linear algebra</li>
-                            <li>multivariate calculus : Used in 2601, multivariate distribution
-                                (Bayesian statistics for AI)</li>
-                            <li>Linear algebra : vectors and matrices used in neural networks and
-                                transformers</li>
-                            <li>vectors in AI becomes "meaning" of information</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>STAT2601</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 5/7</h4>
-                        <h4 class="half-width">Workload: 8/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Be mature, listen to and follow Dr. Wat's instructions</li>
-                            <li>Be active in forums, don't be afraid to ask</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic probability theory (useful for Bayesian models) and buildup
-                                for statistics</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>COMP2113</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 2/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Self learning course, be self disciplined</li>
-                            <li>Plan ahead for the group project</li>
-                            <li>Finals will have some out syll algorithm questions</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn C++, understand very basic programming and how functions actually work. e.g. A Python function of sort() actually has a lot of things going on behind the scenes</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>COMP2119</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Finals will have some questions that require thinking out of the box and devising an algorithm</li>
-                            <li>Doing Leetcode on a daily basis can help a bit</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn algorithms, understand the programs you make are fast and storage efficient or not. </li>
-                            <li>Important to make algorithms that are fast and space efficient in real products. (An online software may be used by millons of people per day)</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>STAT2602</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Ask more questions from the professor, since you may not understand the concept when you first listened to it</li>
-                            <li>The exam is more about knowing how to apply formula, with only one question about theoretically proving something</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn about statistics (different from STAT2601)</li>
-                            <li>How to extract information from sets of data, so that you can make predictions later on</li>
-                            <li>Foundational information on linear regression.</li>
-                            
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>COMP2120</h2>
-                    <h5 class="semester-info">Sem 2 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 2/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Be careful when dealing with machine code avoid typos</li>
-                            <li>Better to ideate the whole pipeline before writing hexidecimal machine code</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn how computer works in terms of its hardware.</li>
-                            <li>Understand better on computer specifications.</li>
-                            
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>STAT3600</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Beware when calculating confidence interval</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>The simple neural network is basically doing a lot of linear
-                                regressions, but with a twist in between</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>MATH3904 (Now changes to MATH3900)</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Suggest to learn linear algebra before taking this course or you
-                                will have a hard time understanding the terms</li>
-                            <li>The math content at MATH2014 is not enough</li>
-                            <li>Need more theoretical knowledge and understanding on mathematics
-                            </li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>AI is about optimising the output</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>STAT3612</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Coming Soon</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Teaches the fundamentals of AI, useful in subsequent courses</li>
-                        </ul>
-
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>COMP3340</h2>
-                    <h5 class="semester-info">Sem 2 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 4/7</h4>
-                        <h4 class="half-width">Workload: 2/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>For the group AI paper presentation, have more visuals to easily
-                                show what the paper is talking about</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Teaches all the conventional AI algorithms, what techniques they
-                                have used to make it do their jobs.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>BASC9001</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
-                    <h5 class="note">Note: The course syllabus and staff has changed significantly recently</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 5/7</h4>
-                        <h4 class="half-width">Workload: 4/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Teaches about philosophical ways of how different people think
-                                differently</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>How to see things from other peoples' point of view</li>
-                            <li>To know that thinking styles will differ a lot between people</li>
-
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>STAT1016</h2>
-                    <h5 class="semester-info">Sem 2 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 2/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn to use Excel effectively asnd some analysis techniques for project</li>
-                            <li>Having some knowledge of confusion matrix and statistics can be helpful</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Basic ideas in Data Science</li>
-                            <li>Some topics will show up again in STAT2602</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>BASC9002</h2>
-                    <h5 class="semester-info">Sem 1 only</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 6/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Teaches you how to do a group project, then act like you are having
-                                a start-up and make a prototype of the product. Pitch it to fellow students and</li>
-                            <li>Have more friends in this course and group project, good luck!</li>
-                            <li>Know more people from other majors, group formation requires
-                                students from different majors</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>To learn how to work with other people from different backgrounds</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>CAES1000</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 2/7</h4>
-                        <h4 class="half-width">Workload: 3/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Have a clear structure of the essay and follow the citation
-                                requirements</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Makes you know how to write an academic essay properly (useful for
-                                Common Core courses)</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>CAES9821</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 3/7</h4>
-                        <h4 class="half-width">Workload: 5/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Write a consultancy report and do a consultant presentation</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Useful if you go to become a consultant later on</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="infoCard">
-                    <h2>CSCI9001</h2>
-                    <h5 class="semester-info">Sem 1 and 2</h5>
-                    <div class="flex-container">
-                        <h4 class="half-width">Difficulty: 1/7</h4>
-                        <h4 class="half-width">Workload: 1/7</h4>
-                    </div>
-                    <div class="comments-and-info">
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Group with your friends for tutorials</li>
-                        </ul>
-                        <div style="margin-bottom:15px;margin-top:15px;">
-                            <i class="fa fa-puzzle-piece" aria-hidden="true"
-                                style="margin-right:6px;color:#ffffff;"></i>
-                            <h4 style="display:inline;">Why do I need to learn this</h4>
-                        </div>
-                        <ul style="margin-left: 20px;">
-                            <li>Learn the correct Chinese so you show your ideas clearly in workplace</li>
-                        </ul>
-                    </div>
-                </div>
+        <div class="tracks">
+          <div class="win track">
+            <div class="win-bar">tracks/math.md</div>
+            <div class="win-body">
+              <h3>The MATH Track</h3>
+              <p class="route">MATH1013 <span class="arr">→</span> MATH2014 <span class="arr">→</span> MATH3904 (Now changes to MATH3900)</p>
+              <p>Basic Mathematics Foundation <span class="arr">→</span> Multivariate Calculus &amp; Linear Algebra (Core Foundation for Mathematics) <span class="arr">→</span> How to apply the mathematics into theoretical optimisation</p>
+              <p><span class="k">Multivariable calculus</span> : For calculations &amp; theorising in Bayesian learning models</p>
+              <p><span class="k">Linear algebra</span> : Basically all models (MLP, Transformer, etc.) will have representation, and is calculated in linear algebra</p>
+              <p><span class="k">Optimisation</span> : How to make AI find the best / a good enough output?</p>
             </div>
+          </div>
 
-            <h2 id="APAISyll"> The Applied AI Syllabus </h2>
-            <p>The Applied AI Syllabus consists of MATH, STAT, COMP courses, as well as APAI courses. At the start, you
-                will be studying mostly theoretical and foundational knowledge, it is easy to lose a sense of direction.
-            </p>
-            <div class="infoCardContainer">
-                <div class="infoCard">
-                    <h2>The MATH Track</h2>
-                    <h5>MATH1013 → MATH2014 → MATH3904 (Now changes to MATH3900)</h5>
-                    <p>Basic Mathematics Foundation → Multivariate Calculus & Linear Algebra (Core Foundation for
-                        Mathematics) → How to apply the mathematics into theoretical optimisation</p>
-                    <p>Multivariable calculus : For calculations & theorising in Bayesian learning models</p>
-                    <p>Linear algebra : Basically all models (MLP, Transformer, etc.) will have representation, and is calculated in linear algebra</p>
-                    <p>Optimisation : How to make AI find the best / a good enough output?</p>
-
-                </div>
-
-                <div class="infoCard">
-                    <h2>The STAT Track</h2>
-                    <h5>MATH2014 → STAT2601 → STAT2602 → STAT3600 → STAT3612</h5>
-                    <p>Probability : Given a random variable with some distribution, what will the variable be?</p>
-                    <p>Statistics : Given the random variable outputs, what will the distribution be?</p>
-                    <p>Regression : Given a set of inputs and the corresponding outputs, what will the distribution be compared with the input?</p>
-                    <p>Statistical Learning : Using the regression formula, modify it, and you have statistical learning</p>
-                    <h4>Note : STAT3612 is only offered in Sem 1, and have a chain of pre-requisites, it is suggested to take STAT2601 no later than Y2S1 </h4>
-                </div>
-                <div class="infoCard">
-                    <h2>The COMP Track</h2>
-                    <h5>COMP1117 → COMP2113 → COMP2119 → COMP3340</h5>
-                    <h5>COMP1117 → COMP2120</h5>
-                    <p>Basic programming (Python) → More advanced programming (C++), Foundation on computer programming
-                        → Algorithms and how to make code efficient → Deep Learning</p>
-                    <p>Also how do computers work and calculate in the hardware</p>
-                    
-                    <h4>Note : Many courses related to AI and Computer Science have pre-requisite on COMP2113 or COMP2119. Take these courses ASAP</h4>
-                    <!-- Add Links to the comments on previous courses? -->
-                </div>
-                <div class="infoCard">
-                    <h2>The BASc Track</h2>
-                    <h5>BASC9001 → STAT1016 → BASC9002 </h5>
-                    <p>Interdiscipline : How people from others background may think</p>
-                    <p>Data Science : Basic idea of how to organise messy data into visible ideas/deductions</p>
-                    <p>Leadership : How to work with different people</p>
-                    <h4>Note : Since the BASc majors and courses are somewhat new, these courses and their content are succeptible to change</h4>
-                    <!-- <h6>Note : While the idea on this path is well intentioned, whether this path can help you change is up to your own judgement.</h6> -->
-                </div>
-                <div class="infoCard">
-                    <h2>Language Requirements and Common Core</h2>
-                    <h5>CAES1001 → CAES9821 → CSCI9001/CUND900X </h5>
-                    <p>Basic English in University → Somehow we need to learn the English for consultants → Chinese for
-                        when you have to explain stuff to others </p>
-                    <p>This path teaches you how to talk and write like a University student, and express your ideas clearly</p>
-                </div>
-                <!-- <div class="infoCard">
-                    <h2>Common Core (for APAI students)</h2>
-                    <h3>Coming Soon</h3>
-                    <p>Stay tuned</p>
-                    <h3>Take at least 1 course from each common core Area of Inquiry </h3>
-                    <p>Basically to make you well-rounded so that you can see world/social issues comprehensively</p>
-                    <p>CCST : </p>
-                    <p>CCHU : </p>
-                    <p>CCGL : </p>
-                    <p>CCCH : </p>
-                    <p>CCAI : </p>
-                </div>
-                <div class="infoCard">
-                    <h2>APAI and Concentration Courses</h2>
-                    <h3>Coming Soon</h3>
-                    <p>Stay tuned</p>
-                </div> -->
-
+          <div class="win track">
+            <div class="win-bar">tracks/stat.md</div>
+            <div class="win-body">
+              <h3>The STAT Track</h3>
+              <p class="route">MATH2014 <span class="arr">→</span> STAT2601 <span class="arr">→</span> STAT2602 <span class="arr">→</span> STAT3600 <span class="arr">→</span> STAT3612</p>
+              <p><span class="k">Probability</span> : Given a random variable with some distribution, what will the variable be?</p>
+              <p><span class="k">Statistics</span> : Given the random variable outputs, what will the distribution be?</p>
+              <p><span class="k">Regression</span> : Given a set of inputs and the corresponding outputs, what will the distribution be compared with the input?</p>
+              <p><span class="k">Statistical Learning</span> : Using the regression formula, modify it, and you have statistical learning</p>
+              <p class="note"><b>Note :</b> STAT3612 is only offered in Sem 1, and have a chain of pre-requisites, it is suggested to take STAT2601 no later than Y2S1</p>
             </div>
+          </div>
 
+          <div class="win track">
+            <div class="win-bar">tracks/comp.md</div>
+            <div class="win-body">
+              <h3>The COMP Track</h3>
+              <p class="route">COMP1117 <span class="arr">→</span> COMP2113 <span class="arr">→</span> COMP2119 <span class="arr">→</span> COMP3340</p>
+              <p class="route">COMP1117 <span class="arr">→</span> COMP2120</p>
+              <p>Basic programming (Python) <span class="arr">→</span> More advanced programming (C++), Foundation on computer programming <span class="arr">→</span> Algorithms and how to make code efficient <span class="arr">→</span> Deep Learning</p>
+              <p>Also how do computers work and calculate in the hardware</p>
+              <p class="note"><b>Note :</b> Many courses related to AI and Computer Science have pre-requisite on COMP2113 or COMP2119. Take these courses ASAP</p>
+              <!-- Add Links to the comments on previous courses? -->
+            </div>
+          </div>
+
+          <div class="win track">
+            <div class="win-bar">tracks/basc.md</div>
+            <div class="win-body">
+              <h3>The BASc Track</h3>
+              <p class="route">BASC9001 <span class="arr">→</span> STAT1016 <span class="arr">→</span> BASC9002</p>
+              <p><span class="k">Interdiscipline</span> : How people from others background may think</p>
+              <p><span class="k">Data Science</span> : Basic idea of how to organise messy data into visible ideas/deductions</p>
+              <p><span class="k">Leadership</span> : How to work with different people</p>
+              <p class="note"><b>Note :</b> Since the BASc majors and courses are somewhat new, these courses and their content are susceptible to change</p>
+              <!-- <h6>Note : While the idea on this path is well intentioned, whether this path can help you change is up to your own judgement.</h6> -->
+            </div>
+          </div>
+
+          <div class="win track">
+            <div class="win-bar">tracks/language-and-cc.md</div>
+            <div class="win-body">
+              <h3>Language Requirements and Common Core</h3>
+              <p class="route">CAES1001 <span class="arr">→</span> CAES9821 <span class="arr">→</span> CSCI9001/CUND900X</p>
+              <p>Basic English in University <span class="arr">→</span> Somehow we need to learn the English for consultants <span class="arr">→</span> Chinese for when you have to explain stuff to others</p>
+              <p>This path teaches you how to talk and write like a University student, and express your ideas clearly</p>
+            </div>
+          </div>
+          <!-- Planned cards (not published yet):
+            <div class="infoCard">
+            <h2>Common Core (for APAI students)</h2>
+            <h3>Coming Soon</h3>
+            <p>Stay tuned</p>
+            <h3>Take at least 1 course from each common core Area of Inquiry </h3>
+            <p>Basically to make you well-rounded so that you can see world/social issues comprehensively</p>
+            <p>CCST : </p>
+            <p>CCHU : </p>
+            <p>CCGL : </p>
+            <p>CCCH : </p>
+            <p>CCAI : </p>
+            </div>
+            <div class="infoCard">
+            <h2>APAI and Concentration Courses</h2>
+            <h3>Coming Soon</h3>
+            <p>Stay tuned</p>
+            </div>
+          -->
         </div>
+      </section>
 
+    </main>
 
-
-
-
-
-
-
-
-
-</body>
-
-
-</div>
+  </div>
 
 </body>
 

@@ -13,7 +13,6 @@
   <style>
     /* ---------- Hero ---------- */
     .hero h1 { margin: 14px 0 0; }
-    .hero h1 .nw { white-space: nowrap; }
     .hero .sub { max-width: 760px; margin: 22px 0 30px; color: var(--soft); font-size: 17px; }
     .hero .sub b { color: var(--text); font-weight: 500; }
 
@@ -42,25 +41,11 @@
     .award dd { margin: 0; }
     .award h3 { font-size: clamp(20px, 2.4vw, 28px); margin: 12px 0 0; }
 
-    /* ---------- Join ---------- */
-    .join ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; }
-    .join li { margin: 0; }
-    .join li a,
-    .join li a:link,
-    .join li a:visited { display: grid; grid-template-columns: 40px 280px 1fr; gap: 8px; padding: 10px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
-    .join li a:hover { background: rgba(255, 255, 255, 0.06); }
-    .join li a:hover .k { color: var(--pink); }
-    .join .k, .join .note { color: var(--dim); }
-
     @media (max-width: 960px) {
       .files { grid-template-columns: 1fr; }
       .neo, .award .win-body { grid-template-columns: 1fr; }
       .neo img { max-width: 150px; }
       .award img { max-width: 220px; }
-      .join li a,
-      .join li a:link,
-      .join li a:visited { grid-template-columns: 32px 1fr; }
-      .join .note { grid-column: 2; }
     }
 
     @media (max-width: 600px) {
@@ -197,14 +182,14 @@
       <section>
         <div class="cmd">./join.sh</div>
         <h2 class="md-h">Join us</h2>
-        <div class="win join">
+        <div class="win menu-list">
           <div class="win-bar">join.sh</div>
           <div class="win-body">
             <div><span class="pink">?</span> Curious about AI? Pick an option to get started:</div>
             <ol>
               <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[1]</span><b>Membership application</b><span class="note"># every HKU student is welcome ↗</span></a></li>
               <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[2]</span><b>Instagram</b><span class="note"># @hku.ai.soc ↗</span></a></li>
-              <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[3]</span><b>Email</b><span class="note"># aisoc@connect.hku.hk</span></a></li>
+              <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[3]</span><b>Email</b><span class="note addr"><span class="dim">#</span> aisoc@connect.hku.hk</span></a></li>
               <li><a href="./faq.html"><span class="k">[4]</span><b>FAQs</b><span class="note"># membership fee, events and more</span></a></li>
             </ol>
           </div>

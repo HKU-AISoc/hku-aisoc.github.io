@@ -1,142 +1,79 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HKU AIS</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    .lead { max-width: 760px; margin: 18px 0 36px; color: var(--soft); font-size: 17px; }
 
-  <script>
-  </script>
+    /* ---------- Exco list: society/exco.txt ---------- */
+    .exco { max-width: 860px; }
+    .exco .win-body { padding: 14px 16px 18px; }
+    .exco-head,
+    .exco li { display: grid; grid-template-columns: 48px minmax(140px, 240px) 1fr; gap: 8px; align-items: baseline; padding: 10px 12px; }
+    .exco-head { color: var(--dim); font-size: 12px; border-bottom: 1px solid var(--line); padding-top: 4px; }
+    .exco ol { list-style: none; margin: 0; padding: 0; }
+    .exco li { margin: 0; border-radius: 6px; border-bottom: 1px dashed var(--line); }
+    .exco li:last-child { border-bottom: 0; }
+    .exco li:hover { background: rgba(255, 255, 255, 0.05); border-bottom-color: transparent; }
+    .exco li:hover .k { color: var(--pink); }
+    .exco .k { color: var(--dim); font-size: 13px; }
+    .exco .name { font-size: 16px; font-weight: 700; color: var(--text); }
+    .exco .role { font-size: 15px; color: var(--soft); }
+    .exco .rows { margin: 12px 12px 0; color: var(--dim); font-size: 13px; }
 
+    @media (max-width: 600px) {
+      .exco-head { display: none; }
+      .exco li { grid-template-columns: 32px 1fr; gap: 0 8px; padding: 10px 6px; }
+      .exco .role { grid-column: 2; font-size: 14px; }
+      .exco .rows { margin: 12px 6px 0; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  .eventImages {
-    margin: 10px;
-    border-radius: 10px;
-  }
-
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .eventDescription {
-    margin: 0;
-  }
-
-  .eventImageHolder {
-    text-align: center;
-    border-style: solid;
-    border-width: 3px;
-    border-color: #888888;
-    border-radius: 25px;
-  }
-
-
-  .ExcoInfo {
-    margin: 20px;
-  }
-
-  .ExcosDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content">
 
-    <div class="content">
-      
-      <div>
-        
-        <h2 id="excos"> The Exco Team </h2>
-        <p>Here the team behind this Society</p>
+      <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~/society</span>$ cat exco.txt</div>
+      <h1 id="excos">The Exco <span class="nw">Team<span class="cur" aria-hidden="true"></span></span></h1>
+      <p class="lead">Here is the team behind this Society.</p>
 
-        <div class="ExcosDisplay">
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Christine</h3>
-            <h4>Chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Sophie</h3>
-            <h4>Internal Vice-chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Mike</h3>
-            <h4>External Vice-chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Kevin</h3>
-            <h4>General Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Francis</h3>
-            <h4>Financial Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Tianmin</h3>
-            <h4>Publicity Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Wendy</h3>
-            <h4>Media Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Airanar</h3>
-            <h4>Academic Secretary</h4>
-          </div>
-
+      <div class="win exco">
+        <div class="win-bar">society/exco.txt</div>
+        <div class="win-body">
+          <div class="exco-head" aria-hidden="true"><span>#</span><span>name</span><span>role</span></div>
+          <ol>
+            <li><span class="k">01</span><b class="name">Christine</b><span class="role">Chairperson</span></li>
+            <li><span class="k">02</span><b class="name">Sophie</b><span class="role">Internal Vice-chairperson</span></li>
+            <li><span class="k">03</span><b class="name">Mike</b><span class="role">External Vice-chairperson</span></li>
+            <li><span class="k">04</span><b class="name">Kevin</b><span class="role">General Secretary</span></li>
+            <li><span class="k">05</span><b class="name">Francis</b><span class="role">Financial Secretary</span></li>
+            <li><span class="k">06</span><b class="name">Tianmin</b><span class="role">Publicity Secretary</span></li>
+            <li><span class="k">07</span><b class="name">Wendy</b><span class="role">Media Secretary</span></li>
+            <li><span class="k">08</span><b class="name">Airanar</b><span class="role">Academic Secretary</span></li>
+          </ol>
+          <p class="rows">(8 rows)</p>
         </div>
       </div>
 
-    </div>
-
-
-
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 

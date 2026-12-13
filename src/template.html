@@ -1,61 +1,61 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HKU AIS</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <!--
+    Page template. Copy this file, keep the skeleton below, and build the page from the
+    shared components in styles/general.css (see src/home.html for a full example):
 
-  <script>
-  </script>
+      .cmd                 command line above a section: <div class="cmd">cat about.md</div>
+      .cmd.prompt          full prompt: <span class="host">aisoc@hku</span>:<span class="path">~</span>$ ...
+      h1 + .nw + .cur      page title; keep the last word and the cursor together:
+                           <h1>Page <span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
+      .lead                intro paragraph under the title
+      h2 / h2.md-h         "## " heading (automatic for h2 directly inside main.content)
+      .win > .win-bar + .win-body          terminal window with a filename bar
+      .infoCardContainer > .infoCard       dark cards with a blue left border ("# " on their h2)
+      .btn  .btn.ghost  .btn.blue  .btn.sm  inside .actions      buttons
+      .tag  .badge  .flags  .grid  .shot   labels, filter buttons, card grid, photo card
+      .menu-list > ol > li > a > .k + b + .note   numbered link menu (see links.html)
+      .pink .blue .amber .cyan .soft .dim  colour helpers (use the CSS variables, e.g. var(--pink))
 
+    Header, navigation and footer are added by modules/toploader.js; do not add them here.
+    Put page-specific CSS in the <style> block below, not in style="" attributes.
+  -->
+
+  <style>
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content">
 
-    <div class="content">
-      <h1 style="text-align: center;">Title</h1>
+      <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat page.md</div>
+      <h1><span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
+      <p class="lead">One-line introduction.</p>
 
-      <h3 style="margin: 40px"> Content </h3>
+      <h2>Section</h2>
+      <p>Content</p>
 
-
-    </div>
-
-
-
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 

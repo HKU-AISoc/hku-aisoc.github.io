@@ -1,67 +1,51 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HKU AIS</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
-
-  <script>
-  </script>
-
+  <style>
+    /* The numbered link list uses the shared .menu-list (styles/general.css) */
+    .menu { max-width: 960px; margin-top: 36px; }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  h3{
-    margin: min(40px, 1%);
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content">
 
-    <div class="content">
-      <h1 style="text-align: center;">Contact Us</h1>
+      <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat links.txt</div>
+      <h1>Contact <span class="nw">Us<span class="cur" aria-hidden="true"></span></span></h1>
 
-      <h3><a href="https://www.instagram.com/hku.ai.soc" target="_blank">Instagram</a></h3>
-      <h3><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank">Membership Application</a></h3>
-      <h3><a href="https://connecthkuhk-my.sharepoint.com/:w:/g/personal/aisoc_connect_hku_hk/ESTpAS76otxIm1mlbgewCswBukfRp1iW-_K1YhnVK-74QQ" target="_blank">AI Soc Constitution</a></h3>
-      
-      <h3>Email : aisoc@connect.hku.hk</h3>
+      <div class="win menu menu-list">
+        <div class="win-bar">links.txt</div>
+        <div class="win-body">
+          <div><span class="pink">?</span> Where would you like to go? Pick a link:</div>
+          <ol>
+            <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[1]</span><b>Instagram</b><span class="note"># @hku.ai.soc&nbsp;↗</span></a></li>
+            <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[2]</span><b>Membership Application</b><span class="note"># every HKU student is welcome&nbsp;↗</span></a></li>
+            <li><a href="https://connecthkuhk-my.sharepoint.com/:w:/g/personal/aisoc_connect_hku_hk/ESTpAS76otxIm1mlbgewCswBukfRp1iW-_K1YhnVK-74QQ" target="_blank" rel="noopener"><span class="k">[3]</span><b>AI Soc Constitution</b><span class="note"># document on SharePoint&nbsp;↗</span></a></li>
+            <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[4]</span><b>Email</b><span class="note addr"><span class="dim">#</span> aisoc@connect.hku.hk</span></a></li>
+          </ol>
+        </div>
+      </div>
 
-    </div>
-
-
-
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 
