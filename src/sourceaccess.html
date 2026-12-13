@@ -10,36 +10,46 @@
   <script src="../modules/toploader.js"></script>
 
   <style>
-    .content h1 { max-width: 980px; }
+    .content h1 { max-width: 980px; text-wrap: balance; }
 
-    /* ---------- Step layout: text on the left, screenshot on the right ---------- */
-    .step { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px 48px; align-items: start; }
+    /* ---------- Step layout: instructions on the left, screenshot on the right ---------- */
+    .step { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px 48px; align-items: start; }
     .step-text > :last-child { margin-bottom: 0; }
-    .hint { margin: 0; color: var(--soft); font-size: 13px; }
-    .hint::before { content: "# "; color: var(--dim); }
 
-    .before { margin-top: 20px; }
+    /* "Before you start" checklist, in the sans body font */
+    .before { margin-top: 24px; }
     .before ul { margin: 0; }
-    .before li { margin: 0 0 10px; color: var(--soft); }
+    .before li { margin: 0 0 12px; color: var(--soft); }
 
-    .steps { list-style: none; margin: 28px 0 0; padding: 0; counter-reset: step; display: grid; gap: 56px; }
+    .hint { max-width: 72ch; margin: 0; font-size: 15px; color: var(--soft); }
+    .hint::before { content: "#"; margin-right: 0.45em; font-family: var(--mono); color: var(--dim); }
+
+    /* Numbered steps: green step number in mono, then the instruction in the body font */
+    .steps { list-style: none; margin: 32px 0 0; padding: 0; counter-reset: step; display: grid; gap: 56px; }
     .steps > li { margin: 0; counter-increment: step; }
-    .steps .step-text { display: flex; gap: 16px; align-items: baseline; }
-    .steps .step-text::before { content: counter(step, decimal-leading-zero); color: var(--pink); font-weight: 800; font-size: 22px; line-height: 1.2; }
-    .steps .step-text p { margin: 0; font-size: 17px; }
+    .steps .step-text { display: flex; gap: 16px; align-items: flex-start; }
+    .steps .step-text::before { content: counter(step, decimal-leading-zero); flex: none; display: grid; place-items: center; min-width: 46px; height: 36px; padding: 0 8px; border-radius: 6px; background: rgba(126, 231, 135, 0.14); color: var(--green); font: 800 18px/1 var(--mono); }
+    .steps .step-text p { margin: 4px 0 0; font-size: 18px; line-height: 1.6; color: var(--text); }
 
     /* Screenshot in a terminal-style window; click to open full size */
-    .frame { margin: 0; }
+    .frame { margin: 0; transition: border-color 0.2s; }
+    .frame:hover { border-color: var(--green); }
     .frame a { display: block; position: relative; cursor: zoom-in; }
-    /* .win clips overflow and the filtered image would cover an outline, so draw the focus ring as an inset overlay */
+    /* .win clips overflow and the image would cover an outline, so draw the focus ring as an inset overlay */
     .frame a:focus-visible { outline: none; }
-    .frame a:focus-visible::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--pink); pointer-events: none; }
-    .browser_source { display: block; width: 100%; height: auto; filter: brightness(0.92); transition: filter 0.2s; }
-    .frame a:hover .browser_source { filter: none; }
+    .frame a:focus-visible::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--amber); pointer-events: none; }
+    .browser_source { display: block; width: 100%; height: auto; }
+
+    /* Desktop: keep each instruction beside its (tall) screenshot while scrolling */
+    @media (min-width: 901px) {
+      .steps .step-text { position: sticky; top: calc(var(--header-h) + 24px); }
+    }
 
     @media (max-width: 900px) {
       .step { grid-template-columns: 1fr; }
       .steps { gap: 44px; }
+      .steps .step-text { gap: 14px; }
+      .steps .step-text p { font-size: 17px; margin-top: 3px; }
     }
   </style>
 </head>

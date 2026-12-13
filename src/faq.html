@@ -10,25 +10,28 @@
   <script src="../modules/toploader.js"></script>
 
   <style>
-    /* ---------- FAQ groups: heading on the left, questions on the right ---------- */
-    .faq { display: grid; grid-template-columns: 280px minmax(0, 860px); gap: 8px 40px; align-items: start; }
-    .faq h2 { position: sticky; top: calc(var(--header-h) + 24px); margin: 14px 0 0; font-size: clamp(22px, 2.4vw, 28px); }
+    /* ---------- FAQ groups: group heading on the left, questions and answers on the right ---------- */
+    .faq { display: grid; grid-template-columns: 260px minmax(0, 860px); gap: 8px 48px; align-items: start; }
+    .faq h2 { position: sticky; top: calc(var(--header-h) + 24px); margin: 20px 0 0; font-size: clamp(22px, 2.4vw, 28px); }
 
-    .qa { position: relative; padding: 18px 0 20px 30px; border-top: 1px dashed var(--line); }
+    /* One Q&A: green "?" marker, the question as a mono heading, the answer in the sans body font */
+    .qa { position: relative; padding: 22px 0 24px 34px; border-top: 1px dashed var(--line); }
     .qa:first-child { border-top: 0; }
-    .qa::before { content: "?"; position: absolute; left: 4px; top: 18px; color: var(--pink); font-weight: 800; font-size: 17px; line-height: 1.4; }
-    .qa h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.4; }
-    .qa p { margin: 0 0 10px; color: var(--soft); }
+    .qa::before { content: "?"; position: absolute; left: 4px; top: 22px; font-family: var(--mono); font-size: 18px; font-weight: 800; line-height: 1.4; color: var(--green); }
+    .qa h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.4; }
+    .qa p { max-width: 70ch; margin: 0 0 14px; color: var(--soft); }
     .qa > :last-child { margin-bottom: 0; }
+    .qa .btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
 
     .more { border-top: 1px dashed var(--line); margin-top: 56px; padding-top: 40px; }
-    .more h3 { margin: 0; font-size: clamp(17px, 2vw, 21px); font-weight: 700; overflow-wrap: anywhere; }
+    .more h3 { margin: 0; font-size: clamp(18px, 2vw, 22px); overflow-wrap: anywhere; }
 
     @media (max-width: 900px) {
       .faq { grid-template-columns: 1fr; }
       .faq h2 { position: static; margin: 0 0 4px; }
-      .qa { padding-left: 26px; }
-      .qa::before { left: 2px; }
+      .qa { padding: 20px 0 22px 28px; }
+      .qa::before { left: 2px; top: 20px; }
+      .qa h3 { font-size: 17px; }
     }
   </style>
 </head>

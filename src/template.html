@@ -11,26 +11,48 @@
 
   <!--
     Page template. Copy this file, keep the skeleton below, and build the page from the
-    shared components in styles/general.css (see src/home.html for a full example):
+    shared components in styles/general.css (see src/home.html for a full example).
 
+    Theme: terminal style (sample D) on a solid dark background, tuned for readability.
+    No gradients, no background images behind text, no text below 13px.
+
+      Fonts    var(--sans) (Inter, 16px / 1.7) is the body font: paragraphs, list items, answers,
+               descriptions, step text. Use at least 15px in dense cards and lists, and keep
+               paragraphs to about 72ch wide.
+               var(--mono) (JetBrains Mono, or class="mono") is for h1-h6, navigation, .cmd prompt
+               lines, window bars, buttons, tags, badges, filter flags, codes and data-like labels.
+      Text     var(--text) content, var(--soft) secondary paragraphs,
+               var(--dim) labels and meta only (never for real content).
+      Accents  var(--green)  primary: buttons, prompt host, cursor, list markers, active state
+               var(--cyan)   links, prompt path
+               var(--amber)  tags, active filter flags, focus ring
+               var(--pink)   only "# " markers and small highlights
+               var(--purple) var(--blue) var(--red)   occasional extra accents
+               Surfaces: var(--bg) page, var(--panel) cards, var(--panel-bar) window bars, var(--line) borders.
+
+    Components:
       .cmd                 command line above a section: <div class="cmd">cat about.md</div>
       .cmd.prompt          full prompt: <span class="host">aisoc@hku</span>:<span class="path">~</span>$ ...
       h1 + .nw + .cur      page title; keep the last word and the cursor together:
                            <h1>Page <span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
-      .lead                intro paragraph under the title
-      h2 / h2.md-h         "## " heading (automatic for h2 directly inside main.content)
+      .lead                intro paragraph under the title (18px, var(--soft))
+      h2 / h2.md-h         "## " heading (automatic for h2 directly inside main.content;
+                           add class="md-h" to an h2 inside a <section>, after its .cmd line)
       .win > .win-bar + .win-body          terminal window with a filename bar
-      .infoCardContainer > .infoCard       dark cards with a blue left border ("# " on their h2)
-      .btn  .btn.ghost  .btn.blue  .btn.sm  inside .actions      buttons
+      .infoCardContainer > .infoCard       dark cards with a cyan left border ("# " in pink on their h2)
+      .btn (green, primary)  .btn.ghost  .btn.blue  .btn.sm  inside .actions      buttons
       .tag  .badge  .flags  .grid  .shot   labels, filter buttons, card grid, photo card
       .menu-list > ol > li > a > .k + b + .note   numbered link menu (see links.html)
-      .pink .blue .amber .cyan .soft .dim  colour helpers (use the CSS variables, e.g. var(--pink))
+      .green .cyan .amber .pink .purple .blue .soft .dim .mono   helper classes
 
     Header, navigation and footer are added by modules/toploader.js; do not add them here.
-    Put page-specific CSS in the <style> block below, not in style="" attributes.
+    Put page-specific CSS in the <style> block below, not in style="" attributes,
+    and use the CSS variables above instead of hard-coded colours.
   -->
 
   <style>
+    /* Page-specific CSS. Keep paragraphs to a comfortable reading width. */
+    .content p { max-width: 72ch; }
   </style>
 </head>
 
@@ -54,6 +76,23 @@
 
       <h2>Section</h2>
       <p>Content</p>
+
+      <!-- A section with its own command line, and a terminal window holding body text and buttons -->
+      <section>
+        <div class="cmd">cat example.md</div>
+        <h2 class="md-h">Another section</h2>
+        <div class="win">
+          <div class="win-bar">example.md</div>
+          <div class="win-body">
+            <h3>Card heading <span class="tag">tag</span></h3>
+            <p>Paragraphs, list items and descriptions use the sans body font. Headings, labels and buttons use the monospace font.</p>
+            <div class="actions">
+              <a class="btn" href="./home.html">$ cd home/</a>
+              <a class="btn ghost" href="./faq.html">$ cat faq.md</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
 

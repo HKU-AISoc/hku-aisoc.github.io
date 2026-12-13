@@ -12,63 +12,71 @@
     <style>
         /* ---------- Course Selection Planner ---------- */
         .planner-container {
-            --err: #ff5f57; /* invalid state: the red of the window dots */
+            --err: var(--red); /* invalid state */
             container-type: inline-size; /* lets the planner react to its own width (see @container below) */
         }
 
         .planner-container > h1 {
-            margin: 14px 0 20px;
+            margin: 14px 0 22px;
         }
 
+        /* Intro: readable prose in the body font */
         .instructions {
-            max-width: 820px;
-            margin: 0 0 26px;
+            max-width: 72ch;
+            margin: 0 0 30px;
             color: var(--soft);
-            font-size: 16px;
+            font-size: 17px;
+            line-height: 1.7;
         }
 
         .instructions p {
-            margin: 0 0 12px;
+            margin: 0 0 16px;
         }
 
         .instructions .disclaimer {
             margin: 0;
-            padding-left: 12px;
-            border-left: 2px solid var(--amber);
-            font-size: 13px;
+            padding: 2px 0 2px 14px;
+            border-left: 3px solid var(--amber);
+            font-size: 15px;
+            line-height: 1.65;
         }
 
         .disclaimer::before {
             content: "note: ";
             color: var(--amber);
+            font-family: var(--mono);
             font-weight: 700;
         }
 
+        /* ---------- Legend ---------- */
         .legend {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px 22px;
-            margin: 0 0 24px;
+            gap: 10px 24px;
+            margin: 0 0 26px;
             padding: 0;
             list-style: none;
             color: var(--soft);
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.5;
         }
 
         .legend li {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             margin: 0;
         }
 
         .legend i {
+            flex: none;
             width: 22px;
             height: 16px;
             border: 1px solid var(--c);
             border-left-width: 3px;
             border-radius: 3px;
-            background: color-mix(in srgb, var(--c) 70%, transparent) padding-box;
+            background: color-mix(in srgb, var(--c) 70%, var(--bg));
         }
 
         /* AI concentration: dashed outline as a second cue next to the cyan "AI core" */
@@ -84,23 +92,24 @@
 
         .legend i.invalid {
             --c: var(--err);
-            border-color: var(--err);
         }
 
         /* ---------- Invalid notice ---------- */
         .invalid-notice {
             display: none;
-            margin: 0 0 24px;
-            padding: 14px 18px;
-            border: 1px solid color-mix(in srgb, var(--err) 40%, transparent);
+            margin: 0 0 26px;
+            padding: 16px 20px;
+            border: 1px solid color-mix(in srgb, var(--err) 45%, var(--line));
             border-left: 3px solid var(--err);
             border-radius: var(--radius);
-            background: color-mix(in srgb, var(--err) 9%, rgba(0, 0, 0, 0.5));
-            font-size: 14px;
+            background: color-mix(in srgb, var(--err) 8%, var(--panel));
         }
 
         .invalid-notice strong {
             color: var(--err);
+            font-family: var(--mono);
+            font-size: 15px;
+            font-weight: 700;
         }
 
         .invalid-notice strong::before {
@@ -108,33 +117,38 @@
         }
 
         .violation-details {
+            max-width: 72ch;
             margin-top: 8px;
-            font-size: 13px;
+            font-size: 15px;
             line-height: 1.6;
         }
 
         .violation-item {
-            margin: 2px 0;
-            padding-left: 3ch;
-            text-indent: -3ch;
-            color: var(--soft);
+            position: relative;
+            margin: 4px 0;
+            padding-left: 30px;
+            color: var(--text);
         }
 
         .violation-item::before {
-            content: "├─ ";
+            content: "├─";
+            position: absolute;
+            left: 0;
             color: var(--dim);
+            font-family: var(--mono);
         }
 
         .violation-item:last-child::before {
-            content: "└─ ";
+            content: "└─";
         }
 
         /* ---------- Planner grid (scrolls inside its own box on narrow screens) ---------- */
         .scroll-hint {
             display: none;
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             color: var(--dim);
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 13px;
         }
 
         .scroll-hint::before {
@@ -143,8 +157,8 @@
 
         .planner-scroll {
             overflow-x: auto;
-            margin: 0 0 32px;
-            padding-bottom: 6px;
+            margin: 0 0 36px;
+            padding-bottom: 8px;
             scrollbar-width: thin;
             scrollbar-color: var(--dim) transparent;
         }
@@ -154,68 +168,26 @@
             outline-offset: 2px;
         }
 
-        /* The grid needs 8 x 110px + 7 x 10px = 950px. Whenever its box is narrower, the
-           columns scroll sideways: say so, and fade the right edge so cut-off columns show. */
-        @property --fade {
-            syntax: "<length>";
-            inherits: false;
-            initial-value: 0px;
-        }
-
-        @container (max-width: 949.98px) {
-            .scroll-hint {
-                display: block;
-            }
-
-            .planner-scroll {
-                --fade: 36px;
-                -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade)), transparent);
-                mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade)), transparent);
-            }
-
-            /* Where supported, the fade disappears once scrolled to the last column */
-            @supports (animation-timeline: scroll()) {
-                .planner-scroll {
-                    animation: planner-fade linear both;
-                    animation-timeline: scroll(self inline);
-                }
-            }
-
-            /* The mask would also hide the focus ring */
-            .planner-scroll:focus-visible {
-                -webkit-mask-image: none;
-                mask-image: none;
-            }
-        }
-
-        @keyframes planner-fade {
-            0%, 92% {
-                --fade: 36px;
-            }
-
-            100% {
-                --fade: 0px;
-            }
-        }
-
         .planner-grid {
             display: grid;
-            grid-template-columns: repeat(8, minmax(110px, 1fr));
+            grid-template-columns: repeat(8, minmax(112px, 1fr));
             grid-template-rows: auto 1fr;
-            gap: 0 10px;
+            gap: 0 8px;
         }
 
         .semester-header {
             --yc: var(--green);
-            padding: 8px 10px;
+            padding: 9px 10px;
             border: 1px solid var(--line);
             border-top: 2px solid var(--yc);
             border-bottom: 0;
             border-radius: 8px 8px 0 0;
             background: var(--panel-bar);
             color: var(--text);
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 14px;
             font-weight: 700;
+            line-height: 1.5;
             white-space: nowrap;
         }
 
@@ -229,38 +201,41 @@
             padding: 6px;
             border: 1px solid var(--line);
             border-radius: 0 0 8px 8px;
-            background: rgba(0, 0, 0, 0.4);
+            background: var(--panel);
             transition: border-color 0.2s, background-color 0.2s;
         }
 
         .drop-zone.drag-over {
             border-color: var(--green);
             border-style: dashed;
-            background: rgba(126, 231, 135, 0.08);
+            background: color-mix(in srgb, var(--green) 8%, var(--panel));
         }
 
         .drop-zone:not(:has(.course-block))::after {
             content: "-- empty --";
             display: block;
-            padding: 14px 0;
+            padding: 16px 0;
             color: var(--dim);
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 13px;
             text-align: center;
         }
 
         /* ---------- Course blocks ---------- */
+        /* Line 1 is the course code (monospace, category colour); line 2 the semesters it runs in */
         .course-block {
             --c: var(--soft);
+            --code: 15px;
             position: relative;
             margin: 0 0 8px;
-            padding: 8px;
-            border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+            padding: 8px 9px;
+            border: 1px solid color-mix(in srgb, var(--c) 40%, var(--panel));
             border-left: 3px solid var(--c);
             border-radius: 6px;
-            background: color-mix(in srgb, var(--c) 12%, rgba(0, 0, 0, 0.5));
+            background: color-mix(in srgb, var(--c) 11%, var(--panel));
             color: var(--soft);
-            font-size: 12px;
-            line-height: 1.55;
+            font-size: 14px;
+            line-height: 1.5;
             cursor: grab;
             user-select: none;
             transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.2s, transform 0.2s ease;
@@ -276,24 +251,24 @@
         .freeelec { --c: var(--amber); }
         .bascLangCC { --c: var(--pink); }
 
-        /* AI concentration also gets a dashed outline, so it does not rely on cyan vs blue alone */
+        /* AI concentration also gets a dashed outline, so colour is not the only cue */
         .course-block.aiconc {
-            border-color: color-mix(in srgb, var(--c) 70%, transparent);
+            border-color: color-mix(in srgb, var(--c) 70%, var(--panel));
             border-style: dashed;
             border-left-style: solid;
             border-left-color: var(--c);
         }
 
-        /* First line is the course code: coloured by category */
         .course-block::first-line {
             color: var(--c);
-            font-size: 13px;
+            font-family: var(--mono);
+            font-size: var(--code);
             font-weight: 700;
         }
 
         .course-block:hover {
-            border-color: color-mix(in srgb, var(--c) 75%, transparent);
-            background: color-mix(in srgb, var(--c) 20%, rgba(0, 0, 0, 0.5));
+            border-color: color-mix(in srgb, var(--c) 75%, var(--panel));
+            background: color-mix(in srgb, var(--c) 18%, var(--panel));
         }
 
         .course-block.dragging {
@@ -306,7 +281,7 @@
             --c: var(--err);
             border-style: solid;
             border-color: var(--err);
-            background: color-mix(in srgb, var(--err) 24%, rgba(0, 0, 0, 0.5));
+            background: color-mix(in srgb, var(--err) 20%, var(--panel));
             color: var(--text);
             animation: pulse 2s infinite;
         }
@@ -317,30 +292,51 @@
             top: 8px;
             right: 7px;
             color: var(--err);
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 700;
-            line-height: 1.55;
+            line-height: 1.5;
         }
 
         .course-block.prerequisite-highlight {
             --c: var(--text);
             border-style: solid;
-            background: rgba(255, 255, 255, 0.16);
+            background: color-mix(in srgb, #ffffff 16%, var(--panel));
+            color: var(--text);
             box-shadow: 0 0 0 1px var(--text), 0 0 24px rgba(255, 255, 255, 0.35);
             scale: 1.05;
         }
 
         @keyframes pulse {
             0% {
-                box-shadow: 0 0 0 0 rgba(255, 95, 87, 0.6);
+                box-shadow: 0 0 0 0 rgba(255, 107, 99, 0.6);
             }
 
             70% {
-                box-shadow: 0 0 0 8px rgba(255, 95, 87, 0);
+                box-shadow: 0 0 0 8px rgba(255, 107, 99, 0);
             }
 
             100% {
-                box-shadow: 0 0 0 0 rgba(255, 95, 87, 0);
+                box-shadow: 0 0 0 0 rgba(255, 107, 99, 0);
+            }
+        }
+
+        /* The grid needs 8 x 112px + 7 x 8px = 952px. Up to ~1100px the columns are narrow,
+           so the course blocks use a slightly smaller size there. */
+        @container (min-width: 952px) and (max-width: 1099.98px) {
+            .course-block {
+                --code: 14px;
+                font-size: 13px;
+            }
+        }
+
+        /* Narrower than 952px: the columns scroll sideways (say so), and get wider again */
+        @container (max-width: 951.98px) {
+            .scroll-hint {
+                display: block;
+            }
+
+            .planner-grid {
+                grid-template-columns: repeat(8, minmax(132px, 1fr));
             }
         }
 
@@ -348,12 +344,12 @@
         .add-drop-zone {
             display: grid;
             grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-            gap: 18px;
+            gap: 20px;
         }
 
         .course-adder h3 {
-            margin: 0 0 16px;
-            font-size: 17px;
+            margin: 0 0 18px;
+            font-size: 19px;
         }
 
         .course-adder h3::before {
@@ -365,13 +361,13 @@
             display: flex;
             flex-wrap: wrap;
             align-items: flex-end;
-            gap: 16px 24px;
+            gap: 18px 26px;
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
             min-width: 0;
             margin: 0;
             padding: 0;
@@ -379,7 +375,7 @@
         }
 
         .form-group:first-child {
-            flex: 1 1 170px;
+            flex: 1 1 180px;
         }
 
         fieldset.form-group {
@@ -390,18 +386,22 @@
         .form-group > legend {
             padding: 0;
             color: var(--soft);
-            font-size: 12px;
-            font-weight: 700;
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
         }
 
         .form-group > legend {
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
+        /* Input, checkbox row and button are all 44px tall, so the labels line up too */
         #courseCode {
             width: 100%;
-            padding-top: 10px; /* 40px tall, like the checkbox row and the button, */
-            padding-bottom: 10px; /* so the label and the legend line up too */
+            height: 44px;
+            font-family: var(--mono);
+            font-size: 16px; /* 16px also stops iOS zooming in on focus */
             text-transform: uppercase;
         }
 
@@ -413,26 +413,33 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 6px 18px;
-            min-height: 40px;
+            gap: 0 22px;
+            min-height: 44px;
         }
 
         .checkbox-item {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
         }
 
         .checkbox-item input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             margin: 0;
+            cursor: pointer;
         }
 
         .checkbox-item label {
+            padding: 10px 0; /* a taller click/tap target */
             color: var(--text);
-            font-size: 13px;
+            font-size: 16px;
+            line-height: 1.5;
             cursor: pointer;
+        }
+
+        .add-btn {
+            min-height: 44px;
         }
 
         .trash-area {
@@ -440,11 +447,11 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 120px;
-            padding: 36px 20px 26px;
-            border: 1px dashed color-mix(in srgb, var(--err) 55%, transparent);
+            min-height: 140px;
+            padding: 44px 22px 30px;
+            border: 1px dashed color-mix(in srgb, var(--err) 60%, var(--panel));
             border-radius: var(--radius);
-            background: color-mix(in srgb, var(--err) 5%, rgba(0, 0, 0, 0.4));
+            background: color-mix(in srgb, var(--err) 5%, var(--panel));
             text-align: center;
             transition: border-color 0.2s, background-color 0.2s, scale 0.2s;
         }
@@ -452,15 +459,17 @@
         .trash-area::before {
             content: "/dev/null";
             position: absolute;
-            top: 9px;
+            top: 10px;
             left: 14px;
             color: var(--dim);
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 13px;
         }
 
         .trash-content {
             color: var(--soft);
-            font-size: 14px;
+            font-size: 16px;
+            line-height: 1.6;
         }
 
         .trash-content::before {
@@ -472,7 +481,7 @@
         .trash-area.drag-over {
             border-style: solid;
             border-color: var(--err);
-            background: color-mix(in srgb, var(--err) 14%, rgba(0, 0, 0, 0.4));
+            background: color-mix(in srgb, var(--err) 14%, var(--panel));
             scale: 1.02;
         }
 
@@ -488,15 +497,15 @@
 
         @media (max-width: 600px) {
             .instructions {
-                font-size: 15px;
-            }
-
-            .planner-grid {
-                grid-template-columns: repeat(8, minmax(120px, 1fr));
+                font-size: 16px;
             }
 
             .drop-zone {
                 min-height: 320px;
+            }
+
+            .trash-area {
+                min-height: 120px;
             }
         }
     </style>
@@ -520,7 +529,7 @@
                 <h1>Applied AI <span class="green">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
 
                 <div class="instructions">
-                    <p>Drag and drop courses between semesters to plan your degree. Courses start in the pool below -
+                    <p>Drag and drop courses between semesters to plan your degree. Courses start in the pool below&nbsp;&ndash;
                     drag them up to schedule them!</p>
                     <p class="disclaimer">The tool acts as an aid for course selection. Information may sometimes be inaccurate; please refer to official information for the most up-to-date information.</p>
                 </div>
