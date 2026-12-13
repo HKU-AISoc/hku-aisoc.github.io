@@ -934,7 +934,7 @@ section {
     overscroll-behavior: contain;
     flex-direction: column;
     align-items: stretch;
-    padding: 8px 16px 16px;
+    padding: 8px max(16px, calc((100% - var(--max)) / 2 + 24px)) 16px;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
     font-size: 15px;
@@ -953,7 +953,8 @@ section {
 
   .site-nav .active,
   .site-nav .active:link,
-  .site-nav .active:visited {
+  .site-nav .active:visited,
+  .site-nav > a.active:hover {
     border-bottom: 0;
     color: var(--green);
     background: none;
@@ -975,7 +976,10 @@ section {
     justify-content: center;
     margin: 10px 0 0;
   }
+}
 
+/* Footer links are also in the menu; hide them where the bar would wrap */
+@media (max-width: 960px) {
   .statusbar nav {
     display: none;
   }

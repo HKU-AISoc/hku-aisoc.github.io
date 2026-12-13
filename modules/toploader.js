@@ -100,6 +100,10 @@ function topBarLoad() {
     document.addEventListener("click", function (e) {
         if (!title.contains(e.target)) close();
     });
+    // Close it when keyboard focus moves out of the header (otherwise focus hides under the panel).
+    title.addEventListener("focusout", function (e) {
+        if (nav.classList.contains("open") && e.relatedTarget && !title.contains(e.relatedTarget)) close();
+    });
 }
 
 // The navigation now lives in the header; the old .navbar placeholder is emptied.
