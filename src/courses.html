@@ -91,8 +91,7 @@
         margin: 0 0 8px;
     }
 
-    .version-switch .current,
-    .version-switch a {
+    .version-switch button {
         font: inherit;
         font-size: 0.85em;
         color: #ffffff;
@@ -100,18 +99,14 @@
         border: 2px solid #007dcb;
         border-radius: 18px;
         padding: 5px 14px;
+        cursor: pointer;
     }
 
-    .version-switch a {
-        text-decoration: none;
-    }
-
-    .version-switch a:hover {
+    .version-switch button:hover {
         background: rgba(0, 125, 203, 0.35);
-        color: #ffffff;
     }
 
-    .version-switch .current {
+    .version-switch button.active {
         background: #007dcb;
         font-weight: bold;
     }
@@ -374,6 +369,12 @@
         color: #dddddd;
     }
 
+    /* ---------- syllabus version switch ---------- */
+    body.v2728 [data-version="2526"],
+    body.v2526 [data-version="2728"] {
+        display: none !important;
+    }
+
     #other-electives {
         scroll-margin-top: 120px;
     }
@@ -403,7 +404,7 @@
 </style>
 
 
-<body onload="loadModules()">
+<body class="v2728" onload="loadModules()">
 
     <div class="container">
 
@@ -428,9 +429,9 @@
 
             <div class="page-toolbar">
                 <div class="version-switch">
-                    <b>Syllabus:</b>
-                    <span class="current">2025-26 / 2026-27 intake</span>
-                    <a href="courses-2027-28.html">Go to the 2027-28 intake page →</a>
+                    <b>Which syllabus are you on?</b>
+                    <button type="button" data-v="2728" onclick="setSyllabusVersion('2728')">2027-28 intake</button>
+                    <button type="button" data-v="2526" onclick="setSyllabusVersion('2526')">2025-26 / 2026-27 intake</button>
                 </div>
                 <div class="jump-links">
                     <a href="#core-intro">Core: Introductory</a>
@@ -444,13 +445,36 @@
                 </div>
             </div>
 
-
-            <div class="infoCard update-notice">
-                <h3><i class="fa fa-bullhorn" aria-hidden="true" style="margin-right:8px;"></i>Based on the 2025-26 syllabus</h3>
+            <div class="infoCard update-notice" data-version="2728">
+                <h3><i class="fa fa-bullhorn" aria-hidden="true" style="margin-right:8px;"></i>Showing the 2027-28 syllabus</h3>
                 <ul>
-                    <li>For students admitted in 2025-26 and 2026-27. Admitted in 2027-28 or after? See the
-                        <a href="courses-2027-28.html">2027-28 intake page</a>. Admitted earlier? Follow the syllabus
-                        of your own intake year.</li>
+                    <li>For students admitted in 2027-28 and after (still subject to approval). Admitted in 2025-26
+                        or 2026-27? Switch to the 2025-26 version above. Admitted earlier? Follow the syllabus of
+                        your own intake year.</li>
+                    <li>What changed from the 2025-26 syllabus:
+                        <ul style="margin-left: 20px;">
+                            <li><b>COMP3314</b> Introduction to machine learning replaces SDST3612 Statistical machine
+                                learning in the advanced core</li>
+                            <li>COMP3317 Introduction to computer vision and COMP3361 Natural language processing
+                                replace ASAI3010 and ASAI4011 in the AI Technology concentration</li>
+                            <li>MATH3904 now also counts for the optimization core, alongside MATH3900</li>
+                            <li>Common Core: one course from each of any four different Areas of Inquiry</li>
+                            <li>COMP1117 exam now counts for 60% (was 50%), and BASC9002 has a new title</li>
+                        </ul>
+                    </li>
+                    <li>Course prefixes are <b>ASAI</b> (was APAI) and <b>SDST</b> (was STAT). Old codes are shown
+                        in brackets, so Ctrl/Cmd + F works with either code.</li>
+                    <li>COMP2113 and SDST3600 (STAT3600) are not compulsory in this syllabus. Their cards are
+                        under <a href="#not-core">Optional Courses</a>.</li>
+                    <li>Seniors' comments were written by students who took the earlier versions of these courses.</li>
+                </ul>
+            </div>
+
+            <div class="infoCard update-notice" data-version="2526">
+                <h3><i class="fa fa-bullhorn" aria-hidden="true" style="margin-right:8px;"></i>Showing the 2025-26 syllabus</h3>
+                <ul>
+                    <li>For students admitted in 2025-26 and 2026-27. Admitted in 2027-28 or after? Switch to the
+                        2027-28 version above. Admitted earlier? Follow the syllabus of your own intake year.</li>
                     <li>Course prefixes are <b>ASAI</b> (was APAI) and <b>SDST</b> (was STAT). Old codes are shown
                         in brackets, so Ctrl/Cmd + F works with either code.</li>
                     <li>MATH3904 has changed to MATH3900.</li>
@@ -502,9 +526,11 @@
                 <div class="infoCard">
                     <h2>COMP1117</h2>
                     <p class="course-name">Computer programming · 6 credits · Assessment:
-                        <span>50%
+                        <span data-version="2728">40% coursework, 60% exam</span><span data-version="2526">50%
                             coursework, 50% exam</span></p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note" data-version="2728">Note: The exam now counts for 60% (it was 50% in the 2025-26
+                        syllabus)</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 2/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -628,6 +654,8 @@
                     <p class="course-name">Introduction to data structures and algorithms · 6 credits · Assessment: 40%
                         coursework, 60% exam</p>
                     <h5 class="semester-info">Sem 1 and 2</h5>
+                    <h5 class="note" data-version="2728">Note: Prerequisite of COMP3314 (Machine learning) and COMP3317 (Computer vision),
+                        so do not leave it too late</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
                         <h4 class="half-width">Workload: 3/7</h4>
@@ -724,10 +752,13 @@
             <div class="infoCardContainer">
 
                 <div class="infoCard">
-                    <h2>MATH3900</h2>
-                    <p class="course-name">Optimization for AI and data analytics · 6 credits</p>
+                    <h2>MATH3900<span data-version="2728"> / MATH3904</span></h2>
+                    <p class="course-name">Optimization for AI and data analytics<span data-version="2728"> /
+                            Introduction to optimization</span> · 6 credits</p>
                     <h5 class="semester-info">Sem 1 only</h5>
-                    <h5 class="note">Note: MATH3904 has changed to MATH3900; the comments below are
+                    <h5 class="note" data-version="2728">Note: Either course counts. MATH3904 is now changing to
+                        MATH3900; the comments below are from MATH3904</h5>
+                    <h5 class="note" data-version="2526">Note: MATH3904 has changed to MATH3900; the comments below are
                         from MATH3904</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: 4/7</h4>
@@ -756,8 +787,44 @@
                     </div>
                 </div>
 
+                <div class="infoCard" data-version="2728">
+                    <h2>COMP3314 <span class="tag tag-new">New in core</span></h2>
+                    <p class="course-name">Introduction to machine learning · 6 credits · Assessment: 50% coursework, 50%
+                        exam</p>
+                    <h5 class="note">Note: Replaces SDST3612 (STAT3612) Statistical machine learning. You cannot take
+                        both: COMP3314 is mutually exclusive with SDST3612 and SDST4904</h5>
+                    <h5 class="note">Prerequisites: MATH1853 or MATH2014 or MATH1013; and COMP2119 or COMP2118 or
+                        COMP2502 or ELEC2543 or FITE2000</h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: ?/7</h4>
+                        <h4 class="half-width">Workload: ?/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Coming Soon</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Teaches the fundamentals of machine learning, useful in subsequent courses (it is a
+                                prerequisite option for COMP3361 Natural language processing)</li>
+                            <li>Classical supervised learning: perceptrons, linear and logistic regression, decision
+                                trees, SVM, KNN</li>
+                            <li>Unsupervised learning: K-means clustering, PCA</li>
+                            <li>Practical skills: data pre-processing, feature selection, hyper-parameter tuning,
+                                model evaluation, scikit-learn and CPU/GPU programming</li>
+                        </ul>
+                    </div>
+                </div>
 
-                <div class="infoCard">
+                <div class="infoCard" data-version="2526">
                     <h2>SDST3612 <span class="former">(formerly STAT3612)</span> <span class="tag">Renamed</span></h2>
                     <p class="course-name">Statistical machine learning · 6 credits · Assessment: 100% coursework</p>
                     <h5 class="semester-info">Sem 1 only</h5>
@@ -883,7 +950,8 @@
 
                 <div class="infoCard">
                     <h2>BASC9002</h2>
-                    <p class="course-name"><span>Interdisciplinary leadership
+                    <p class="course-name"><span data-version="2728">Leadership in practice: project-based approaches
+                            to interdisciplinary challenges</span><span data-version="2526">Interdisciplinary leadership
                             and sustainable development</span> · 6 credits</p>
                     <h5 class="semester-info">Sem 1 only</h5>
                     <div class="flex-container">
@@ -1044,6 +1112,8 @@
                     <h2>AILT9019</h2>
                     <p class="course-name">AI literacy for computing and data science · 3 credits · Assessment: 100%
                         coursework</p>
+                    <h5 class="note" data-version="2728">Note: To take an AILT course from another unit instead, you need prior approval
+                        from the Programme Director</h5>
                     <div class="flex-container">
                         <h4 class="half-width">Difficulty: ?/7</h4>
                         <h4 class="half-width">Workload: ?/7</h4>
@@ -1073,7 +1143,9 @@
                     <h2>Common Core</h2>
                     <p class="course-name">24 credits</p>
                     <ul>
-                        <li>Take one course from each Area of Inquiry</li>
+                        <li data-version="2728">Take one 6-credit course from each of any four different Areas of
+                            Inquiry</li>
+                        <li data-version="2526">Take one course from each Area of Inquiry</li>
                         <li>Common Core courses do not count towards your 84 credits of free electives</li>
                     </ul>
                 </div>
@@ -1149,6 +1221,38 @@
                     </div>
                 </div>
 
+                <div class="infoCard" data-version="2728">
+                    <h2>SDST3612 <span class="former">(formerly STAT3612)</span> <span class="tag tag-moved">Replaced by
+                            COMP3314</span></h2>
+                    <p class="course-name">Statistical machine learning · 6 credits</p>
+                    <h5 class="semester-info">Sem 1 only</h5>
+                    <h5 class="note">Note: A core course in the 2025-26 syllabus, replaced by <a
+                            href="#core-advanced">COMP3314</a> from 2027-28. The two courses are mutually
+                        exclusive</h5>
+                    <div class="flex-container">
+                        <h4 class="half-width">Difficulty: 3/7</h4>
+                        <h4 class="half-width">Workload: 3/7</h4>
+                    </div>
+                    <div class="comments-and-info">
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-sticky-note" aria-hidden="true" style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Seniors' Suggestions & Comments</h4>
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Coming Soon</li>
+                        </ul>
+                        <div style="margin-bottom:15px;margin-top:15px;">
+                            <i class="fa fa-puzzle-piece" aria-hidden="true"
+                                style="margin-right:6px;color:#ffffff;"></i>
+                            <h4 style="display:inline;">Why do I need to learn this</h4>
+
+                        </div>
+                        <ul style="margin-left: 20px;">
+                            <li>Teaches the fundamentals of AI, useful in subsequent courses</li>
+                        </ul>
+
+                    </div>
+                </div>
             </div>
 
 
@@ -1159,14 +1263,14 @@
                 foundational knowledge, it is easy to lose a sense of direction.
             </p>
             <div class="version-switch">
-                    <b>Syllabus:</b>
-                    <span class="current">2025-26 / 2026-27 intake</span>
-                    <a href="courses-2027-28.html">Go to the 2027-28 intake page →</a>
-                </div>
+                <b>Syllabus:</b>
+                <button type="button" data-v="2728" onclick="setSyllabusVersion('2728')">2027-28 intake</button>
+                <button type="button" data-v="2526" onclick="setSyllabusVersion('2526')">2025-26 / 2026-27 intake</button>
+            </div>
             <div class="infoCardContainer">
                 <div class="infoCard">
                     <h2>Credit Structure</h2>
-                    <h5>BASc(AppliedAI), <span>2025-26
+                    <h5>BASc(AppliedAI), <span data-version="2728">2027-28 syllabus</span><span data-version="2526">2025-26
                             syllabus</span>: 240 credits in total</h5>
                     <table class="course-table credit-table">
                         <tr>
@@ -1212,36 +1316,44 @@
 
                 <div class="infoCard">
                     <h2>The MATH Track</h2>
-                    <h5 class="path">MATH1013 → MATH2014 → MATH3900</h5>
+                    <h5 class="path">MATH1013 → MATH2014 → MATH3900<span data-version="2728"> / MATH3904</span></h5>
                     <p>Basic Mathematics Foundation → Multivariate Calculus & Linear Algebra (Core Foundation for
                         Mathematics) → How to apply the mathematics into theoretical optimisation</p>
                     <p>Multivariable calculus : For calculations & theorising in Bayesian learning models</p>
                     <p>Linear algebra : Basically all models (MLP, Transformer, etc.) will have representation, and is calculated in linear algebra</p>
                     <p>Optimisation : How to make AI find the best / a good enough output?</p>
-                    <h4 class="note">Note : MATH3904 has changed to MATH3900</h4>
+                    <h4 class="note" data-version="2728">Note : MATH3904 is now changing to MATH3900. Either one fulfils the
+                        advanced core requirement</h4>
+                    <h4 class="note" data-version="2526">Note : MATH3904 has changed to MATH3900</h4>
 
                 </div>
 
                 <div class="infoCard">
                     <h2>The SDST Track <span class="former">(formerly STAT)</span></h2>
-                    <h5 class="path">MATH2014 → SDST2601 → SDST2602 → (SDST3600, optional) → SDST3612</h5>
+                    <h5 class="path" data-version="2728">MATH2014 → SDST2601 → SDST2602 → (SDST3600, optional)</h5>
+                    <h5 class="path" data-version="2526">MATH2014 → SDST2601 → SDST2602 → (SDST3600, optional) → SDST3612</h5>
                     <p>Probability : Given a random variable with some distribution, what will the variable be?</p>
                     <p>Statistics : Given the random variable outputs, what will the distribution be?</p>
                     <p>Regression : Given a set of inputs and the corresponding outputs, what will the distribution be compared with the input?</p>
                     <p>Statistical Learning : Using the regression formula, modify it, and you have statistical learning</p>
-                    <h4 class="note">Note : SDST3612 is only offered in Sem 1, and have a chain of
+                    <h4 class="note" data-version="2728">Note : SDST3612 (STAT3612) Statistical machine learning is replaced by
+                        COMP3314 Introduction to machine learning (see the COMP Track). SDST3600 (STAT3600) is not
+                        compulsory; it is in the List of Other Elective Courses</h4>
+                    <h4 class="note" data-version="2526">Note : SDST3612 is only offered in Sem 1, and have a chain of
                         pre-requisites, it is suggested to take SDST2601 no later than Y2S1</h4>
-                    <h4 class="note">Note : SDST3600 (STAT3600) is not compulsory; it is in the List of Other Elective
-                        Courses</h4>
+                    <h4 class="note" data-version="2526">Note : SDST3600 (STAT3600) is not compulsory; it is in the List of
+                        Other Elective Courses</h4>
                 </div>
                 <div class="infoCard">
                     <h2>The COMP Track</h2>
-                    <h5 class="path">COMP1117 → COMP2119 → COMP3340</h5>
+                    <h5 class="path">COMP1117 → COMP2119 → <span data-version="2728">COMP3314 / </span>COMP3340</h5>
                     <h5 class="path">COMP1117 → COMP2120</h5>
-                    <p>Basic programming (Python) → Algorithms and how to make code efficient → Deep Learning</p>
+                    <p>Basic programming (Python) → Algorithms and how to make code efficient → <span
+                            data-version="2728">Machine Learning and </span>Deep Learning</p>
                     <p>Also how do computers work and calculate in the hardware</p>
 
-                    <h4 class="note">Note : Many courses related to AI and Computer Science have pre-requisite on COMP2119. Take it ASAP</h4>
+                    <h4 class="note">Note : Many courses related to AI and Computer Science have pre-requisite on COMP2119<span
+                            data-version="2728"> (e.g. COMP3314 and COMP3317)</span>. Take it ASAP</h4>
                     <h4 class="note">Note : COMP2113 (C++) is not a core course in this syllabus, but it is still a good free
                         elective if you want more programming practice</h4>
                     <!-- Add Links to the comments on previous courses? -->
@@ -1264,7 +1376,9 @@
                     <p>This path teaches you how to talk and write like a University student, and express your ideas clearly</p>
                     <p>AI literacy : Two 3-credit courses on using AI responsibly, from the basics to applying it in
                         computing and data science projects</p>
-                    <p>Common Core : 24 credits, one course from each Area of Inquiry</p>
+                    <p data-version="2728">Common Core : 24 credits, one 6-credit course from each of any four
+                        different Areas of Inquiry</p>
+                    <p data-version="2526">Common Core : 24 credits, one course from each Area of Inquiry</p>
                 </div>
                 <!-- <div class="infoCard">
                     <h2>Common Core (for APAI students)</h2>
@@ -1305,8 +1419,16 @@
                     <table class="course-table">
                         <tr><td>COMP3271</td><td>Computer graphics</td><td>6</td></tr>
                         <tr><td>COMP3356</td><td>Robotics</td><td>6</td></tr>
-                        <tr><td>ASAI3010</td><td>Image processing and computer vision</td><td>6</td></tr>
-                        <tr><td>ASAI4011</td><td>Natural language processing</td><td>6</td></tr>
+                        <tr data-version="2526"><td>ASAI3010</td><td>Image processing and computer vision</td><td>6</td></tr>
+                        <tr data-version="2526"><td>ASAI4011</td><td>Natural language processing</td><td>6</td></tr>
+                        <tr data-version="2728"><td>COMP3317 <span class="tag tag-new">New</span></td><td>Introduction to computer vision
+                                <br><span class="small-note">Replaces ASAI3010 (APAI3010) Image processing and computer
+                                    vision; mutually exclusive with ASAI3010 / SDST3010. Prerequisites: COMP2119 or
+                                    COMP2118; and MATH1853 or MATH2014 or MATH2101 or MATH1013</span></td><td>6</td></tr>
+                        <tr data-version="2728"><td>COMP3361 <span class="tag tag-new">New</span></td><td>Natural language processing
+                                <br><span class="small-note">Replaces ASAI4011 (APAI4011); mutually exclusive with
+                                    ASAI4011 / SDST4011. Prerequisites: COMP3314 or COMP3340; and MATH1853 or
+                                    MATH1013</span></td><td>6</td></tr>
                         <tr><td>ASAI4012</td><td>High-performance computing: algorithms and applications</td><td>6</td></tr>
                         <tr><td>ASAI4013</td><td>Applied high-performance computing and parallel programming</td><td>6</td></tr>
                         <tr><td>ASAI4099</td><td>Special topics of applied AI</td><td>6</td></tr>
@@ -1422,6 +1544,14 @@
     </div>
 
     <script>
+        function setSyllabusVersion(v) {
+            document.body.classList.remove('v2728', 'v2526');
+            document.body.classList.add('v' + v);
+            document.querySelectorAll('.version-switch button').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-v') === v);
+            });
+            try { localStorage.setItem('aisocSyllabusVersion', v); } catch (e) { }
+        }
         document.querySelectorAll('.flex-container .half-width').forEach(function (h) {
             var m = h.textContent.match(/(Difficulty|Workload):\s*(\?|\d+)\s*\/\s*7/);
             if (!m) return;
@@ -1431,6 +1561,14 @@
             h.innerHTML = '<div class="stat-row"><span class="stat-label">' + m[1] + '</span><span>' + m[2] +
                 '/7</span></div><div class="meter' + (n > 7 ? ' over' : '') + '" aria-hidden="true">' + segs + '</div>';
         });
+        (function () {
+            // ?syllabus=2526 or ?syllabus=2728 in the URL picks a version; otherwise reuse the last choice
+            var v = new URLSearchParams(location.search).get('syllabus');
+            if (v !== '2526' && v !== '2728') {
+                try { v = localStorage.getItem('aisocSyllabusVersion'); } catch (e) { }
+            }
+            setSyllabusVersion(v === '2526' ? '2526' : '2728');
+        })();
     </script>
 
 </body>
