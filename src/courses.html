@@ -1206,8 +1206,14 @@
         var block = t && t.closest('[data-intake]');
         if (block && block.hidden) { show(block.dataset.intake); t.scrollIntoView(); }
       }
-      show('2025');
+      // ?syllabus=2728 (the link format of the earlier course info page) opens the 2027–28 version
+      var want = (location.search.match(/[?&]syllabus=([^&#]+)/) || [])[1] || '';
+      var start = /^(2728|2027|2027-28)$/.test(want) ? '2027' : '2025';
+      show(start);
       bar.hidden = false;
+      if (start === '2027' && !location.hash) {
+        window.addEventListener('load', function () { sec.scrollIntoView(); });
+      }
       sec.querySelectorAll('.syll-back').forEach(function (p) { p.hidden = false; });
       fromHash();
       window.addEventListener('hashchange', fromHash);
