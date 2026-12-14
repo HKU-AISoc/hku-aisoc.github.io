@@ -16,9 +16,10 @@
     header p { margin: 0; color: #4a5060; max-width: 760px; }
     .pill { font-size: 14px; padding: 8px 14px; border: 1px solid #cfd2da; border-radius: 999px; background: #fff; text-decoration: none; color: #16181d; white-space: nowrap; }
 
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .card { background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-    .preview { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: #ddd; border-bottom: 1px solid #e2e4ea; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .card { background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .preview { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: #ddd; border-right: 1px solid #e2e4ea; }
+    .card .body { padding: 26px 28px; justify-content: center; }
     .preview iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 990px; border: 0; transform-origin: 0 0; pointer-events: none; }
     .preview a { position: absolute; inset: 0; }
     .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -39,7 +40,7 @@
     .learned li span { color: #4a5060; font-size: 15px; }
     .sources { margin-top: 18px; font-size: 14px; color: #5b6070; }
 
-    @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } .learned ol { grid-template-columns: 1fr; } }
+    @media (max-width: 1000px) { .card { grid-template-columns: 1fr; } .preview { border-right: 0; border-bottom: 1px solid #e2e4ea; } .card .body { padding: 18px 20px 20px; } .learned ol { grid-template-columns: 1fr; } }
   </style>
 </head>
 
@@ -48,7 +49,7 @@
     <header>
       <div>
         <h1>Redesign samples · 改版样例</h1>
-        <p>Three homepage directions built from what the best US university AI clubs, tech societies and makerspaces do. All use HKU AI Society's real content and pass the same readability checks (no text under 13px, contrast at least 4.5:1). 三个方向，内容全部是本会真实信息。</p>
+        <p>The chosen homepage direction, built from what the best US university AI clubs, tech societies and makerspaces do. It uses HKU AI Society's real content and passes the readability checks (no text under 13px, contrast at least 4.5:1). 选定方向，内容全部是本会真实信息。</p>
       </div>
       <a class="pill" href="../home.html">Current homepage →</a>
     </header>
@@ -61,24 +62,6 @@
           <p>Keeps today's dark terminal identity, adds a commands-as-navigation terminal, a stats row, numbered sections, a tabbed tools showcase and audience cards.</p>
           <div class="refs">Learned from: Yale y/cs, Columbia ADI, Stanford ACM, ScottyLabs</div>
           <a class="open" href="a-terminal-pro.html">Open sample A</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="preview"><iframe src="b-editorial-photo.html" title="Sample B preview" loading="lazy" tabindex="-1"></iframe><a href="b-editorial-photo.html" aria-label="Open sample B"></a></div>
-        <div class="body">
-          <div class="title"><span class="letter">B</span><h2>Editorial Photo</h2><small>人物照片 + 杂志排版</small></div>
-          <p>People-first: a full-bleed member photo, a large serif headline, alternating light and dark bands, hosted-speaker cards and a gallery.</p>
-          <div class="refs">Learned from: Harvard Undergraduate Society for AI, Harvard Computer Society, Yale y/cs</div>
-          <a class="open" href="b-editorial-photo.html">Open sample B</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="preview"><iframe src="c-light-lab.html" title="Sample C preview" loading="lazy" tabindex="-1"></iframe><a href="c-light-lab.html" aria-label="Open sample C"></a></div>
-        <div class="body">
-          <div class="title"><span class="letter">C</span><h2>Light Lab</h2><small>明亮实验室风</small></div>
-          <p>Clean and light with a subtle neural-network pattern, tag-labelled feature blocks, the tools shown in browser frames, and a gradient join card.</p>
-          <div class="refs">Learned from: ML@Berkeley, Penn Labs, Launchpad, Cornell AppDev</div>
-          <a class="open" href="c-light-lab.html">Open sample C</a>
         </div>
       </article>
     </div>
