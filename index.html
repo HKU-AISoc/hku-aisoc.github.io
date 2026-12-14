@@ -1,15 +1,33 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HKU AIS</title>
+<title>HKU AISoc · HKU Artificial Intelligence Society</title>
+<meta name="theme-color" content="#0a0e13">
 <link rel="icon" type="image/x-icon" href="./images/AIS_logo.png">
 <meta http-equiv="refresh" content="0; url=./src/home.html">
-<style>html,body{margin:0;background:#000;color:#fff;font-family:monospace}a{color:#ff70ad}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<script>
+/* Same theme choice as the rest of the site (modules/toploader.js): stored "aisoc-theme", else the system setting */
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem("aisoc-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "light" ? "#f6f4ee" : "#0a0e13");
+})();
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--text:#e8edf3;--cyan:#4fd3f5;--green:#7ee787;--amber:#f7b733}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f4ee;--text:#1f2328;--cyan:#0a5f90;--green:#17702f;--amber:#7f5300}
+html,body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.7 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}h1{margin:0;padding:24px;font:inherit}a{color:var(--cyan);text-underline-offset:3px;padding:12px 0}a:hover{color:var(--green)}a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.host{color:var(--green)}
+</style>
 </head>
 <body onload="window.location.replace('./src/home.html');">
-<p style="padding:24px"><a href="./src/home.html">HKU AI Society</a></p>
+<h1><span class="host">aisoc@hku</span>:~$ cd <a href="./src/home.html">HKU AI Society</a></h1>
 </body>
 </html>
-

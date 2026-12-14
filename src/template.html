@@ -4,55 +4,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>Page template · HKU AISoc</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
   <!--
-    Page template. Copy this file, keep the skeleton below, and build the page from the
-    shared components in styles/general.css (see src/home.html for a full example).
+    Page template, "A · Terminal Pro". Copy this file to start a new page; every section below
+    shows a shared component next to the markup that makes it (src/home.html is a full example).
 
-    Theme: terminal style (sample D) on a solid dark background, tuned for readability.
-    No gradients, no background images behind text, no text below 13px.
-
-      Fonts    var(--sans) (Inter, 16px / 1.7) is the body font: paragraphs, list items, answers,
-               descriptions, step text. Use at least 15px in dense cards and lists, and keep
-               paragraphs to about 72ch wide.
-               var(--mono) (JetBrains Mono, or class="mono") is for h1-h6, navigation, .cmd prompt
-               lines, window bars, buttons, tags, badges, filter flags, codes and data-like labels.
-      Text     var(--text) content, var(--soft) secondary paragraphs,
-               var(--dim) labels and meta only (never for real content).
-      Accents  var(--green)  primary: buttons, prompt host, cursor, list markers, active state
-               var(--cyan)   links, prompt path
-               var(--amber)  tags, active filter flags, focus ring
-               var(--pink)   only "# " markers and small highlights
-               var(--purple) var(--blue) var(--red)   occasional extra accents
-               Surfaces: var(--bg) page, var(--panel) cards, var(--panel-bar) window bars, var(--line) borders.
-
-    Components:
-      .cmd                 command line above a section: <div class="cmd">cat about.md</div>
-      .cmd.prompt          full prompt: <span class="host">aisoc@hku</span>:<span class="path">~</span>$ ...
-      h1 + .nw + .cur      page title; keep the last word and the cursor together:
-                           <h1>Page <span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
-      .lead                intro paragraph under the title (18px, var(--soft))
-      h2 / h2.md-h         "## " heading (automatic for h2 directly inside main.content;
-                           add class="md-h" to an h2 inside a <section>, after its .cmd line)
-      .win > .win-bar + .win-body          terminal window with a filename bar
-      .infoCardContainer > .infoCard       dark cards with a cyan left border ("# " in pink on their h2)
-      .btn (green, primary)  .btn.ghost  .btn.blue  .btn.sm  inside .actions      buttons
-      .tag  .badge  .flags  .grid  .shot   labels, filter buttons, card grid, photo card
-      .menu-list > ol > li > a > .k + b + .note   numbered link menu (see links.html)
-      .green .cyan .amber .pink .purple .blue .soft .dim .mono   helper classes
-
-    Header, navigation and footer are added by modules/toploader.js; do not add them here.
-    Put page-specific CSS in the <style> block below, not in style="" attributes,
-    and use the CSS variables above instead of hard-coded colours.
+      Skeleton   <main class="content bands">: one .page-hero, then .sec bands, each with a .wrap.
+                 Exactly one <h1>, inside .page-hero. Number the section eyebrows 01, 02, ...
+      Header     The announcement bar, header, navigation and footer are added by
+                 modules/toploader.js; do not add them here.
+      CSS / JS   Shared CSS only in styles/general.css; page-only CSS in the <style> block below,
+                 page-only JS inline at the end of <body>. No new .css/.js files, no fetch().
+      Paths      Images ../images/<file>. Internal links ./page.html (spaces as %20).
+      Colours    Use the variables (var(--green), var(--soft), ...), never hard-coded colours.
+                 var(--dim) is for labels and meta only, never for real content.
+      Reading    Text never below 14px. Prose 18px (17px on phones) at line-height 1.7, at most
+                 var(--measure) wide (about 70 characters); card text 16-17px. Main prose in
+                 var(--text). Links in prose underlined. Touch targets 44px or more.
+      Copy       Headings are plain noun phrases with no full stop ("Course reviews"). Body text is
+                 plain, specific sentences: no two-beat slogans ("X, Y."), no rhetorical questions
+                 as headings, no "Whether you're ...".
+      Links      Specific labels ("Read the course guide"), never "Learn more". Join arrows to
+                 the last word with &nbsp; so they never wrap onto a line of their own.
   -->
 
   <style>
-    /* Page-specific CSS. Keep paragraphs to a comfortable reading width. */
-    .content p { max-width: 72ch; }
+    /* ---------- template.md: live components beside their markup ---------- */
+
+    /* Two columns: live content + its markup */
+    .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; align-items: start; }
+    .pair > * { min-width: 0; }
+    .pair .prose ul { margin-top: 1.2em; }
+
+    /* Body text inside the example terminal window (the window itself is mono) */
+    .term-card { margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--line); font-family: var(--sans); }
+    .term-card h3 { font-size: 22px; }
+    .term-card h3 .tag { margin-left: 6px; vertical-align: 3px; }
+    .term-card p { margin-top: 12px; color: var(--text); font-size: 17px; line-height: 1.7; }
+    .term-card .cta-row { margin-top: 24px; }
+
+    /* Highlighted markup */
+    .code { max-height: none; font-size: 14px; line-height: 1.7; white-space: pre; }
+    .code .hl-t { color: var(--cyan); }
+    .code .hl-a { color: var(--green); }
+    .code .hl-v { color: var(--amber); }
+    .code .hl-c { color: var(--dim); }
+    .code:focus-visible { outline-offset: 2px; }
+
+    /* Component demo: preview on top, markup underneath, in one frame */
+    .demo { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .demo-k { padding: 10px 20px; background: var(--bar); border-bottom: 1px solid var(--line); color: var(--soft); font: 600 14px/1.5 var(--mono); }
+    .demo-live { padding: 32px; }
+    .demo-live + .demo-k { border-top: 1px solid var(--line); }
+    .demo .code { border: 0; border-radius: 0; background: var(--term-bg); }
+    .demo-note { max-width: 32em; margin: -8px 0 24px; color: var(--text); font-size: 18px; line-height: 1.7; }
+    .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .demo-live .eyebrow { margin-bottom: 0; }
+    .demo-live > .eyebrow + .kicker, .demo-live > .kicker + .demo-row, .demo-live > .demo-row + .chips { margin-top: 20px; }
+    .demo-figure { max-width: 720px; }
+    .demo-filter { --gap: 12px; }
+    .demo-filter > .jump { margin-top: 28px; }
+
+    /* Token table: colour swatch before each value (the swatch shows the literal value, so it is the same in both themes) */
+    .sw { display: inline-block; width: 14px; height: 14px; margin-right: 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--sw); vertical-align: -2px; }
+    .tokens .callout { margin-top: 32px; }
+
+    @media (max-width: 960px) {
+      .pair { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .demo-live { padding: 24px 18px; }
+      .demo-k { padding: 10px 16px; }
+      .code { padding: 16px; font-size: 14px; }
+      .demo-note { font-size: 17px; }
+      /* Token table: one block per token on phones (variable + value, then its use) */
+      .tokens .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .tokens .table tbody, .tokens .table tr { display: block; }
+      .tokens .table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 16px; border-bottom: 1px solid var(--line-soft); }
+      .tokens .table tr:last-child { border-bottom: 0; }
+      .tokens .table td { display: block; padding: 0; border: 0; }
+      .tokens .table td:last-child { flex-basis: 100%; }
+      .tokens .table code { white-space: nowrap; }
+      /* the column headings are hidden here: name each value */
+      .tokens .table td.num-col:nth-child(2):not([colspan])::before { content: "dark" / ""; margin-right: 8px; color: var(--dim); }
+      .tokens .table td.num-col:nth-child(3)::before { content: "light" / ""; margin-right: 8px; color: var(--dim); }
+    }
   </style>
 </head>
 
@@ -68,28 +112,459 @@
       <!-- Navigation now lives in the header -->
     </div>
 
-    <main class="content">
+    <main class="content bands">
 
-      <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat page.md</div>
-      <h1><span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
-      <p class="lead">One-line introduction.</p>
+      <header class="page-hero">
+        <div class="wrap">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw">cat page.md</span></p>
+          <p class="eyebrow">Maintainers <span class="d">/</span> Page template</p>
+          <h1><span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">One-line introduction.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#skeleton">Copy the page skeleton&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </header>
 
-      <h2>Section</h2>
-      <p>Content</p>
-
-      <!-- A section with its own command line, and a terminal window holding body text and buttons -->
-      <section>
-        <div class="cmd">cat example.md</div>
-        <h2 class="md-h">Another section</h2>
-        <div class="win">
-          <div class="win-bar">example.md</div>
-          <div class="win-body">
-            <h3>Card heading <span class="tag">tag</span></h3>
-            <p>Paragraphs, list items and descriptions use the sans body font. Headings, labels and buttons use the monospace font.</p>
-            <div class="actions">
-              <a class="btn" href="./home.html">$ cd home/</a>
-              <a class="btn ghost" href="./faq.html">$ cat faq.md</a>
+      <section class="sec" id="section" aria-labelledby="section-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Section band</p>
+              <h2 id="section-title">Section</h2>
+              <p class="sec-intro">Every page is a page hero followed by bands like this one: a numbered eyebrow, a heading and the content.</p>
             </div>
+            <a class="more" href="#components">See the shared components&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+          <div class="pair">
+            <div class="prose">
+              <p>Content</p>
+              <ul>
+                <li>Number the eyebrows 01, 02, … in page order.</li>
+                <li>Give a band at most one specific link in its header.</li>
+                <li>Use <code>.prose</code> for running text and <code>.stack</code> for spacing.</li>
+                <li>Add <code>alt</code> to every second band for the second background colour.</li>
+                <li>Write the heading as a plain noun phrase with no full stop, for example “Course reviews”.</li>
+              </ul>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: section band"><code>&lt;<span class="hl-t">section</span> <span class="hl-a">class</span>=<span class="hl-v">"sec"</span> <span class="hl-a">id</span>=<span class="hl-v">"section"</span> <span class="hl-a">aria-labelledby</span>=<span class="hl-v">"section-title"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"wrap"</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"sec-head"</span>&gt;
+      &lt;<span class="hl-t">div</span>&gt;
+        &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"eyebrow"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"n"</span>&gt;01&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"d"</span>&gt;—&lt;/<span class="hl-t">span</span>&gt;Section band&lt;/<span class="hl-t">p</span>&gt;
+        &lt;<span class="hl-t">h2</span> <span class="hl-a">id</span>=<span class="hl-v">"section-title"</span>&gt;Section&lt;/<span class="hl-t">h2</span>&gt;
+        &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"sec-intro"</span>&gt;One or two plain sentences.&lt;/<span class="hl-t">p</span>&gt;
+      &lt;/<span class="hl-t">div</span>&gt;
+      &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"more"</span> <span class="hl-a">href</span>=<span class="hl-v">"./faq.html"</span>&gt;One specific link&amp;nbsp;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"arr"</span>
+         <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+    &lt;/<span class="hl-t">div</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"prose"</span>&gt;
+      &lt;<span class="hl-t">p</span>&gt;Content&lt;/<span class="hl-t">p</span>&gt;
+    &lt;/<span class="hl-t">div</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+&lt;/<span class="hl-t">section</span>&gt;
+<span class="hl-c">&lt;!-- add "alt" for the second background colour, "sec-sm" for less padding --&gt;</span></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec alt" id="another" aria-labelledby="another-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Terminal window</p>
+              <h2 id="another-title">Another section</h2>
+              <p class="sec-intro">A terminal window frames a short command, a card or a list of links.</p>
+            </div>
+          </div>
+          <div class="pair">
+            <div class="term" role="group" aria-labelledby="example-title">
+              <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="example-title">example.md</span></div>
+              <div class="term-body">
+                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ cat example.md</p>
+                <div class="term-card">
+                  <h3>Card heading <span class="tag">tag</span></h3>
+                  <p>Paragraphs, list items and descriptions use the sans body font. Headings, labels and buttons use the monospace font.</p>
+                  <div class="cta-row">
+                    <a class="btn btn-primary" href="./home.html">$ cd home/</a>
+                    <a class="btn btn-ghost" href="./faq.html">$ cat faq.md</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: terminal window"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"term"</span> <span class="hl-a">role</span>=<span class="hl-v">"group"</span> <span class="hl-a">aria-labelledby</span>=<span class="hl-v">"example-title"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"term-bar"</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"dots"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">span</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"term-title"</span> <span class="hl-a">id</span>=<span class="hl-v">"example-title"</span>&gt;example.md&lt;/<span class="hl-t">span</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"term-body"</span>&gt;
+    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"t-line"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"p"</span>&gt;aisoc@hku&lt;/<span class="hl-t">span</span>&gt;:&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"pp"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ cat example.md&lt;/<span class="hl-t">p</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"sans"</span>&gt;  <span class="hl-c">&lt;!-- .term is mono: use .sans or .prose for body text --&gt;</span>
+      &lt;<span class="hl-t">h3</span>&gt;Card heading &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"tag"</span>&gt;tag&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">h3</span>&gt;
+      &lt;<span class="hl-t">p</span>&gt;Paragraphs, list items and descriptions use the sans body font. …&lt;/<span class="hl-t">p</span>&gt;
+      &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"cta-row"</span>&gt;
+        &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-primary"</span> <span class="hl-a">href</span>=<span class="hl-v">"./home.html"</span>&gt;$ cd home/&lt;/<span class="hl-t">a</span>&gt;
+        &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-ghost"</span> <span class="hl-a">href</span>=<span class="hl-v">"./faq.html"</span>&gt;$ cat faq.md&lt;/<span class="hl-t">a</span>&gt;
+      &lt;/<span class="hl-t">div</span>&gt;
+    &lt;/<span class="hl-t">div</span>&gt;
+    <span class="hl-c">&lt;!-- or a command list, every row a link: --&gt;</span>
+    &lt;<span class="hl-t">ul</span> <span class="hl-a">class</span>=<span class="hl-v">"cmds"</span>&gt;
+      &lt;<span class="hl-t">li</span>&gt;&lt;<span class="hl-t">a</span> <span class="hl-a">href</span>=<span class="hl-v">"./faq.html"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"k"</span>&gt;faq&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span>&gt;events and how
+          to join&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"go"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;&lt;/<span class="hl-t">li</span>&gt;
+    &lt;/<span class="hl-t">ul</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="skeleton" aria-labelledby="skeleton-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">03</span><span class="d">—</span>Starting a page</p>
+              <h2 id="skeleton-title">Page skeleton</h2>
+              <p class="sec-intro">The skeleton contains the head, the empty header slot and the page hero. Replace the placeholder text and keep everything else.</p>
+            </div>
+          </div>
+          <div class="pair">
+            <div class="stack" style="--gap:24px">
+              <ul class="checks">
+                <li><span>Exactly one <code>&lt;h1&gt;</code>, inside the page hero.</span></li>
+                <li><span>The header, menu and footer come from modules/toploader.js.</span></li>
+                <li><span>Page-only CSS in the <code>&lt;style&gt;</code> block, page-only JS inline.</span></li>
+                <li><span>Images from ../images/, internal links as ./page.html.</span></li>
+                <li><span>Keep existing ids: other pages link to them.</span></li>
+              </ul>
+              <div class="callout is-info">
+                <p class="callout-k">note</p>
+                <div><p>Keep <code>class="content"</code> on <code>&lt;main&gt;</code>. Without <code>bands</code> the page falls back to the old single-column layout.</p></div>
+              </div>
+            </div>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: page skeleton"><code>&lt;<span class="hl-t">head</span>&gt;
+  <span class="hl-c">&lt;!-- keep: charset, viewport, title, icon --&gt;</span>
+  &lt;<span class="hl-t">meta</span> <span class="hl-a">name</span>=<span class="hl-v">"theme-color"</span> <span class="hl-a">content</span>=<span class="hl-v">"#0a0e13"</span>&gt;
+  &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"preconnect"</span> <span class="hl-a">href</span>=<span class="hl-v">"https://fonts.googleapis.com"</span>&gt;
+  &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"preconnect"</span> <span class="hl-a">href</span>=<span class="hl-v">"https://fonts.gstatic.com"</span> crossorigin&gt;
+  &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"stylesheet"</span> <span class="hl-a">href</span>=<span class="hl-v">"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700;800&amp;display=swap"</span>&gt;
+  &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"stylesheet"</span> <span class="hl-a">href</span>=<span class="hl-v">"../styles/general.css"</span>&gt;
+  &lt;<span class="hl-t">script</span> <span class="hl-a">src</span>=<span class="hl-v">"../modules/toploader.js"</span>&gt;&lt;/<span class="hl-t">script</span>&gt;
+  &lt;<span class="hl-t">style</span>&gt;/* page-only CSS */&lt;/<span class="hl-t">style</span>&gt;
+&lt;/<span class="hl-t">head</span>&gt;
+&lt;<span class="hl-t">body</span> <span class="hl-a">onload</span>=<span class="hl-v">"loadModules()"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"container"</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">id</span>=<span class="hl-v">"title"</span>&gt;<span class="hl-c">&lt;!-- Header: see modules/toploader.js --&gt;</span>&lt;/<span class="hl-t">div</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"navbar"</span>&gt;<span class="hl-c">&lt;!-- Navigation now lives in the header --&gt;</span>&lt;/<span class="hl-t">div</span>&gt;
+    &lt;<span class="hl-t">main</span> <span class="hl-a">class</span>=<span class="hl-v">"content bands"</span>&gt;
+
+      &lt;<span class="hl-t">header</span> <span class="hl-a">class</span>=<span class="hl-v">"page-hero"</span>&gt;
+        &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"wrap"</span>&gt;
+          &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"prompt"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"host"</span>&gt;aisoc@hku&lt;/<span class="hl-t">span</span>&gt;:&lt;<span class="hl-t">span</span>
+             <span class="hl-a">class</span>=<span class="hl-v">"path"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span>&gt;cat page.md&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
+          &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"eyebrow"</span>&gt;Section &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"d"</span>&gt;/&lt;/<span class="hl-t">span</span>&gt; Page&lt;/<span class="hl-t">p</span>&gt;
+          &lt;<span class="hl-t">h1</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span>&gt;Title&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"cur"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">h1</span>&gt;
+          &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"lead"</span>&gt;One-line introduction.&lt;/<span class="hl-t">p</span>&gt;
+          &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"cta-row"</span>&gt;  <span class="hl-c">&lt;!-- optional: one primary action --&gt;</span>
+            &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-primary"</span> <span class="hl-a">href</span>=<span class="hl-v">"./home.html"</span>&gt;Specific action&amp;nbsp;&lt;<span class="hl-t">span</span>
+               <span class="hl-a">class</span>=<span class="hl-v">"arr"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+          &lt;/<span class="hl-t">div</span>&gt;
+        &lt;/<span class="hl-t">div</span>&gt;
+      &lt;/<span class="hl-t">header</span>&gt;
+
+      &lt;<span class="hl-t">section</span> <span class="hl-a">class</span>=<span class="hl-v">"sec"</span> <span class="hl-a">id</span>=<span class="hl-v">"…"</span> <span class="hl-a">aria-labelledby</span>=<span class="hl-v">"…"</span>&gt;…&lt;/<span class="hl-t">section</span>&gt;
+
+    &lt;/<span class="hl-t">main</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+  &lt;<span class="hl-t">script</span>&gt;/* page-only JS */&lt;/<span class="hl-t">script</span>&gt;
+&lt;/<span class="hl-t">body</span>&gt;</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec alt" id="components" aria-labelledby="components-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">04</span><span class="d">—</span>Components</p>
+              <h2 id="components-title">Shared components</h2>
+              <p class="sec-intro">All of them live in styles/general.css. Use them as they are; don’t redefine their class names in page CSS.</p>
+            </div>
+            <a class="more" href="./home.html">See them on the home page&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+          <nav class="jump components-jump" aria-label="Jump to a component">
+            <a href="#c-buttons">buttons</a><a href="#c-labels">labels</a><a href="#c-cards">cards</a><a href="#c-callout">callout</a><a href="#c-figure">figure</a><a href="#c-linklist">link-list</a><a href="#c-qa">q-and-a</a><a href="#c-steps">steps</a><a href="#c-people">people</a><a href="#c-filter">filter</a><a class="dir" href="#tokens">tokens/</a>
+          </nav>
+
+          <div class="sub-head" id="c-buttons"><h3><span class="hash" aria-hidden="true"># </span>Buttons and links</h3><span class="tag cyan">.btn .more</span></div>
+          <p class="demo-note">Join the arrow to the last word with <code>&amp;nbsp;</code> so it never sits alone on a line. Use ↗ and <code>target="_blank"</code> for external links. Never write “Learn more”.</p>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live stack">
+              <div class="cta-row">
+                <a class="btn btn-primary" href="./home.html">Primary action&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+                <a class="btn btn-ghost" href="./faq.html">Second action&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+                <a class="btn btn-sm" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Small&nbsp;<span aria-hidden="true">↗</span></a>
+              </div>
+              <p><a class="more" href="./links.html">Specific link label&nbsp;<span class="arr" aria-hidden="true">→</span></a></p>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Buttons and links"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"cta-row"</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-primary"</span> <span class="hl-a">href</span>=<span class="hl-v">"./home.html"</span>&gt;Primary action&amp;nbsp;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"arr"</span>
+     <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-ghost"</span> <span class="hl-a">href</span>=<span class="hl-v">"./faq.html"</span>&gt;Second action&amp;nbsp;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"arr"</span>
+     <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-sm"</span> <span class="hl-a">href</span>=<span class="hl-v">"https://forms.cloud.microsoft/…"</span> <span class="hl-a">target</span>=<span class="hl-v">"_blank"</span>
+     <span class="hl-a">rel</span>=<span class="hl-v">"noopener"</span>&gt;Small&amp;nbsp;&lt;<span class="hl-t">span</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;↗&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;
+&lt;<span class="hl-t">p</span>&gt;&lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"more"</span> <span class="hl-a">href</span>=<span class="hl-v">"./links.html"</span>&gt;Specific link label&amp;nbsp;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"arr"</span>
+      <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;→&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">a</span>&gt;&lt;/<span class="hl-t">p</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-labels"><h3><span class="hash" aria-hidden="true"># </span>Labels</h3><span class="tag cyan">.tag .badge .kicker</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Eyebrow</p>
+              <p class="kicker" data-cat="talk"><span class="t">Talk</span><span class="y">2024–25</span></p>
+              <p class="demo-row"><span class="tag">Sem 1 only</span> <span class="tag cyan">cyan</span> <span class="tag green">green</span> <span class="tag pink">pink</span> <span class="badge"><i aria-hidden="true"></i>Latest</span></p>
+              <ul class="chips"><li>Chip</li><li>Another chip</li></ul>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Labels"><code>&lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"eyebrow"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"n"</span>&gt;01&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"d"</span>&gt;—&lt;/<span class="hl-t">span</span>&gt;Eyebrow&lt;/<span class="hl-t">p</span>&gt;
+<span class="hl-c">&lt;!-- data-cat: exhibition talk industry social competition orientation career --&gt;</span>
+&lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"kicker"</span> <span class="hl-a">data-cat</span>=<span class="hl-v">"talk"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"t"</span>&gt;Talk&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"y"</span>&gt;2024–25&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
+&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"tag"</span>&gt;Sem 1 only&lt;/<span class="hl-t">span</span>&gt;  <span class="hl-c">&lt;!-- .tag.cyan .tag.green .tag.pink --&gt;</span>
+&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"badge"</span>&gt;&lt;<span class="hl-t">i</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;&lt;/<span class="hl-t">i</span>&gt;Latest&lt;/<span class="hl-t">span</span>&gt;
+&lt;<span class="hl-t">ul</span> <span class="hl-a">class</span>=<span class="hl-v">"chips"</span>&gt;&lt;<span class="hl-t">li</span>&gt;Chip&lt;/<span class="hl-t">li</span>&gt;&lt;<span class="hl-t">li</span>&gt;Another chip&lt;/<span class="hl-t">li</span>&gt;&lt;/<span class="hl-t">ul</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-cards"><h3><span class="hash" aria-hidden="true"># </span>Cards and grids</h3><span class="tag cyan">.grid .filecard .panel</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <div class="grid cols-2">
+                <article class="filecard ac-cyan">
+                  <p class="filecard-bar"><span>file-name.md</span><span>01</span></p>
+                  <div class="filecard-body">
+                    <p class="kicker"><span class="t">Category</span><span class="y">Year 1</span></p>
+                    <h3><span class="hash" aria-hidden="true"># </span>File card</h3>
+                    <p>Secondary text in the soft colour. Accent line: ac-green, ac-cyan, ac-amber, ac-pink, ac-purple or ac-blue.</p>
+                  </div>
+                </article>
+                <div class="panel">
+                  <h3>Panel</h3>
+                  <p>A plain card for short groups of text. Grids: cols-2, cols-3 or cols-4; they stack on small screens.</p>
+                </div>
+              </div>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Cards and grids"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"grid cols-2"</span>&gt;
+  &lt;<span class="hl-t">article</span> <span class="hl-a">class</span>=<span class="hl-v">"filecard ac-cyan"</span>&gt;
+    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"filecard-bar"</span>&gt;&lt;<span class="hl-t">span</span>&gt;file-name.md&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span>&gt;01&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"filecard-body"</span>&gt;
+      &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"kicker"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"t"</span>&gt;Category&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"y"</span>&gt;Year 1&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
+      &lt;<span class="hl-t">h3</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"hash"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;# &lt;/<span class="hl-t">span</span>&gt;File card&lt;/<span class="hl-t">h3</span>&gt;
+      &lt;<span class="hl-t">p</span>&gt;Secondary text in the soft colour. Accent line: ac-green, ac-cyan, ac-amber, ac-pink, ac-purple or ac-blue.&lt;/<span class="hl-t">p</span>&gt;
+    &lt;/<span class="hl-t">div</span>&gt;
+  &lt;/<span class="hl-t">article</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"panel"</span>&gt;
+    &lt;<span class="hl-t">h3</span>&gt;Panel&lt;/<span class="hl-t">h3</span>&gt;
+    &lt;<span class="hl-t">p</span>&gt;A plain card for short groups of text. Grids: cols-2, cols-3 or cols-4; they stack on small screens.&lt;/<span class="hl-t">p</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-callout"><h3><span class="hash" aria-hidden="true"># </span>Callout</h3><span class="tag cyan">.callout</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <div class="stack">
+                <div class="callout">
+                  <p class="callout-k">note</p>
+                  <div><p>The default callout is amber. The colon after the label is added for you.</p></div>
+                </div>
+                <div class="callout is-tip">
+                  <p class="callout-k">tip</p>
+                  <div><p>Variants: is-tip (green), is-info (cyan) and is-warn (pink).</p></div>
+                </div>
+              </div>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Callout"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"stack"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"callout"</span>&gt;
+    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"callout-k"</span>&gt;note&lt;/<span class="hl-t">p</span>&gt;
+    &lt;<span class="hl-t">div</span>&gt;&lt;<span class="hl-t">p</span>&gt;The default callout is amber. The colon after the label is added for you.&lt;/<span class="hl-t">p</span>&gt;&lt;/<span class="hl-t">div</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"callout is-tip"</span>&gt;
+    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"callout-k"</span>&gt;tip&lt;/<span class="hl-t">p</span>&gt;
+    &lt;<span class="hl-t">div</span>&gt;&lt;<span class="hl-t">p</span>&gt;Variants: is-tip (green), is-info (cyan) and is-warn (pink).&lt;/<span class="hl-t">p</span>&gt;&lt;/<span class="hl-t">div</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-figure"><h3><span class="hash" aria-hidden="true"># </span>Screenshot frame</h3><span class="tag cyan">.figure</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <figure class="figure demo-figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-1.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_0.png" target="_blank" rel="noopener" title="Open full-size screenshot"><img width="1406" height="928" src="../images/browser_source_guide_0.png" alt="The AI Society Public Sources folder in OneDrive" loading="lazy"></a>
+                <figcaption>Optional caption. Click or tap the screenshot to open it at full size.</figcaption>
+              </figure>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Screenshot frame"><code>&lt;<span class="hl-t">figure</span> <span class="hl-a">class</span>=<span class="hl-v">"figure"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"figure-bar"</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"dots"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">i</span>&gt;&lt;/<span class="hl-t">span</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"url"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"dimc"</span>&gt;onedrive/&lt;/<span class="hl-t">span</span>&gt;step-1.png&lt;/<span class="hl-t">span</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"figure-media"</span> <span class="hl-a">href</span>=<span class="hl-v">"../images/browser_source_guide_0.png"</span> <span class="hl-a">target</span>=<span class="hl-v">"_blank"</span>
+     <span class="hl-a">rel</span>=<span class="hl-v">"noopener"</span> <span class="hl-a">title</span>=<span class="hl-v">"Open full-size screenshot"</span>&gt;&lt;<span class="hl-t">img</span>
+     <span class="hl-a">src</span>=<span class="hl-v">"../images/browser_source_guide_0.png"</span> <span class="hl-a">width</span>=<span class="hl-v">"1406"</span> <span class="hl-a">height</span>=<span class="hl-v">"928"</span>
+     <span class="hl-a">alt</span>=<span class="hl-v">"Describe the screenshot"</span> <span class="hl-a">loading</span>=<span class="hl-v">"lazy"</span>&gt;&lt;/<span class="hl-t">a</span>&gt;
+  &lt;<span class="hl-t">figcaption</span>&gt;Optional caption.&lt;/<span class="hl-t">figcaption</span>&gt;
+&lt;/<span class="hl-t">figure</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-linklist"><h3><span class="hash" aria-hidden="true"># </span>Link list</h3><span class="tag cyan">.linklist</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <ul class="linklist">
+                <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="ll-k">[1]</span><span><span class="ll-t">Instagram</span><span class="ll-d">@hku.ai.soc</span></span><span class="go" aria-hidden="true">↗</span></a></li>
+                <li><a href="./faq.html"><span class="ll-k">[2]</span><span><span class="ll-t">FAQ</span><span class="ll-d">events and how to join</span></span><span class="go" aria-hidden="true">→</span></a></li>
+              </ul>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Link list"><code>&lt;<span class="hl-t">ul</span> <span class="hl-a">class</span>=<span class="hl-v">"linklist"</span>&gt;
+  &lt;<span class="hl-t">li</span>&gt;&lt;<span class="hl-t">a</span> <span class="hl-a">href</span>=<span class="hl-v">"https://www.instagram.com/hku.ai.soc"</span> <span class="hl-a">target</span>=<span class="hl-v">"_blank"</span> <span class="hl-a">rel</span>=<span class="hl-v">"noopener"</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"ll-k"</span>&gt;[1]&lt;/<span class="hl-t">span</span>&gt;
+    &lt;<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"ll-t"</span>&gt;Instagram&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"ll-d"</span>&gt;@hku.ai.soc&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">span</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"go"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;↗&lt;/<span class="hl-t">span</span>&gt;
+  &lt;/<span class="hl-t">a</span>&gt;&lt;/<span class="hl-t">li</span>&gt;
+&lt;/<span class="hl-t">ul</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-qa"><h3><span class="hash" aria-hidden="true"># </span>Questions and answers</h3><span class="tag cyan">.qa-list</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <div class="qa-list">
+                <div class="qa-item">
+                  <h3 class="qa-q">A question, written as the reader would ask it?</h3>
+                  <div class="qa-a"><p>The answer stays visible under its question. Do not hide answers in accordions.</p></div>
+                </div>
+              </div>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Questions and answers"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"qa-list"</span>&gt;
+  &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"qa-item"</span>&gt;
+    &lt;<span class="hl-t">h3</span> <span class="hl-a">class</span>=<span class="hl-v">"qa-q"</span>&gt;A question, written as the reader would ask it?&lt;/<span class="hl-t">h3</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"qa-a"</span>&gt;&lt;<span class="hl-t">p</span>&gt;The answer stays visible under its question.&lt;/<span class="hl-t">p</span>&gt;&lt;/<span class="hl-t">div</span>&gt;
+  &lt;/<span class="hl-t">div</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-steps"><h3><span class="hash" aria-hidden="true"># </span>Numbered steps</h3><span class="tag cyan">.step-list</span></div>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <ol class="step-list">
+                <li class="step-item"><div class="step-body"><h3>First step</h3><p>The “Step 01” label is added for you.</p></div></li>
+                <li class="step-item"><div class="step-body"><h3>Second step</h3><p>Add class="with-media" to the list to put a screenshot frame beside each step.</p></div></li>
+              </ol>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Numbered steps"><code>&lt;<span class="hl-t">ol</span> <span class="hl-a">class</span>=<span class="hl-v">"step-list"</span>&gt;  <span class="hl-c">&lt;!-- add "with-media" for text + screenshot rows --&gt;</span>
+  &lt;<span class="hl-t">li</span> <span class="hl-a">class</span>=<span class="hl-v">"step-item"</span>&gt;
+    &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"step-body"</span>&gt;&lt;<span class="hl-t">h3</span>&gt;First step&lt;/<span class="hl-t">h3</span>&gt;&lt;<span class="hl-t">p</span>&gt;The “Step 01” label is added for you.&lt;/<span class="hl-t">p</span>&gt;&lt;/<span class="hl-t">div</span>&gt;
+    <span class="hl-c">&lt;!-- with-media: &lt;figure class="figure"&gt;…&lt;/figure&gt; --&gt;</span>
+  &lt;/<span class="hl-t">li</span>&gt;
+&lt;/<span class="hl-t">ol</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-people"><h3><span class="hash" aria-hidden="true"># </span>People</h3><span class="tag cyan">.people .person</span></div>
+          <p class="demo-note">The avatar is the first letter of the name; its colour follows the position in the list. Do not add photos or bios that do not exist.</p>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live">
+              <ul class="people">
+                <li class="person"><span class="avatar" aria-hidden="true">N</span><span class="person-k">01</span><h3 class="person-name">Name</h3><p class="person-role">Role</p></li>
+                <li class="person"><span class="avatar" aria-hidden="true">N</span><span class="person-k">02</span><h3 class="person-name">Name</h3><p class="person-role">Role</p></li>
+              </ul>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: People"><code>&lt;<span class="hl-t">ul</span> <span class="hl-a">class</span>=<span class="hl-v">"people"</span>&gt;
+  &lt;<span class="hl-t">li</span> <span class="hl-a">class</span>=<span class="hl-v">"person"</span>&gt;
+    &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"avatar"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;N&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"person-k"</span>&gt;01&lt;/<span class="hl-t">span</span>&gt;
+    &lt;<span class="hl-t">h3</span> <span class="hl-a">class</span>=<span class="hl-v">"person-name"</span>&gt;Name&lt;/<span class="hl-t">h3</span>&gt;&lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"person-role"</span>&gt;Role&lt;/<span class="hl-t">p</span>&gt;
+  &lt;/<span class="hl-t">li</span>&gt;
+&lt;/<span class="hl-t">ul</span>&gt;</code></pre>
+          </div>
+
+          <div class="sub-head" id="c-filter"><h3><span class="hash" aria-hidden="true"># </span>Filter and jump chips</h3><span class="tag cyan">.seg .jump</span></div>
+          <p class="demo-note">The page script toggles <code>aria-pressed</code>; the pressed button turns amber. <code>.l</code> is the long label, <code>.s</code> the short one shown on phones.</p>
+          <div class="demo">
+            <p class="demo-k" aria-hidden="true">preview</p>
+            <div class="demo-live stack demo-filter">
+              <div class="seg" role="group" aria-label="Filter the example" data-demo-seg>
+                <button type="button" aria-pressed="true" data-label="all">All<span class="ct">3</span></button>
+                <button type="button" aria-pressed="false" data-label="2024–25"><span class="l">2024–25</span><span class="s">24–25</span><span class="ct">2</span></button>
+                <button type="button" aria-pressed="false" data-label="2023–24"><span class="l">2023–24</span><span class="s">23–24</span><span class="ct">1</span></button>
+              </div>
+              <p class="seg-status" role="status">Showing all</p>
+              <nav class="jump" aria-label="Jump to a section of this page"><a href="#section">section</a><a href="#another">another-section</a><a class="dir" href="#components">components/</a></nav>
+            </div>
+            <p class="demo-k" aria-hidden="true">markup</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Markup: Filter and jump chips"><code>&lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"seg"</span> <span class="hl-a">role</span>=<span class="hl-v">"group"</span> <span class="hl-a">aria-label</span>=<span class="hl-v">"Filter events by academic year"</span>&gt;
+  &lt;<span class="hl-t">button</span> <span class="hl-a">type</span>=<span class="hl-v">"button"</span> <span class="hl-a">aria-pressed</span>=<span class="hl-v">"true"</span>&gt;All&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"ct"</span>&gt;3&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">button</span>&gt;
+  &lt;<span class="hl-t">button</span> <span class="hl-a">type</span>=<span class="hl-v">"button"</span> <span class="hl-a">aria-pressed</span>=<span class="hl-v">"false"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"l"</span>&gt;2024–25&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span>
+          <span class="hl-a">class</span>=<span class="hl-v">"s"</span>&gt;24–25&lt;/<span class="hl-t">span</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"ct"</span>&gt;2&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">button</span>&gt;
+&lt;/<span class="hl-t">div</span>&gt;
+&lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"seg-status"</span> <span class="hl-a">role</span>=<span class="hl-v">"status"</span>&gt;Showing all&lt;/<span class="hl-t">p</span>&gt;
+
+&lt;<span class="hl-t">nav</span> <span class="hl-a">class</span>=<span class="hl-v">"jump"</span> <span class="hl-a">aria-label</span>=<span class="hl-v">"Jump to a course"</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">href</span>=<span class="hl-v">"#APAI1001"</span>&gt;APAI1001&lt;/<span class="hl-t">a</span>&gt;
+  &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"dir"</span> <span class="hl-a">href</span>=<span class="hl-v">"#APAISyll"</span>&gt;applied-ai-syllabus/&lt;/<span class="hl-t">a</span>&gt;
+&lt;/<span class="hl-t">nav</span>&gt;</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec tokens" id="tokens" aria-labelledby="tokens-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">05</span><span class="d">—</span>Tokens</p>
+              <h2 id="tokens-title">Colours and fonts</h2>
+              <p class="sec-intro">Use these variables in page CSS. Hard-coded hex values do not follow later changes to the theme, and they do not switch with the light theme.</p>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table">
+            <caption class="sr-only">Design tokens</caption>
+            <thead><tr><th scope="col">Variable</th><th scope="col">Dark theme</th><th scope="col">Light theme</th><th scope="col">Use</th></tr></thead>
+            <tbody>
+              <tr><td><code>var(--bg)</code></td><td class="num-col"><span class="sw" style="--sw: #0a0e13" aria-hidden="true"></span>#0a0e13</td><td class="num-col"><span class="sw" style="--sw: #f6f4ee" aria-hidden="true"></span>#f6f4ee</td><td>Page background</td></tr>
+              <tr><td><code>var(--bg2)</code></td><td class="num-col"><span class="sw" style="--sw: #0d1218" aria-hidden="true"></span>#0d1218</td><td class="num-col"><span class="sw" style="--sw: #efece4" aria-hidden="true"></span>#efece4</td><td>Alternate band: <code>.sec.alt</code></td></tr>
+              <tr><td><code>var(--panel)</code></td><td class="num-col"><span class="sw" style="--sw: #10161e" aria-hidden="true"></span>#10161e</td><td class="num-col"><span class="sw" style="--sw: #fbfaf6" aria-hidden="true"></span>#fbfaf6</td><td>Cards and panels</td></tr>
+              <tr><td><code>var(--bar)</code></td><td class="num-col"><span class="sw" style="--sw: #161e29" aria-hidden="true"></span>#161e29</td><td class="num-col"><span class="sw" style="--sw: #ece9e1" aria-hidden="true"></span>#ece9e1</td><td>Window bars, hover</td></tr>
+              <tr><td><code>var(--line)</code></td><td class="num-col"><span class="sw" style="--sw: #2a3542" aria-hidden="true"></span>#2a3542</td><td class="num-col"><span class="sw" style="--sw: #dcd7cc" aria-hidden="true"></span>#dcd7cc</td><td>Borders</td></tr>
+              <tr><td><code>var(--text)</code></td><td class="num-col"><span class="sw" style="--sw: #e8edf3" aria-hidden="true"></span>#e8edf3</td><td class="num-col"><span class="sw" style="--sw: #1f2328" aria-hidden="true"></span>#1f2328</td><td>Prose and content (16:1 dark, 14:1 light)</td></tr>
+              <tr><td><code>var(--soft)</code></td><td class="num-col"><span class="sw" style="--sw: #d3dae3" aria-hidden="true"></span>#d3dae3</td><td class="num-col"><span class="sw" style="--sw: #353b42" aria-hidden="true"></span>#353b42</td><td>Secondary text and card text (14:1 dark, 10:1 light)</td></tr>
+              <tr><td><code>var(--dim)</code></td><td class="num-col"><span class="sw" style="--sw: #aab6c4" aria-hidden="true"></span>#aab6c4</td><td class="num-col"><span class="sw" style="--sw: #474d55" aria-hidden="true"></span>#474d55</td><td>Labels and meta only, never real content (9:1 dark, 7.8:1 light)</td></tr>
+              <tr><td><code>var(--green)</code></td><td class="num-col"><span class="sw" style="--sw: #7ee787" aria-hidden="true"></span>#7ee787</td><td class="num-col"><span class="sw" style="--sw: #17702f" aria-hidden="true"></span>#17702f</td><td>Primary: buttons, eyebrows, prompt host, active state</td></tr>
+              <tr><td><code>var(--cyan)</code></td><td class="num-col"><span class="sw" style="--sw: #4fd3f5" aria-hidden="true"></span>#4fd3f5</td><td class="num-col"><span class="sw" style="--sw: #0a5f90" aria-hidden="true"></span>#0a5f90</td><td>Links, prompt path</td></tr>
+              <tr><td><code>var(--amber)</code></td><td class="num-col"><span class="sw" style="--sw: #f7b733" aria-hidden="true"></span>#f7b733</td><td class="num-col"><span class="sw" style="--sw: #7f5300" aria-hidden="true"></span>#7f5300</td><td>Tags, active filter, focus ring</td></tr>
+              <tr><td><code>var(--pink)</code></td><td class="num-col"><span class="sw" style="--sw: #ff7ab6" aria-hidden="true"></span>#ff7ab6</td><td class="num-col"><span class="sw" style="--sw: #a52d64" aria-hidden="true"></span>#a52d64</td><td>“#” markers, eyebrow numbers</td></tr>
+              <tr><td><code>var(--purple)</code></td><td class="num-col"><span class="sw" style="--sw: #c3a6ff" aria-hidden="true"></span>#c3a6ff</td><td class="num-col"><span class="sw" style="--sw: #6a3db8" aria-hidden="true"></span>#6a3db8</td><td>Occasional accent</td></tr>
+              <tr><td><code>var(--blue)</code></td><td class="num-col"><span class="sw" style="--sw: #79c0ff" aria-hidden="true"></span>#79c0ff</td><td class="num-col"><span class="sw" style="--sw: #0b5cad" aria-hidden="true"></span>#0b5cad</td><td>Occasional accent</td></tr>
+              <tr><td><code>var(--mono)</code></td><td class="num-col" colspan="2">JetBrains Mono</td><td>Headings, navigation, labels, buttons, code, prompts</td></tr>
+              <tr><td><code>var(--sans)</code></td><td class="num-col" colspan="2">Inter</td><td>Prose: 18px (17px on phones) at line-height 1.7; card text 16–17px</td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout">
+            <p class="callout-k">rule</p>
+            <div><p>Text is never smaller than 14px. Paragraphs are 18px (17px on phones) at a line height of 1.7, at most about 70 characters wide, in the main text colour. Card text is 16–17px at a line height of 1.6 or more.</p></div>
           </div>
         </div>
       </section>
@@ -97,6 +572,20 @@
     </main>
 
   </div>
+
+  <script>
+    /* Filter demo: one pressed button at a time, and a status line for screen readers */
+    document.querySelectorAll('[data-demo-seg]').forEach(function (group) {
+      var buttons = group.querySelectorAll('button');
+      var status = group.nextElementSibling;
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          if (status) status.textContent = b.dataset.label === 'all' ? 'Showing all' : 'Showing ' + b.dataset.label;
+        });
+      });
+    });
+  </script>
 
 </body>
 

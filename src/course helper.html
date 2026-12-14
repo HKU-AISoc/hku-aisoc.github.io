@@ -4,518 +4,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HKU AIS</title>
+    <title>Course Selection Planner · Freshmen guide · HKU AISoc</title>
     <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+    <meta name="theme-color" content="#0a0e13">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="../styles/general.css">
     <script src="../modules/toploader.js"></script>
 
     <style>
-        /* ---------- Course Selection Planner ---------- */
+        /* Course planner only. Shared tokens and components live in styles/general.css.
+           The planner script below relies on: .planner-grid, .drop-zone[data-semester], .course-block[data-course],
+           #invalidNotice, #violationDetails, #trashArea, and for "Add New Course": .cps, #courseSearch, #coursePop,
+           #courseOptions, #courseMore, #courseLive, #adderStatus and #courseDetail (filled by the script).
+           Only course blocks carry data-course: the prerequisite checks look courses up by that attribute. */
+
+        /* ---------- Hero: instructions + "--help" terminal ---------- */
+        .planner-note { margin-top: 28px; }
+        .help .term-body > * + * { margin-top: 14px; }
+        .help-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; font: 500 15px/1.65 var(--mono); }
+        .help-list dt { color: var(--green); font-weight: 700; }
+        .help-list dd { color: var(--text); }
+        .help-list code { padding: 0 5px; font-size: 14px; }
+
+        /* ---------- Planner colours ----------
+           Every colour of the planner is defined here, built only from the shared tokens in
+           styles/general.css (an accent, or an accent mixed into var(--panel) or into transparent).
+           A colour theme therefore only changes the shared tokens; nothing below is theme-specific. */
         .planner-container {
-            --err: var(--red); /* invalid state */
-            container-type: inline-size; /* lets the planner react to its own width (see @container below) */
+            /* Course categories (legend swatches and course blocks); AI concentration is also dashed */
+            --cat-core: var(--cyan);
+            --cat-conc: var(--purple);
+            --cat-free: var(--amber);
+            --cat-basc: var(--pink);
+            /* Prerequisite highlight while dragging: the text colour, raised off the panel */
+            --hi: var(--text);
+            --hi-bg: color-mix(in srgb, var(--hi) 16%, var(--panel));
+            --hi-glow: color-mix(in srgb, var(--hi) 35%, transparent);
+            /* Invalid placement: the course block and its pulse */
+            --err: var(--red);
+            --err-bg: color-mix(in srgb, var(--err) 14%, var(--panel));
+            --err-pulse: color-mix(in srgb, var(--err) 55%, transparent);
+            /* Notice above the grid that lists the invalid placements */
+            --notice: var(--err);
+            --notice-line: color-mix(in srgb, var(--notice) 45%, var(--line));
+            --notice-bg: color-mix(in srgb, var(--notice) 8%, var(--panel));
+            /* Semester drop zones (the course pool) and their drag-over state */
+            --pool-bg: var(--panel);
+            --pool-line: var(--line);
+            --pool-drop: var(--green);
+            --pool-drop-bg: color-mix(in srgb, var(--pool-drop) 8%, var(--pool-bg));
+            /* Trash (/dev/null) and its drag-over state */
+            --trash: var(--err);
+            --trash-line: color-mix(in srgb, var(--trash) 60%, var(--panel));
+            --trash-bg: color-mix(in srgb, var(--trash) 5%, var(--panel));
+            --trash-drop-bg: color-mix(in srgb, var(--trash) 14%, var(--panel));
         }
 
-        .planner-container > h1 {
-            margin: 14px 0 22px;
-        }
+        /* ---------- The planner window ---------- */
+        .app .term-title { margin-right: 52px; }
+        .app-body { padding: 24px; font-family: var(--sans); container-type: inline-size; }
+        .app-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed var(--line); }
+        .app-k { color: var(--soft); font: 700 15px/1.5 var(--mono); }
 
-        /* Intro: readable prose in the body font */
-        .instructions {
-            max-width: 72ch;
-            margin: 0 0 30px;
-            color: var(--soft);
-            font-size: 17px;
-            line-height: 1.7;
-        }
+        /* Legend: same swatches as the course blocks */
+        .legend { display: flex; flex-wrap: wrap; gap: 10px 24px; color: var(--text); font: 500 14px/1.5 var(--mono); }
+        .legend li { display: inline-flex; align-items: center; gap: 10px; }
+        .legend i { flex: none; width: 26px; height: 18px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); border-left: 3px solid var(--c); border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
+        .legend i.aiconc { border-style: dashed; border-left-style: solid; border-color: color-mix(in srgb, var(--c) 80%, var(--panel)); border-left-color: var(--c); }
+        .legend i.prereq { --c: var(--hi); border-color: var(--hi); background: color-mix(in srgb, var(--hi) 17%, var(--panel)); box-shadow: 0 0 10px color-mix(in srgb, var(--hi) 44%, transparent); }
+        .legend i.invalid { --c: var(--err); border-color: var(--err); }
 
-        .instructions p {
-            margin: 0 0 16px;
-        }
+        /* ---------- Invalid notice (shown by the script) ---------- */
+        .invalid-notice { display: none; margin: 0 0 20px; padding: 16px 20px; border: 1px solid var(--notice-line); border-left: 3px solid var(--notice); border-radius: var(--radius); background: var(--notice-bg); }
+        .invalid-notice strong { color: var(--notice); font: 700 15px/1.6 var(--mono); }
+        .invalid-notice strong::before { content: "✗ " / ""; }
+        .violation-details { max-width: 68ch; overflow-wrap: anywhere; margin-top: 8px; font-size: 17px; line-height: 1.65; }
+        .violation-item { position: relative; margin: 4px 0; padding-left: 32px; color: var(--text); }
+        .violation-item::before { content: "├─" / ""; position: absolute; left: 0; color: var(--dim); font-family: var(--mono); }
+        .violation-item:last-child::before { content: "└─" / ""; }
 
-        /* Body size, with its own measure (ch is worked out at this element's 16px) */
-        .instructions .disclaimer {
-            max-width: 68ch;
-            margin: 0;
-            padding: 2px 0 2px 14px;
-            border-left: 3px solid var(--amber);
-            font-size: 16px;
-            line-height: 1.65;
-        }
+        /* ---------- Semester grid (scrolls inside its own box when narrow) ---------- */
+        .scroll-hint { display: none; margin: 0 0 10px; color: var(--soft); font: 500 14px/1.5 var(--mono); }
+        .scroll-hint::before { content: "# scroll sideways for all 8 semesters\00a0→"; }
+        .planner-scroll { overflow-x: auto; margin: 0 -6px; padding: 6px 6px 12px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+        .planner-scroll:focus-visible { outline: 2px solid var(--amber); outline-offset: 0; border-radius: 10px; }
+        /* 8 semester columns; a slightly wider gap between study years (columns 3, 6 and 9 are spacers) */
+        .planner-grid { --col: minmax(112px, 1fr); display: grid; grid-template-columns: var(--col) var(--col) 4px var(--col) var(--col) 4px var(--col) var(--col) 4px var(--col) var(--col); grid-template-rows: auto 1fr; column-gap: 6px; }
+        .planner-grid > :nth-child(-n+8) { grid-row: 1; }
+        .planner-grid > :nth-child(n+9) { grid-row: 2; }
+        .planner-grid > :nth-child(8n+1) { grid-column: 1; }
+        .planner-grid > :nth-child(8n+2) { grid-column: 2; }
+        .planner-grid > :nth-child(8n+3) { grid-column: 4; }
+        .planner-grid > :nth-child(8n+4) { grid-column: 5; }
+        .planner-grid > :nth-child(8n+5) { grid-column: 7; }
+        .planner-grid > :nth-child(8n+6) { grid-column: 8; }
+        .planner-grid > :nth-child(8n+7) { grid-column: 10; }
+        .planner-grid > :nth-child(8n+8) { grid-column: 11; }
 
-        .disclaimer::before {
-            content: "note: ";
-            color: var(--amber);
-            font-family: var(--mono);
-            font-weight: 700;
-        }
+        .semester-header { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px 9px; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--bar); box-shadow: inset 0 2px 0 var(--green); color: var(--text); font: 700 15px/1.5 var(--mono); white-space: nowrap; }
+        .semester-header .yr { color: var(--soft); font-size: 14px; font-weight: 500; }
 
-        /* ---------- Legend ---------- */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 24px;
-            margin: 0 0 26px;
-            padding: 0;
-            list-style: none;
-            color: var(--soft);
-            font-family: var(--mono);
-            font-size: 14px;
-            line-height: 1.5;
-        }
+        .drop-zone { min-height: 380px; padding: 8px; border: 1px solid var(--pool-line); border-radius: 0 0 10px 10px; background: var(--pool-bg); transition: border-color .2s, background-color .2s; }
+        .drop-zone.drag-over { border-color: var(--pool-drop); border-style: dashed; background: var(--pool-drop-bg); }
+        .drop-zone:not(:has(.course-block))::after { content: "-- empty --"; display: block; padding: 18px 0; color: var(--dim); font: 500 14px/1.5 var(--mono); text-align: center; }
 
-        .legend li {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            margin: 0;
-        }
-
-        .legend i {
-            flex: none;
-            width: 22px;
-            height: 16px;
-            border: 1px solid var(--c);
-            border-left-width: 3px;
-            border-radius: 3px;
-            background: color-mix(in srgb, var(--c) 70%, var(--bg));
-        }
-
-        /* AI concentration: dashed outline as a second cue next to the cyan "AI core" */
-        .legend i.aiconc {
-            border-style: dashed;
-            border-left-style: solid;
-        }
-
-        .legend i.prereq {
-            --c: var(--text);
-            box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
-        }
-
-        .legend i.invalid {
-            --c: var(--err);
-        }
-
-        /* ---------- Invalid notice ---------- */
-        .invalid-notice {
-            display: none;
-            margin: 0 0 26px;
-            padding: 16px 20px;
-            border: 1px solid color-mix(in srgb, var(--err) 45%, var(--line));
-            border-left: 3px solid var(--err);
-            border-radius: var(--radius);
-            background: color-mix(in srgb, var(--err) 8%, var(--panel));
-        }
-
-        .invalid-notice strong {
-            color: var(--err);
-            font-family: var(--mono);
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .invalid-notice strong::before {
-            content: "✗ ";
-        }
-
-        .violation-details {
-            max-width: 72ch;
-            margin-top: 8px;
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .violation-item {
-            position: relative;
-            margin: 4px 0;
-            padding-left: 30px;
-            color: var(--text);
-        }
-
-        .violation-item::before {
-            content: "├─";
-            position: absolute;
-            left: 0;
-            color: var(--dim);
-            font-family: var(--mono);
-        }
-
-        .violation-item:last-child::before {
-            content: "└─";
-        }
-
-        /* ---------- Planner grid (scrolls inside its own box on narrow screens) ---------- */
-        .scroll-hint {
-            display: none;
-            margin: 0 0 10px;
-            color: var(--dim);
-            font-family: var(--mono);
-            font-size: 13px;
-        }
-
-        .scroll-hint::before {
-            content: "# scroll sideways for all 8 semesters\00a0→";
-        }
-
-        .planner-scroll {
-            overflow-x: auto;
-            margin: 0 0 36px;
-            padding-bottom: 8px;
-            scrollbar-width: thin;
-            scrollbar-color: var(--dim) transparent;
-        }
-
-        .planner-scroll:focus-visible {
-            outline: 2px solid var(--amber);
-            outline-offset: 2px;
-        }
-
-        .planner-grid {
-            display: grid;
-            grid-template-columns: repeat(8, minmax(112px, 1fr));
-            grid-template-rows: auto 1fr;
-            gap: 0 8px;
-        }
-
-        .semester-header {
-            --yc: var(--green);
-            padding: 9px 10px;
-            border: 1px solid var(--line);
-            border-top: 2px solid var(--yc);
-            border-bottom: 0;
-            border-radius: 8px 8px 0 0;
-            background: var(--panel-bar);
-            color: var(--text);
-            font-family: var(--mono);
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1.5;
-            white-space: nowrap;
-        }
-
-        /* One accent per study year */
-        .semester-header.year2 { --yc: var(--cyan); }
-        .semester-header.year3 { --yc: var(--amber); }
-        .semester-header.year4 { --yc: var(--purple); }
-
-        .drop-zone {
-            min-height: 380px;
-            padding: 6px;
-            border: 1px solid var(--line);
-            border-radius: 0 0 8px 8px;
-            background: var(--panel);
-            transition: border-color 0.2s, background-color 0.2s;
-        }
-
-        .drop-zone.drag-over {
-            border-color: var(--green);
-            border-style: dashed;
-            background: color-mix(in srgb, var(--green) 8%, var(--panel));
-        }
-
-        .drop-zone:not(:has(.course-block))::after {
-            content: "-- empty --";
-            display: block;
-            padding: 16px 0;
-            color: var(--dim);
-            font-family: var(--mono);
-            font-size: 13px;
-            text-align: center;
-        }
-
-        /* ---------- Course blocks ---------- */
-        /* Line 1 is the course code (monospace, category colour); line 2 the semesters it runs in */
-        .course-block {
-            --c: var(--soft);
-            --code: 15px;
-            position: relative;
-            margin: 0 0 8px;
-            padding: 8px 9px;
-            border: 1px solid color-mix(in srgb, var(--c) 40%, var(--panel));
-            border-left: 3px solid var(--c);
-            border-radius: 6px;
-            background: color-mix(in srgb, var(--c) 11%, var(--panel));
-            color: var(--soft);
-            font-size: 14px;
-            line-height: 1.5;
-            cursor: grab;
-            user-select: none;
-            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, scale 0.2s, transform 0.2s ease;
-        }
-
-        .course-block:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Category colours (shared by the legend and the course blocks; after .course-block) */
-        .aicore { --c: var(--cyan); }
-        .aiconc { --c: var(--purple); }
-        .freeelec { --c: var(--amber); }
-        .bascLangCC { --c: var(--pink); }
-
+        /* ---------- Course blocks: line 1 is the code (category colour), line 2 the semesters it runs in ---------- */
+        .course-block { --c: var(--soft); --code: 15px; position: relative; margin: 0 0 8px; padding: 8px 10px 9px 11px; border: 1px solid color-mix(in srgb, var(--c) 38%, var(--line)); border-left: 3px solid var(--c); border-radius: 8px; background: color-mix(in srgb, var(--c) 10%, var(--panel)); color: var(--soft); font: 500 14px/1.55 var(--mono); cursor: grab; user-select: none; -webkit-user-select: none; transition: border-color .2s, background-color .2s, box-shadow .2s, scale .2s, transform .2s ease; }
+        .course-block:last-child { margin-bottom: 0; }
+        .course-block::first-line { color: var(--c); font-size: var(--code); font-weight: 700; letter-spacing: -0.01em; }
+        .course-block:hover { border-color: color-mix(in srgb, var(--c) 75%, var(--line)); background: color-mix(in srgb, var(--c) 17%, var(--panel)); }
+        .course-block:active { cursor: grabbing; }
+        /* Category colours (legend swatches and course blocks) */
+        .aicore { --c: var(--cat-core); }
+        .aiconc { --c: var(--cat-conc); }
+        .freeelec { --c: var(--cat-free); }
+        .bascLangCC { --c: var(--cat-basc); }
         /* AI concentration also gets a dashed outline, so colour is not the only cue */
-        .course-block.aiconc {
-            border-color: color-mix(in srgb, var(--c) 70%, var(--panel));
-            border-style: dashed;
-            border-left-style: solid;
-            border-left-color: var(--c);
-        }
-
-        .course-block::first-line {
-            color: var(--c);
-            font-family: var(--mono);
-            font-size: var(--code);
-            font-weight: 700;
-        }
-
-        .course-block:hover {
-            border-color: color-mix(in srgb, var(--c) 75%, var(--panel));
-            background: color-mix(in srgb, var(--c) 18%, var(--panel));
-        }
-
-        .course-block.dragging {
-            filter: opacity(0.5);
-            outline: 1px dashed var(--green);
-            outline-offset: 2px;
-        }
-
-        .course-block.invalid {
-            --c: var(--err);
-            border-style: solid;
-            border-color: var(--err);
-            background: color-mix(in srgb, var(--err) 20%, var(--panel));
-            color: var(--text);
-            animation: pulse 2s infinite;
-        }
-
-        .course-block.invalid::after {
-            content: "✗";
-            position: absolute;
-            top: 8px;
-            right: 7px;
-            color: var(--err);
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 1.5;
-        }
-
-        .course-block.prerequisite-highlight {
-            --c: var(--text);
-            border-style: solid;
-            background: color-mix(in srgb, #ffffff 16%, var(--panel));
-            color: var(--text);
-            box-shadow: 0 0 0 1px var(--text), 0 0 24px rgba(255, 255, 255, 0.35);
-            scale: 1.05;
-        }
-
+        .course-block.aiconc { border-style: dashed; border-left-style: solid; border-color: color-mix(in srgb, var(--c) 75%, var(--panel)); border-left-color: var(--c); }
+        .course-block.dragging { opacity: 0.5; outline: 1px dashed var(--green); outline-offset: 2px; }
+        .course-block.invalid { --c: var(--err); border-style: solid; border-color: var(--err); background: var(--err-bg); color: var(--text); animation: pulse 2s infinite; }
+        .course-block.invalid::after { content: "✗" / ""; position: absolute; top: 8px; right: 8px; color: var(--err); font: 700 15px/1.5 var(--mono); }
+        .course-block.prerequisite-highlight { --c: var(--hi); border-style: solid; border-color: var(--hi); background: var(--hi-bg); color: var(--hi); box-shadow: 0 0 0 1px var(--hi), 0 0 22px var(--hi-glow); scale: 1.04; }
         @keyframes pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(255, 107, 99, 0.6);
-            }
-
-            70% {
-                box-shadow: 0 0 0 8px rgba(255, 107, 99, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(255, 107, 99, 0);
-            }
+            0% { box-shadow: 0 0 0 0 var(--err-pulse); }
+            70% { box-shadow: 0 0 0 8px transparent; }
+            100% { box-shadow: 0 0 0 0 transparent; }
         }
 
-        /* The grid needs 8 x 112px + 7 x 8px = 952px. Up to ~1100px the columns are narrow,
-           so the course blocks use a slightly smaller size and side padding there, and the
-           invalid ✗ sits closer to the edge so it keeps a clear gap from the course code. */
-        @container (min-width: 952px) and (max-width: 1099.98px) {
-            .course-block {
-                --code: 14px;
-                padding-inline: 7px;
-                font-size: 13px;
-            }
-
-            .course-block.invalid::after {
-                right: 3px;
-                font-size: 13px;
-            }
+        /* Narrow columns (planner box 950-1100px wide): slightly smaller blocks, the ✗ closer to the edge */
+        @container (min-width: 950px) and (max-width: 1099.98px) {
+            .course-block { --code: 14px; padding-inline: 8px 7px; }
+            .course-block.invalid::after { right: 4px; font-size: 14px; }
+            .semester-header { padding-inline: 10px; }
+        }
+        /* Narrower than 950px: the columns scroll sideways (say so) and get wider again */
+        @container (max-width: 949.98px) {
+            .scroll-hint { display: block; }
+            .planner-grid { --col: minmax(132px, 1fr); }
         }
 
-        /* Narrower than 952px: the columns scroll sideways (say so), and get wider again */
-        @container (max-width: 951.98px) {
-            .scroll-hint {
-                display: block;
-            }
+        /* ---------- Add a course (search + course details) + trash ---------- */
+        .add-drop-zone { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+        .course-adder .filecard-body { padding: 22px 24px 24px; }
+        .course-adder h3 { font-size: 20px; line-height: 1.25; }
+        .course-adder h3::before { content: "+ " / ""; color: var(--green); }
 
-            .planner-grid {
-                grid-template-columns: repeat(8, minmax(132px, 1fr));
-            }
-        }
+        /* Search: an ARIA 1.2 combobox. The suggestion list sits in the flow under the input, so the planner
+           window (overflow: hidden) never clips it. Same look as the course search on courses.html. */
+        .cps { margin-top: 16px; }
+        .cps > label { display: block; color: var(--text); font: 500 15px/1.5 var(--mono); }
+        .cps-help { max-width: 62ch; margin-top: 4px; color: var(--soft); font: 400 15px/1.55 var(--sans); }
+        .cps-field { position: relative; margin-top: 10px; }
+        .cps-field input { display: block; width: 100%; min-height: 48px; padding: 10px 14px 10px 42px; background: var(--bg2); border: 1px solid color-mix(in srgb, var(--dim) 65%, var(--bg)); border-radius: 10px; color: var(--text); font: 500 16px/1.5 var(--mono); }
+        .cps-field input:hover { border-color: var(--dim); }
+        .cps-field input:focus { border-color: var(--green); }
+        .cps-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; color: var(--dim); transform: translateY(-50%); pointer-events: none; }
+        .cps-pop { margin-top: 8px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px; }
+        .cps-opt { display: grid; grid-template-columns: 9.5ch minmax(0, 1fr); gap: 0 14px; align-items: baseline; min-height: 44px; padding: 10px 14px 11px; border-top: 1px dashed var(--line); cursor: pointer; }
+        .cps-opt:first-child { border-top: 0; }
+        .cps-opt:hover { background: var(--bar); }
+        .cps-opt[aria-selected="true"] { background: var(--bar); outline: 2px solid var(--amber); outline-offset: -2px; border-radius: 8px; }
+        .cps-code { color: var(--cyan); font: 700 15px/1.5 var(--mono); }
+        .cps-label { color: var(--text); font: 400 16px/1.5 var(--sans); text-wrap: pretty; overflow-wrap: anywhere; }
+        .cps-tag { grid-column: 2; color: var(--soft); font: 500 14px/1.6 var(--mono); }
+        .cps-tag::before { content: "✓ " / ""; color: var(--green); font-weight: 700; }
+        .cps-more { padding: 10px 14px; border-top: 1px solid var(--line); color: var(--soft); font: 500 14px/1.5 var(--mono); }
+        .cps-more:empty, .cps-status:empty { display: none; }
+        .cps-status { max-width: 62ch; overflow-wrap: anywhere; margin-top: 12px; padding-left: 12px; border-left: 3px solid var(--amber); color: var(--text); font: 500 15px/1.55 var(--mono); }
+        .cps-status[data-kind="ok"] { border-left-color: var(--green); }
+        .cps-status[data-kind="ok"]::before { content: "✓ " / ""; color: var(--green); font-weight: 700; }
 
-        /* ---------- Add course + trash ---------- */
-        .add-drop-zone {
-            display: grid;
-            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-            gap: 20px;
-        }
+        /* Course details, shown inline after a course is chosen */
+        /* Requirement text and notes can hold long unbroken runs such as "BIOL3401/BIOC3601/BIOC3604": break them */
+        .cd { overflow-wrap: anywhere; margin-top: 20px; padding: 20px 22px 22px; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: var(--radius); background: var(--bg2); }
+        .cd-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+        .cd-name { flex: 1 1 16rem; min-width: 0; }
+        .cd h4 { font-family: var(--sans); }
+        .cd h4:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 4px; }
+        .cd-code { display: block; color: var(--green); font: 800 20px/1.3 var(--mono); letter-spacing: -0.01em; }
+        .cd-title { display: block; margin-top: 2px; color: var(--text); font: 600 18px/1.4 var(--sans); letter-spacing: -0.01em; }
+        .cd-cat { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--soft); font: 500 14px/1.5 var(--mono); }
+        .cd-cat i { flex: none; width: 22px; height: 16px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); border-left: 3px solid var(--c); border-radius: 4px; background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
+        .cd-cat i.aiconc { border-style: dashed; border-left-style: solid; }
+        .cd-review, .cd-review:visited { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--cyan) 40%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--cyan) 6%, var(--panel)); color: var(--cyan); font: 600 15px/1.2 var(--mono); text-decoration: none; white-space: nowrap; }
+        .cd-review:hover { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, var(--panel)); color: var(--cyan); }
+        .cd-review .ext { font-weight: 700; }
+        .cd-sec { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+        .cd h5 { margin-bottom: 10px; color: var(--soft); font: 700 15px/1.5 var(--mono); }
+        .cd-text { max-width: 70ch; padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--text); font: 400 16px/1.65 var(--sans); }
+        .cd-src, .cd-key { margin-top: 8px; color: var(--soft); font: 400 15px/1.55 var(--sans); }
+        .cd-none { color: var(--text); font: 400 16px/1.6 var(--sans); }
+        /* Prerequisites: one row per "and" part, with "and" in a column on the left; "or" alternatives share a row */
+        .cd-rows > li { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .cd-rows.multi > li { grid-template-columns: 4ch minmax(0, 1fr); column-gap: 8px; }
+        .cd-rows > li + li { margin-top: 10px; }
+        .cd-alts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-area: 1 / -2; }
+        .cd-pair { display: inline-flex; align-items: center; gap: 8px; }
+        .cd-op { color: var(--dim); font: 600 14px/1.6 var(--mono); }
+        .cd-op.cd-lead { grid-area: 1 / 1; padding-top: 4px; color: var(--text); font-weight: 800; }
+        .cd-paren { color: var(--dim); font: 600 16px/1.5 var(--mono); }
+        .cd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .cd-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--panel); color: var(--text); font: 600 14px/1.6 var(--mono); white-space: nowrap; }
+        .cd-chip.is-in { border-color: color-mix(in srgb, var(--green) 70%, var(--line)); background: color-mix(in srgb, var(--green) 10%, var(--panel)); }
+        .cd-chip.is-in::before { content: "✓" / ""; color: var(--green); font-weight: 800; }
+        .cd-chip.is-clash { border-color: var(--red); background: color-mix(in srgb, var(--red) 10%, var(--panel)); }
+        .cd-chip.is-clash::before { content: "✗" / ""; color: var(--red); font-weight: 800; }
+        .cd-where { color: var(--soft); font-weight: 500; }
+        .cd-key b { color: var(--green); font-family: var(--mono); }
+        /* Boxed messages: warning (red), could not read (amber), information (cyan) */
+        .cd-box { --ac: var(--cyan); max-width: 70ch; margin-top: 12px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--ac) 40%, var(--line)); border-left: 3px solid var(--ac); border-radius: 8px; background: color-mix(in srgb, var(--ac) 8%, var(--panel)); color: var(--text); font: 400 16px/1.6 var(--sans); }
+        .cd-box.is-warn { --ac: var(--red); }
+        .cd-box.is-low { --ac: var(--amber); }
+        .cd-box > p + p { margin-top: 6px; }
+        .cd-notes li { position: relative; padding-left: 22px; color: var(--text); font: 400 16px/1.6 var(--sans); }
+        .cd-notes li + li { margin-top: 6px; }
+        .cd-notes li::before { content: "–" / ""; position: absolute; left: 4px; color: var(--dim); }
+        .cd-field { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+        .cd-field label { color: var(--text); font: 500 15px/1.5 var(--mono); }
+        .cd-field select { width: 20rem; max-width: 100%; }
+        .cd-field .cd-key { margin-top: 0; }
+        .cd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 
-        .course-adder h3 {
-            margin: 0 0 18px;
-            font-size: 19px;
-        }
-
-        .course-adder h3::before {
-            content: "+ ";
-            color: var(--green);
-        }
-
-        .adder-form {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            gap: 18px 26px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            min-width: 0;
-            margin: 0;
-            padding: 0;
-            border: 0;
-        }
-
-        .form-group:first-child {
-            flex: 1 1 180px;
-        }
-
-        fieldset.form-group {
-            display: block;
-        }
-
-        .form-group > label,
-        .form-group > legend {
-            padding: 0;
-            color: var(--soft);
-            font-family: var(--mono);
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.5;
-        }
-
-        .form-group > legend {
-            margin-bottom: 8px;
-        }
-
-        /* Input, checkbox row and button are all 44px tall, so the labels line up too */
-        #courseCode {
-            width: 100%;
-            height: 44px;
-            font-family: var(--mono);
-            font-size: 16px; /* 16px also stops iOS zooming in on focus */
-            text-transform: uppercase;
-        }
-
-        #courseCode::placeholder {
-            text-transform: none;
-        }
-
-        .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0 22px;
-            min-height: 44px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin: 0;
-            cursor: pointer;
-        }
-
-        .checkbox-item label {
-            padding: 10px 0; /* a taller click/tap target */
-            color: var(--text);
-            font-size: 16px;
-            line-height: 1.5;
-            cursor: pointer;
-        }
-
-        .add-btn {
-            min-height: 44px;
-        }
-
-        .trash-area {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 140px;
-            padding: 44px 22px 30px;
-            border: 1px dashed color-mix(in srgb, var(--err) 60%, var(--panel));
-            border-radius: var(--radius);
-            background: color-mix(in srgb, var(--err) 5%, var(--panel));
-            text-align: center;
-            transition: border-color 0.2s, background-color 0.2s, scale 0.2s;
-        }
-
-        .trash-area::before {
-            content: "/dev/null";
-            position: absolute;
-            top: 10px;
-            left: 14px;
-            color: var(--dim);
-            font-family: var(--mono);
-            font-size: 13px;
-        }
-
-        .trash-content {
-            color: var(--soft);
-            font-size: 16px;
-            line-height: 1.6;
-        }
-
-        .trash-content::before {
-            content: "✕ ";
-            color: var(--err);
-            font-weight: 700;
-        }
-
-        .trash-area.drag-over {
-            border-style: solid;
-            border-color: var(--err);
-            background: color-mix(in srgb, var(--err) 14%, var(--panel));
-            scale: 1.02;
-        }
-
-        .trash-area.drag-over .trash-content {
-            color: var(--text);
-        }
+        .trash-area { position: relative; display: flex; align-items: center; justify-content: center; min-height: 150px; padding: 48px 24px 32px; border: 1px dashed var(--trash-line); border-radius: 14px; background: var(--trash-bg); text-align: center; transition: border-color .2s, background-color .2s, scale .2s; }
+        .trash-area::before { content: "/dev/null"; position: absolute; top: 12px; left: 16px; color: var(--soft); font: 500 14px/1.5 var(--mono); }
+        .trash-content { color: var(--text); font-size: 17px; line-height: 1.6; text-wrap: balance; }
+        .trash-content::before { content: "✕ " / ""; color: var(--trash); font-weight: 700; }
+        .trash-area.drag-over { border-style: solid; border-color: var(--trash); background: var(--trash-drop-bg); scale: 1.02; }
+        .trash-area.drag-over .trash-content { color: var(--text); }
+        /* Beside the search the trash keeps its size when the course details make the search card tall */
+        .trash-area { max-height: 300px; }
 
         @media (max-width: 900px) {
-            .add-drop-zone {
-                grid-template-columns: minmax(0, 1fr);
-            }
+            .add-drop-zone { grid-template-columns: minmax(0, 1fr); }
         }
-
-        @media (max-width: 600px) {
-            .instructions {
-                font-size: 16px;
-            }
-
-            .drop-zone {
-                min-height: 320px;
-            }
-
-            .trash-area {
-                min-height: 120px;
-            }
+        @media (max-width: 640px) {
+            .app-body { padding: 18px 16px 20px; }
+            .app .term-title { margin-right: 0; }
+            .drop-zone { min-height: 320px; }
+            .course-adder .filecard-body { padding: 20px 18px 22px; }
+            .cd { margin-inline: -8px; padding: 16px 14px 18px; }
+            .cd-actions .btn { flex: 1 1 auto; }
+            .cd-field, .cd-field select { width: 100%; }
+            .trash-area { min-height: 128px; }
+            .help-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .help-list dd + dt { margin-top: 10px; }
+        }
+        @media (max-width: 480px) {
+            .cps-opt { grid-template-columns: minmax(0, 1fr); }
+            .cps-tag { grid-column: 1; }
+            /* Prerequisite rows use the full width: "and" on its own line above its group */
+            .cd-rows.multi > li { grid-template-columns: minmax(0, 1fr); }
+            .cd-op.cd-lead, .cd-alts { grid-area: auto; }
+            .cd-op.cd-lead { padding: 0 0 4px; }
+            .cd-pair { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -532,25 +275,66 @@
             <!-- Navigation now lives in the header -->
         </div>
 
-        <main class="content">
-            <div class="planner-container">
-                <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./course-planner</span></div>
-                <h1>Applied AI <span class="green">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
+        <main class="content bands">
 
-                <div class="instructions">
-                    <p>Drag and drop courses between semesters to plan your degree. Courses start in the pool below&nbsp;&ndash;
-                    drag them up to schedule them!</p>
-                    <p class="disclaimer">The tool acts as an aid for course selection. Information may sometimes be inaccurate; please refer to official information for the most up-to-date information.</p>
+            <!-- ===== Hero ===== -->
+            <header class="page-hero">
+                <div class="wrap">
+                    <div class="ph-grid">
+                        <div>
+                            <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./course-planner</span></p>
+                            <p class="eyebrow">Freshmen guide <span class="d">/</span> Course planner</p>
+                            <h1>Applied AI <span class="green">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
+                            <p class="lead">Drag and drop courses between semesters to plan your degree. To add a course, search for it
+                            under the planner: you see its prerequisites and mutually exclusive courses before you add it.</p>
+                            <div class="callout planner-note">
+                                <p class="callout-k">note</p>
+                                <div><p class="disclaimer">The tool acts as an aid for course selection. Information may sometimes be inaccurate; please refer to official information for the most up-to-date information.</p></div>
+                            </div>
+                        </div>
+                        <div class="term help" role="group" aria-labelledby="help-title">
+                            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="help-title">course-planner --help</span></div>
+                            <div class="term-body">
+                                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ ./course-planner --help</p>
+                                <dl class="help-list">
+                                    <dt>drag</dt><dd>move a course to another semester</dd>
+                                    <dt>check</dt><dd>prerequisites light up while you drag; invalid placements and mutually exclusive courses are flagged with the reason</dd>
+                                    <dt>add</dt><dd>search for a course below by code or title, check its requirements, then add it; it lands in <span class="nw">Year 1 S1</span></dd>
+                                    <dt>delete</dt><dd>drop a course on <code>/dev/null</code></dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </header>
 
-                <ul class="legend" aria-label="Legend">
-                    <li><i class="aicore" aria-hidden="true"></i>AI core</li>
-                    <li><i class="aiconc" aria-hidden="true"></i>AI concentration</li>
-                    <li><i class="freeelec" aria-hidden="true"></i>free elective</li>
-                    <li><i class="bascLangCC" aria-hidden="true"></i>BASc / language / CC</li>
-                    <li><i class="prereq" aria-hidden="true"></i>prerequisite (while dragging)</li>
-                    <li><i class="invalid" aria-hidden="true"></i>invalid</li>
-                </ul>
+            <!-- ===== 01 Planner ===== -->
+            <section class="sec sec-sm" id="planner" aria-labelledby="plan-title">
+                <div class="wrap">
+                    <div class="sec-head">
+                        <div>
+                            <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Year 1 to Year 4</p>
+                            <h2 id="plan-title">Semester planner</h2>
+                        </div>
+                        <a class="more" href="./courses.html">Read seniors' tips on each course&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+                    </div>
+
+            <div class="planner-container">
+                <div class="term app">
+                <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">course-planner — applied-ai.plan</span></div>
+                <div class="app-body">
+
+                <div class="app-tools">
+                    <p class="app-k">Legend</p>
+                    <ul class="legend" aria-label="Legend">
+                        <li><i class="aicore" aria-hidden="true"></i>AI core</li>
+                        <li><i class="aiconc" aria-hidden="true"></i>AI concentration</li>
+                        <li><i class="freeelec" aria-hidden="true"></i>free elective</li>
+                        <li><i class="bascLangCC" aria-hidden="true"></i>BASc / language / CC</li>
+                        <li><i class="prereq" aria-hidden="true"></i>prerequisite (while dragging)</li>
+                        <li><i class="invalid" aria-hidden="true"></i>invalid</li>
+                    </ul>
+                </div>
 
                 <div class="invalid-notice" id="invalidNotice" role="status">
                     <strong>Invalid Course Selection:</strong>
@@ -561,14 +345,14 @@
                 <div class="planner-scroll" role="region" aria-label="Semester planner" tabindex="0">
                 <div class="planner-grid">
                     <!-- Headers -->
-                    <div class="semester-header">Year 1 S1</div>
-                    <div class="semester-header">Year 1 S2</div>
-                    <div class="semester-header year2">Year 2 S1</div>
-                    <div class="semester-header year2">Year 2 S2</div>
-                    <div class="semester-header year3">Year 3 S1</div>
-                    <div class="semester-header year3">Year 3 S2</div>
-                    <div class="semester-header year4">Year 4 S1</div>
-                    <div class="semester-header year4">Year 4 S2</div>
+                    <div class="semester-header"><span class="yr">Year 1</span> S1</div>
+                    <div class="semester-header"><span class="yr">Year 1</span> S2</div>
+                    <div class="semester-header"><span class="yr">Year 2</span> S1</div>
+                    <div class="semester-header"><span class="yr">Year 2</span> S2</div>
+                    <div class="semester-header"><span class="yr">Year 3</span> S1</div>
+                    <div class="semester-header"><span class="yr">Year 3</span> S2</div>
+                    <div class="semester-header"><span class="yr">Year 4</span> S1</div>
+                    <div class="semester-header"><span class="yr">Year 4</span> S2</div>
 
                     <!-- Drop zones for each semester -->
                     <div class="drop-zone" data-semester="y1s1">
@@ -655,32 +439,25 @@
                 </div>
 
                 <div class="add-drop-zone">
-                    <div class="course-adder win">
-                        <div class="win-bar">add_course.sh</div>
-                        <div class="win-body">
+                    <div class="course-adder filecard ac-green">
+                        <p class="filecard-bar"><span>add_course.sh</span><span aria-hidden="true">+</span></p>
+                        <div class="filecard-body">
                             <h3>Add New Course</h3>
-                            <div class="adder-form">
-                                <div class="form-group">
-                                    <label for="courseCode">Course Code</label>
-                                    <input type="text" id="courseCode" placeholder="e.g., APAI3010">
+                            <div class="cps">
+                                <label for="courseSearch">Course code or title</label>
+                                <p class="cps-help" id="courseSearchHelp">For example COMP3314, COMP 3314, 3314 or machine learning. Choose a course to see its prerequisites and mutually exclusive courses before you add it.</p>
+                                <div class="cps-field">
+                                    <svg class="cps-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+                                    <input type="text" id="courseSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="courseOptions" aria-describedby="courseSearchHelp" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search courses">
                                 </div>
-                                <fieldset class="form-group">
-                                    <legend>Available Semesters</legend>
-                                    <div class="checkbox-group">
-                                        <div class="checkbox-item">
-                                            <input type="checkbox" id="sem1" value="s1">
-                                            <label for="sem1">Semester 1</label>
-                                        </div>
-                                        <div class="checkbox-item">
-                                            <input type="checkbox" id="sem2" value="s2">
-                                            <label for="sem2">Semester 2</label>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                                <div>
-                                    <button type="button" class="btn add-btn" onclick="addNewCourse()">Add Course</button>
+                                <div class="cps-pop" id="coursePop" hidden>
+                                    <ul class="cps-list" id="courseOptions" role="listbox" aria-label="Matching courses"></ul>
+                                    <p class="cps-more" id="courseMore"></p>
                                 </div>
+                                <p class="sr-only" id="courseLive" aria-live="polite"></p>
+                                <p class="cps-status" id="adderStatus" role="status"></p>
                             </div>
+                            <div class="cd" id="courseDetail" role="group" aria-labelledby="detailTitle" hidden></div>
                         </div>
                     </div>
 
@@ -690,11 +467,120 @@
                         </div>
                     </div>
                 </div>
+                </div>
+                </div>
             </div>
+                </div>
+            </section>
 
         </main>
     </div>
 
+    <!-- Course requirements (prerequisites, exclusions), built from the HKU Enrollment Requirement Summary -->
+    <script src="../data/course-requirements.js"></script>
+    <script>
+        // ---------- CourseSource: where the planner gets course requirements ----------
+        // The planner reads requirements only through these two methods, and both return Promises:
+        //   CourseSource.search(query, limit) -> [{ code, title }]
+        //   CourseSource.get(code)            -> { code, title, text, pre, preConcurrent, ex, notes, conf } | null
+        //   text: the official requirement text; pre: prerequisite expression, a code or { op: "and" | "or", args };
+        //   preConcurrent: the same semester also counts; ex: mutually exclusive codes; notes: other conditions;
+        //   conf: "high", or "low" when the text could not be read cleanly (pre is then not shown or enforced).
+        // LocalCourseSource below reads window.COURSE_DATA from data/course-requirements.js.
+        // RIC HKU (richku.com) cannot be read from this site yet: its data needs a login and does not allow
+        // cross-site reads. If it offers an API later, write a RicHkuCourseSource with the same two methods
+        // (fetch, then map the response to the shapes above) and point CourseSource at it, for example falling
+        // back to LocalCourseSource when a request fails. Nothing else in the planner has to change.
+        // 4 letters + 4 digits; a few courses also have a full-year variant with a suffix, e.g. APAI4798FY
+        const COURSE_CODE = /^[A-Z]{4}\d{4}[A-Z]{0,2}$/;
+
+        const LocalCourseSource = (() => {
+            const all = () => (window.COURSE_DATA && window.COURSE_DATA.courses) || {};
+            const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+            const str = v => (typeof v === 'string' ? v.trim() : '');
+            let index = null; // lowercase search index, built once on the first search
+
+            function buildIndex() {
+                const courses = all();
+                return Object.keys(courses).filter(code => COURSE_CODE.test(code)).sort().map(code => {
+                    const title = str(courses[code] && courses[code].t);
+                    const titleL = title.toLowerCase();
+                    return { code, title, codeL: code.toLowerCase(), num: code.slice(4), titleL, words: titleL.split(/[^a-z0-9]+/).filter(Boolean) };
+                });
+            }
+
+            // Lower is better, -1 is no match. The whole query is tried as a code first ("comp3314",
+            // "COMP 3314", "comp33", "3314"); otherwise every word must match the code or the start of a word
+            // in the title (or, from 3 letters, anywhere in the title). Titles that start with or contain the
+            // typed phrase come first.
+            function score(e, compact, words, phrase) {
+                if (compact) {
+                    if (e.codeL === compact) return 0;
+                    if (e.codeL.startsWith(compact)) return 1;
+                    if (/^\d+$/.test(compact) && e.num.startsWith(compact)) return 2;
+                }
+                let s = e.titleL.startsWith(phrase) ? 3 : e.titleL.includes(phrase) ? 4 : 5;
+                for (const w of words) {
+                    if (e.codeL.startsWith(w) || (/^\d+$/.test(w) && e.num.startsWith(w))) continue;
+                    if (e.words.some(t => t.startsWith(w))) continue;
+                    if (w.length >= 3 && e.titleL.includes(w)) { s = Math.max(s, 6); continue; }
+                    return -1;
+                }
+                return s;
+            }
+
+            // A prerequisite expression: a course code, or { op: "and" | "or", args: [...] }. Anything else
+            // marks the course as not read cleanly (conf "low"), so the planner does not enforce it.
+            function cleanExpr(e, flags) {
+                if (typeof e === 'string') {
+                    const code = e.trim().toUpperCase();
+                    if (COURSE_CODE.test(code)) return code;
+                    flags.bad = true;
+                    return null;
+                }
+                if (!e || (e.op !== 'and' && e.op !== 'or') || !Array.isArray(e.args)) { flags.bad = true; return null; }
+                const args = e.args.map(a => cleanExpr(a, flags)).filter(Boolean);
+                if (!args.length) return null;
+                return args.length === 1 ? args[0] : { op: e.op, args };
+            }
+
+            return {
+                search(query, limit = 8) {
+                    if (!index) index = buildIndex();
+                    const q = String(query || '').toLowerCase().trim();
+                    const words = q.split(/[^a-z0-9]+/).filter(Boolean);
+                    if (!words.length) return Promise.resolve([]);
+                    const joined = words.join('');
+                    const compact = /^[a-z]{0,4}(\d{1,4}[a-z]{0,2})?$/.test(joined) ? joined : '';
+                    const phrase = words.join(' ');
+                    const hits = [];
+                    for (const e of index) {
+                        const s = score(e, compact, words, phrase);
+                        if (s >= 0) hits.push({ s, e });
+                    }
+                    hits.sort((a, b) => a.s - b.s); // stable: ties stay in code order
+                    return Promise.resolve(hits.slice(0, limit).map(({ e }) => ({ code: e.code, title: e.title })));
+                },
+                get(code) {
+                    const key = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    const courses = all();
+                    if (!COURSE_CODE.test(key) || !own(courses, key) || !courses[key]) return Promise.resolve(null);
+                    const c = courses[key];
+                    const flags = { bad: false };
+                    const pre = c.pre == null ? null : cleanExpr(c.pre, flags);
+                    const ex = [...new Set((Array.isArray(c.ex) ? c.ex : []).map(x => String(x).trim().toUpperCase()))]
+                        .filter(x => COURSE_CODE.test(x) && x !== key);
+                    const notes = (Array.isArray(c.notes) ? c.notes : []).map(str).filter(Boolean);
+                    return Promise.resolve({
+                        code: key, title: str(c.t), text: str(c.r), pre, preConcurrent: c.preConcurrent === true,
+                        ex, notes, conf: c.conf === 'high' && !flags.bad ? 'high' : 'low'
+                    });
+                }
+            };
+        })();
+
+        const CourseSource = LocalCourseSource;
+    </script>
     <script>
         let draggedElement = null;
 
@@ -822,12 +708,91 @@
             'y1s1', 'y1s2', 'y2s1', 'y2s2', 'y3s1', 'y3s2', 'y4s1', 'y4s2'
         ];
 
+        // ---------- Requirement data in the planner ----------
+        // Courses built into the planner (the default plan, and any course with a rule in prerequisites or
+        // corequisites above) keep those hand-written rules. Every other course, added from the search, uses its
+        // parsed prerequisites from CourseSource. Exclusions from the data apply to every course in the plan.
+        const reqData = new Map(); // course code -> CourseSource.get() result (null: not in the data)
+        const initialPlanCodes = new Set([...document.querySelectorAll('.course-block')].map(b => b.dataset.course));
+        const builtInAvailability = Object.assign({}, semesterAvailability); // kept for re-adding a deleted course
+        const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+        function hasBuiltInRules(code) {
+            return initialPlanCodes.has(code) || hasOwn(prerequisites, code) || hasOwn(corequisites, code);
+        }
+        // The data of an added course whose prerequisites the planner enforces, or null
+        function dataPrereq(code) {
+            if (hasBuiltInRules(code)) return null;
+            const d = reqData.get(code);
+            return d && d.conf === 'high' && d.pre ? d : null;
+        }
+        function loadRequirements(codes) {
+            return Promise.all(codes.filter(c => !reqData.has(c)).map(c =>
+                CourseSource.get(c).then(d => { reqData.set(c, d); }, () => { /* unknown: no checks for it */ })));
+        }
+        function findBlock(code) {
+            return document.querySelector(`.course-block[data-course="${CSS.escape(code)}"]`);
+        }
+        // Course code -> index in semesterOrder, for every course placed in a semester
+        function placements() {
+            const placed = new Map();
+            document.querySelectorAll('.drop-zone .course-block').forEach(b => {
+                const i = semesterOrder.indexOf(b.parentNode.dataset.semester);
+                if (i >= 0) placed.set(b.dataset.course, i);
+            });
+            return placed;
+        }
+        function shortSemesterName(semesterCode) { // 'y2s2' -> 'Year 2 S2'
+            return `Year ${semesterCode.charAt(1)} S${semesterCode.charAt(3)}`;
+        }
+
+        // Prerequisite expressions: a course code, or { op: 'and' | 'or', args: [...] }
+        function preLeaves(e, out = []) {
+            if (typeof e === 'string') out.push(e); else e.args.forEach(a => preLeaves(a, out));
+            return out;
+        }
+        // The part of e that is not satisfied (null when satisfied): failed "and" parts, or a whole failed "or"
+        function unmetPrereqs(e, passed) {
+            if (typeof e === 'string') return passed(e) ? null : e;
+            if (e.op === 'or') return e.args.some(a => !unmetPrereqs(a, passed)) ? null : e;
+            const missing = e.args.map(a => unmetPrereqs(a, passed)).filter(Boolean);
+            return !missing.length ? null : missing.length === 1 ? missing[0] : { op: 'and', args: missing };
+        }
+        // "COMP2119 or COMP2118, and MATH1853 or MATH2014"; "(MATH2101 and MATH2211) or MATH2014"
+        function prereqText(e, depth = 0, parentOp = null) {
+            if (typeof e === 'string') return e;
+            const commaAnd = depth === 0 && e.op === 'and' && e.args.some(a => typeof a !== 'string');
+            const text = e.args.map(a => prereqText(a, depth + 1, e.op)).join(commaAnd ? ', and ' : ` ${e.op} `);
+            const bare = depth === 0 || (depth === 1 && parentOp === 'and' && e.op === 'or');
+            return bare ? text : `(${text})`;
+        }
+        function dataPrereqLeaves(code) {
+            const d = dataPrereq(code);
+            return d ? [...new Set(preLeaves(d.pre))] : null;
+        }
+        // The prerequisites that may also be taken in the same semester. preConcurrent says that some may; when only
+        // some may ("Pass in FREN2002 and Pass in FREN3001 or already enrolled in this course"), the data names them
+        // in a note "Can be taken in the same semester: FREN3001" (written by tools/build_course_data.py).
+        const SAME_SEMESTER_NOTE = /^Can be taken in the same semester: (.+)$/;
+        function sameSemesterCodes(d) {
+            if (!d || !d.preConcurrent || !d.pre) return new Set();
+            const all = [...new Set(preLeaves(d.pre))];
+            const note = d.notes.map(n => n.match(SAME_SEMESTER_NOTE)).find(Boolean);
+            if (!note) return new Set(all);
+            const named = new Set(note[1].split(/\s*,\s*/));
+            return new Set(all.filter(c => named.has(c)));
+        }
+        function listText(codes) { // ['A'] -> 'A'; ['A', 'B', 'C'] -> 'A, B and C'
+            return codes.length < 2 ? codes.join('') : `${codes.slice(0, -1).join(', ')} and ${codes[codes.length - 1]}`;
+        }
+
         // Function to highlight prerequisites when dragging
         function highlightPrerequisites(courseCode) {
             // Clear existing highlights
             clearPrerequisiteHighlights();
 
-            const coursePrereqs = prerequisites[courseCode];
+            // Built-in rule, or (for a course added from the search) the courses named in its prerequisites
+            const coursePrereqs = prerequisites[courseCode] || dataPrereqLeaves(courseCode);
             if (!coursePrereqs || coursePrereqs.length === 0) return;
 
             // Highlight each prerequisite
@@ -989,16 +954,66 @@
                 }
             });
 
-            // Show/hide invalid notice with specific violations
+            const placed = placements();
+
+            // Courses added from the search: their parsed prerequisites must be met by courses in earlier
+            // semesters (or the same semester, for the prerequisites the text allows "already enrolled" in).
+            // Courses that are not in the plan count as not passed.
+            document.querySelectorAll('.course-block').forEach(courseBlock => {
+                const courseCode = courseBlock.dataset.course;
+                const data = dataPrereq(courseCode);
+                const courseSemester = courseBlock.parentNode.dataset.semester;
+                const index = semesterOrder.indexOf(courseSemester);
+                if (!data || index < 0) return;
+                const together = sameSemesterCodes(data);
+                const passed = code => placed.has(code) &&
+                    (placed.get(code) < index || (together.has(code) && placed.get(code) === index));
+                const missing = unmetPrereqs(data.pre, passed);
+                if (!missing) return;
+                courseBlock.classList.add('invalid');
+                const named = [...new Set(preLeaves(missing))];
+                const sameOk = named.filter(code => together.has(code));
+                // Named prerequisites that are in the plan, but not early enough
+                const late = named.filter(code => placed.has(code))
+                    .map(code => `${code} (${shortSemesterName(semesterOrder[placed.get(code)])})`);
+                const when = sameOk.length === named.length ? 'in or before' : 'before';
+                const alsoSame = sameOk.length && sameOk.length < named.length
+                    ? ` (${listText(sameOk)} can also be in the same semester)` : '';
+                violations.push(`${courseCode} needs ${prereqText(missing)} ${when} ${shortSemesterName(courseSemester)}${alsoSame}` +
+                    `${late.length ? '; placed too late: ' + late.join(', ') : ''}.`);
+            });
+
+            // Mutually exclusive courses: every pair in the plan where either course's data lists the other
+            const pairs = new Set();
+            placed.forEach((_, a) => {
+                const data = reqData.get(a);
+                if (!data) return;
+                data.ex.forEach(b => {
+                    const pair = [a, b].sort().join(' ');
+                    if (b === a || !placed.has(b) || pairs.has(pair)) return;
+                    pairs.add(pair);
+                    findBlock(a).classList.add('invalid');
+                    findBlock(b).classList.add('invalid');
+                    violations.push(`${a} and ${b} are mutually exclusive.`);
+                });
+            });
+
+            // Show/hide invalid notice with specific violations (as text: course data never becomes markup)
             if (violations.length > 0) {
                 invalidNotice.style.display = 'block';
-                violationDetails.innerHTML = violations.map(violation =>
-                    `<div class="violation-item">${violation}</div>`
-                ).join('');
+                violationDetails.replaceChildren(...violations.map(violation => {
+                    const item = document.createElement('div');
+                    item.className = 'violation-item';
+                    item.textContent = violation;
+                    return item;
+                }));
             } else {
                 invalidNotice.style.display = 'none';
-                violationDetails.innerHTML = '';
+                violationDetails.replaceChildren();
             }
+
+            // Keep the "in your plan" marks of an open course details panel up to date
+            refreshDetail();
         }
 
         // Add event listeners to all course blocks
@@ -1042,6 +1057,8 @@
 
             // Clear prerequisite highlights when drag ends
             clearPrerequisiteHighlights();
+            // The drag is over (drop, if any, came first): a later drop of something else must not move this course
+            draggedElement = null;
         }
 
         function handleDragOver(e) {
@@ -1065,20 +1082,21 @@
             e.preventDefault();
             this.classList.remove('drag-over');
 
-            if (draggedElement && this !== draggedElement.parentNode) {
+            const block = draggedElement; // the timer below must not pick up a later drag
+            if (block && this !== block.parentNode) {
                 // Remove from current location
-                draggedElement.parentNode.removeChild(draggedElement);
+                block.parentNode.removeChild(block);
 
                 // Add to new location
-                this.appendChild(draggedElement);
+                this.appendChild(block);
 
                 // Check prerequisites after moving
                 checkPrerequisites();
 
                 // Add a little bounce effect
-                draggedElement.style.transform = 'scale(1.1)';
+                block.style.transform = 'scale(1.1)';
                 setTimeout(() => {
-                    draggedElement.style.transform = '';
+                    block.style.transform = '';
                 }, 200);
             }
         }
@@ -1087,18 +1105,20 @@
             e.preventDefault();
             this.classList.remove('drag-over');
 
-            if (draggedElement) {
+            const block = draggedElement; // the timer below must not pick up a later drag
+            if (block) {
                 // Add deletion animation
-                draggedElement.style.transition = 'all 0.3s ease';
-                draggedElement.style.transform = 'scale(0)';
-                draggedElement.style.opacity = '0';
+                block.draggable = false;
+                block.style.transition = 'all 0.3s ease';
+                block.style.transform = 'scale(0)';
+                block.style.opacity = '0';
 
                 setTimeout(() => {
                     // Remove the course from DOM
-                    draggedElement.parentNode.removeChild(draggedElement);
+                    if (block.parentNode) block.parentNode.removeChild(block);
 
-                    // Remove from semester availability rules if it was added dynamically
-                    const courseCode = draggedElement.dataset.course;
+                    // Remove from semester availability rules (re-adding a built-in course offers them again: see builtInAvailability)
+                    const courseCode = block.dataset.course;
                     if (semesterAvailability[courseCode]) {
                         delete semesterAvailability[courseCode];
                     }
@@ -1109,70 +1129,413 @@
             }
         }
 
-        // Function to add new course
-        function addNewCourse() {
-            const courseCodeInput = document.getElementById('courseCode');
-            const sem1Checkbox = document.getElementById('sem1');
-            const sem2Checkbox = document.getElementById('sem2');
+        // ---------- Add New Course: search (ARIA 1.2 combobox) and course details ----------
+        const SUGGESTIONS = 8;
+        const CATEGORY_NAMES = { aicore: 'AI core', aiconc: 'AI concentration', freeelec: 'free elective', bascLangCC: 'BASc / language / CC' };
+        const searchBox = document.querySelector('.cps');
+        const searchInput = document.getElementById('courseSearch');
+        const searchPop = document.getElementById('coursePop');
+        const optionList = document.getElementById('courseOptions');
+        const moreLine = document.getElementById('courseMore');
+        const searchLive = document.getElementById('courseLive');
+        const adderStatus = document.getElementById('adderStatus');
+        const detail = document.getElementById('courseDetail');
+        let suggestions = [];  // [{ code, title, missing }]: what the listbox shows
+        let activeIndex = -1;  // the highlighted option (aria-activedescendant)
+        let searchSeq = 0, searchTimer = 0, detailSeq = 0;
+        let shown = null;      // the course in the details panel: { code, title, data }
 
-            const courseCode = courseCodeInput.value.trim().toUpperCase();
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text != null) node.textContent = text;
+            return node;
+        }
+        function setStatus(text, kind) {
+            adderStatus.textContent = text || '';
+            if (kind) adderStatus.dataset.kind = kind; else delete adderStatus.dataset.kind;
+        }
+        // Category for styling, as the old form did: the Applied AI lists above, otherwise free elective
+        function categoryOf(code) {
+            if (aiCoreCourse.includes(code)) return 'aicore';
+            if (aiConc.includes(code)) return 'aiconc';
+            if (bascLang.includes(code) || code.startsWith('CC')) return 'bascLangCC';
+            return 'freeelec';
+        }
+        function semesterText(availability) {
+            if (!availability) return 'Sem unknown';
+            if (availability.length === 2) return 'Sem 1 & 2';
+            return availability[0] === 's1' ? 'Sem 1 Only' : 'Sem 2 Only';
+        }
 
-            // Validation
-            if (!courseCode) {
-                alert('Please enter a course code');
-                return;
-            }
-
-            if (!sem1Checkbox.checked && !sem2Checkbox.checked) {
-                alert('Please select at least one semester');
-                return;
-            }
-
-            // Check if course already exists
-            if (document.querySelector(`[data-course="${courseCode}"]`)) {
-                alert('Course already exists in the planner');
-                return;
-            }
-
-            // Determine semester availability
-            const availability = [];
-            if (sem1Checkbox.checked) availability.push('s1');
-            if (sem2Checkbox.checked) availability.push('s2');
-
-            // Add to semester availability rules
-            semesterAvailability[courseCode] = availability;
-
-            // Create semester text for display
-            let semesterText;
-            if (availability.length === 2) {
-                semesterText = 'Sem 1 & 2';
-            } else if (availability.includes('s1')) {
-                semesterText = 'Sem 1 Only';
+        // --- Suggestions ---
+        function closeList() {
+            searchPop.hidden = true;
+            searchInput.setAttribute('aria-expanded', 'false');
+            setActive(-1);
+        }
+        function setActive(i) {
+            activeIndex = i;
+            [...optionList.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+            const li = optionList.children[i];
+            if (li) {
+                searchInput.setAttribute('aria-activedescendant', li.id);
+                li.scrollIntoView({ block: 'nearest' });
             } else {
-                semesterText = 'Sem 2 Only';
+                searchInput.removeAttribute('aria-activedescendant');
+            }
+        }
+        function runSearch() {
+            clearTimeout(searchTimer);
+            const query = searchInput.value.trim();
+            const seq = ++searchSeq;
+            if (!query) {
+                suggestions = [];
+                closeList();
+                searchLive.textContent = '';
+                return Promise.resolve();
+            }
+            // One more than shown, to know whether there are more matches
+            return CourseSource.search(query, SUGGESTIONS + 1).then(
+                results => { if (seq === searchSeq) showSuggestions(query, results); },
+                () => { if (seq === searchSeq) { closeList(); setStatus('Search is not available right now.'); } });
+        }
+        function showSuggestions(query, results) {
+            const more = results.length > SUGGESTIONS;
+            suggestions = results.slice(0, SUGGESTIONS);
+            // A full course code that is not in the data can still be added, without requirement checks (as before)
+            const typed = query.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (COURSE_CODE.test(typed) && !suggestions.some(s => s.code === typed)) suggestions.push({ code: typed, title: '', missing: true });
+
+            optionList.replaceChildren(...suggestions.map((s, i) => {
+                const li = el('li', 'cps-opt');
+                li.id = 'courseOption' + i;
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', 'false');
+                li.append(el('span', 'cps-code', s.code),
+                    el('span', 'cps-label', s.missing ? 'Not in the requirement summary: add without checks' : (s.title || 'Title not listed')));
+                if (findBlock(s.code)) li.append(el('span', 'cps-tag', 'already in your plan'));
+                li.addEventListener('click', () => choose(i));
+                return li;
+            }));
+            moreLine.textContent = more ? `Showing the first ${SUGGESTIONS} matches. Type more to narrow the list.` : '';
+            setActive(-1);
+
+            if (!suggestions.length) {
+                closeList();
+                searchLive.textContent = '';
+                setStatus(`No course matches “${query}”. Try a course code such as COMP3314, or words from the title.`);
+                return;
+            }
+            searchPop.hidden = false;
+            searchInput.setAttribute('aria-expanded', 'true');
+            const n = suggestions.length;
+            searchLive.textContent = (more ? `More than ${SUGGESTIONS} courses match, showing ${SUGGESTIONS}.` : `${n} ${n === 1 ? 'course matches' : 'courses match'}.`) +
+                ' Use the up and down arrow keys to choose.';
+        }
+        function choose(i) {
+            const s = suggestions[i];
+            if (!s) return;
+            searchInput.value = s.code;
+            closeList();
+            openDetail(s.code, s.title);
+        }
+
+        searchInput.addEventListener('input', () => {
+            setStatus('');
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(runSearch, 60); // light debounce while typing fast
+        });
+        searchInput.addEventListener('keydown', e => {
+            if (e.isComposing) return; // an input method (e.g. Chinese) is still composing: its Enter is not ours
+            const open = !searchPop.hidden;
+            const n = suggestions.length;
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+                    if (open) setActive(activeIndex < n - 1 ? activeIndex + 1 : 0);
+                    else runSearch().then(() => { if (!searchPop.hidden && !e.altKey) setActive(0); });
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    if (open) setActive(activeIndex > 0 ? activeIndex - 1 : n - 1);
+                    else runSearch().then(() => { if (!searchPop.hidden) setActive(suggestions.length - 1); });
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    if (open && activeIndex >= 0) { choose(activeIndex); break; }
+                    // No option highlighted: open an exact code match (or the only match); otherwise highlight the first
+                    runSearch().then(() => {
+                        const typed = searchInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                        const exact = suggestions.findIndex(s => s.code === typed);
+                        if (exact >= 0) choose(exact);
+                        else if (suggestions.length === 1) choose(0);
+                        else if (!searchPop.hidden) setActive(0);
+                    });
+                    break;
+                case 'Escape':
+                    if (open) { e.preventDefault(); closeList(); }
+                    else if (searchInput.value) { e.preventDefault(); searchInput.value = ''; suggestions = []; setStatus(''); }
+                    break;
+                case 'Tab':
+                    closeList();
+                    break;
+            }
+        });
+        // Clicking an option keeps focus in the input; clicking the input shows the matches again
+        searchPop.addEventListener('mousedown', e => e.preventDefault());
+        searchInput.addEventListener('click', () => { if (searchPop.hidden && searchInput.value.trim()) runSearch(); });
+        searchBox.addEventListener('focusout', e => { if (!searchBox.contains(e.relatedTarget)) closeList(); });
+
+        // --- Course details ---
+        function openDetail(code, titleHint) {
+            const seq = ++detailSeq;
+            setStatus('');
+            CourseSource.get(code).then(data => ({ data }), () => ({ failed: true })).then(({ data, failed }) => {
+                if (seq !== detailSeq) return;
+                if (!failed) reqData.set(code, data);
+                shown = { code, title: (data && data.title) || titleHint || '', data: data || null, failed: !!failed };
+                renderDetail();
+                detail.hidden = false;
+                refreshDetail();
+                document.getElementById('detailTitle').focus(); // read the course name first, then Tab to the actions
+            });
+        }
+        function closeDetail() {
+            detailSeq++;
+            shown = null;
+            detail.hidden = true;
+            detail.replaceChildren();
+        }
+        function cancelDetail() {
+            closeDetail();
+            searchInput.focus();
+            searchInput.select();
+        }
+        detail.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); cancelDetail(); } });
+        function section(title) {
+            const sec = el('div', 'cd-sec');
+            sec.append(el('h5', '', title));
+            return sec;
+        }
+        function box(kind, ...lines) {
+            const b = el('div', 'cd-box' + (kind ? ' ' + kind : ''));
+            lines.forEach(line => b.append(el('p', '', line)));
+            return b;
+        }
+        // A course chip; marked when the course is in the plan (where = 'Year 2 S1')
+        function chip(code, where, clash) {
+            const c = el('span', 'cd-chip' + (where ? (clash ? ' is-clash' : ' is-in') : ''), code);
+            if (where) {
+                const w = el('span', 'cd-where', where.replace(/^Year (\d) /, 'Y$1 '));
+                w.setAttribute('aria-hidden', 'true');
+                c.append(w, el('span', 'sr-only', `, in your plan, ${where}`));
+            }
+            return c;
+        }
+        // Prerequisites as chips: one row per "and" part, "or" alternatives on the same row, deeper groups in brackets
+        function prereqRows(e, where) {
+            const inline = (x, depth, into) => {
+                if (typeof x === 'string') { into.append(chip(x, where(x))); return; }
+                if (depth > 1) into.append(el('span', 'cd-paren', '('));
+                x.args.forEach((a, i) => {
+                    if (!i) { inline(a, depth + 1, into); return; }
+                    // "or COMP2118" stays together when the row wraps
+                    const pair = typeof a === 'string' ? el('span', 'cd-pair') : into;
+                    pair.append(el('span', 'cd-op', x.op));
+                    inline(a, depth + 1, pair);
+                    if (pair !== into) into.append(pair);
+                });
+                if (depth > 1) into.append(el('span', 'cd-paren', ')'));
+            };
+            const parts = typeof e === 'string' || e.args.every(a => typeof a === 'string') ? [e] : e.args;
+            const rows = el('ul', parts.length > 1 ? 'cd-rows multi' : 'cd-rows');
+            parts.forEach((part, i) => {
+                const li = el('li');
+                const alts = el('span', 'cd-alts');
+                if (i) li.append(el('span', 'cd-op cd-lead', e.op));
+                inline(part, 1, alts);
+                li.append(alts);
+                rows.append(li);
+            });
+            return rows;
+        }
+
+        // The parts that do not depend on the plan
+        function renderDetail() {
+            const { code, title, data, failed } = shown;
+            detail.replaceChildren();
+
+            const head = el('div', 'cd-head');
+            const name = el('div', 'cd-name');
+            const h = el('h4');
+            h.id = 'detailTitle';
+            h.tabIndex = -1;
+            h.append(el('span', 'cd-code', code), ' ', el('span', 'cd-title', title || 'Title not listed'));
+            const category = categoryOf(code);
+            const cat = el('p', 'cd-cat');
+            const swatch = el('i', category);
+            swatch.setAttribute('aria-hidden', 'true');
+            cat.append(swatch, `Shown in the planner as ${CATEGORY_NAMES[category]}`);
+            name.append(h, cat);
+            const review = el('a', 'cd-review', 'RIC HKU reviews');
+            review.href = 'https://richku.com/courses/' + encodeURIComponent(code.slice(0, 8)); // a full-year variant (...FY) links to its base course
+            review.target = '_blank';
+            review.rel = 'noopener';
+            review.setAttribute('aria-label', `RIC HKU reviews for ${code.slice(0, 8)} (opens in a new tab)`);
+            const ext = el('span', 'ext', '↗');
+            ext.setAttribute('aria-hidden', 'true');
+            review.append(ext);
+            head.append(name, review);
+            detail.append(head);
+
+            if (data) {
+                const text = section('Official requirement text');
+                text.append(el('p', 'cd-text', data.text || 'No requirement text is listed for this course.'),
+                    el('p', 'cd-src', 'From the HKU enrollment requirement summary.'));
+                detail.append(text);
+            } else {
+                detail.append(box('', failed
+                    ? 'The requirement data could not be loaded, so the prerequisites and exclusions of this course are not known. You can still add it; the planner will not check its prerequisites.'
+                    : `${code} is not in the HKU enrollment requirement summary, so its prerequisites and exclusions are not known. You can still add it; the planner will not check its prerequisites.`));
             }
 
-            // Determine course type for styling
-            let courseType = 'freeelec'; // default
+            const planPart = el('div');
+            planPart.id = 'detailPlan';
+            detail.append(planPart);
 
-            if (aiCoreCourse.includes(courseCode)) {
-                courseType = 'aicore';
-            } else if (aiConc.includes(courseCode)) {
-                courseType = 'aiconc';
-            } else if (bascLang.includes(courseCode)) {
-                courseType = 'bascLangCC';
-            } else if (courseCode.startsWith('CC')) {
-                courseType = 'bascLangCC';
+            // The same-semester note is shown with the prerequisites when they are read cleanly
+            const noteList = data ? data.notes.filter(n => !(data.conf === 'high' && data.pre && SAME_SEMESTER_NOTE.test(n))) : [];
+            if (noteList.length) {
+                const notes = section('Notes');
+                const list = el('ul', 'cd-notes');
+                noteList.forEach(note => list.append(el('li', '', note)));
+                notes.append(list);
+                detail.append(notes);
             }
-            // stat math advanced
 
+            // Semesters offered: unknown for a new course, so both are allowed unless you choose otherwise
+            const options = el('div', 'cd-sec');
+            const field = el('div', 'cd-field');
+            const label = el('label', '', 'Semesters offered');
+            label.htmlFor = 'newCourseSem';
+            const select = el('select');
+            select.id = 'newCourseSem';
+            select.setAttribute('aria-describedby', 'newCourseSemHelp');
+            [['', 'Not known'], ['s1,s2', 'Semester 1 and 2'], ['s1', 'Semester 1 only'], ['s2', 'Semester 2 only']]
+                .forEach(([value, text]) => { const o = el('option', '', text); o.value = value; select.append(o); });
+            if (builtInAvailability[code]) select.value = builtInAvailability[code].join(',');
+            const help = el('p', 'cd-key', 'Not known: both semesters are allowed. Otherwise the planner flags the course in a semester it is not offered in.');
+            help.id = 'newCourseSemHelp';
+            field.append(label, select, help);
+            options.append(field);
 
-            // Create the course block
+            const dup = box('is-low');
+            dup.id = 'detailDup';
+            dup.hidden = true;
+            const actions = el('div', 'cd-actions');
+            const add = el('button', 'btn btn-sm', 'Add to planner');
+            add.type = 'button';
+            add.id = 'detailAdd';
+            add.addEventListener('click', addShownCourse);
+            const cancel = el('button', 'btn ghost btn-sm', 'Cancel');
+            cancel.type = 'button';
+            cancel.id = 'detailCancel';
+            cancel.addEventListener('click', cancelDetail);
+            actions.append(add, cancel);
+            options.append(dup, actions);
+            detail.append(options);
+        }
+
+        // The parts that depend on the plan: "in your plan" marks, exclusion warnings, "already added"
+        function refreshDetail() {
+            if (!shown || detail.hidden) return;
+            const { code, data } = shown;
+            const placed = placements();
+            const where = c => (placed.has(c) ? shortSemesterName(semesterOrder[placed.get(c)]) : null);
+            const planPart = document.getElementById('detailPlan');
+            planPart.replaceChildren();
+
+            if (data) {
+                const pre = section('Prerequisites');
+                if (data.conf !== 'high') {
+                    pre.append(box('is-low', 'Requirements could not be read automatically; check the text above.'));
+                } else if (!data.pre) {
+                    pre.append(el('p', 'cd-none', 'No course prerequisites.'));
+                } else {
+                    pre.append(prereqRows(data.pre, where));
+                    if (preLeaves(data.pre).some(where)) {
+                        const key = el('p', 'cd-key');
+                        key.append(el('b', '', '✓'), ' already in your plan, with its semester.');
+                        pre.append(key);
+                    }
+                    const together = [...sameSemesterCodes(data)];
+                    if (together.length) {
+                        const all = new Set(preLeaves(data.pre));
+                        pre.append(el('p', 'cd-key', together.length >= all.size
+                            ? 'A prerequisite taken in the same semester also counts.'
+                            : `${listText(together)} can also be taken in the same semester; the other prerequisites must come earlier.`));
+                    }
+                }
+                planPart.append(pre);
+            }
+
+            // Exclusions in either direction: this course's list, and plan courses whose list names this course
+            const listed = data ? data.ex : [];
+            const reverse = [...placed.keys()].filter(c => c !== code && reqData.get(c) && reqData.get(c).ex.includes(code));
+            const excluded = [...new Set([...listed, ...reverse])];
+            if (data || excluded.length) {
+                const ex = section('Mutually exclusive with');
+                if (!excluded.length) {
+                    ex.append(el('p', 'cd-none', 'None listed.'));
+                } else {
+                    const chips = el('p', 'cd-chips');
+                    excluded.forEach(c => chips.append(chip(c, where(c), true)));
+                    ex.append(chips);
+                    const clashes = excluded.filter(where);
+                    if (clashes.length) {
+                        ex.append(box('is-warn', ...clashes.map(c =>
+                            `${c} is already in your plan (${where(c)}). ${code} and ${c} are mutually exclusive, so both will be flagged if you add ${code}.`)));
+                    }
+                }
+                planPart.append(ex);
+            }
+
+            // A course can be in the plan only once
+            const here = where(code);
+            const dup = document.getElementById('detailDup');
+            const add = document.getElementById('detailAdd');
+            dup.replaceChildren(el('p', '', here ? `${code} is already in your plan, in ${here}. A course can be in the plan only once.` : ''));
+            dup.hidden = !here;
+            if (here && document.activeElement === add) document.getElementById('detailCancel').focus();
+            add.hidden = !!here;
+            document.getElementById('detailCancel').textContent = here ? 'Close' : 'Cancel';
+        }
+
+        function addShownCourse() {
+            if (!shown) return;
+            const { code, title } = shown;
+            if (findBlock(code)) { refreshDetail(); return; } // already in the plan: refreshDetail says so
+            const value = document.getElementById('newCourseSem').value;
+            addCourseBlock(code, title, value ? value.split(',') : null);
+            closeDetail();
+            searchInput.value = '';
+            suggestions = [];
+            setStatus(`${code} added to Year 1 S1. Drag it to the semester you plan to take it in.`, 'ok');
+            searchInput.focus();
+        }
+
+        // Create a course block in Year 1 S1, where new courses have always gone
+        function addCourseBlock(courseCode, title, availability) {
+            if (availability) semesterAvailability[courseCode] = availability;
+            else delete semesterAvailability[courseCode]; // not known: both semesters allowed
+
             const courseBlock = document.createElement('div');
-            courseBlock.className = `course-block ${courseType}`;
+            courseBlock.className = `course-block ${categoryOf(courseCode)}`;
             courseBlock.draggable = true;
             courseBlock.dataset.course = courseCode;
-            courseBlock.innerHTML = `${courseCode}<br>${semesterText}`;
+            if (title) courseBlock.title = `${courseCode} ${title}`;
+            courseBlock.append(courseCode, document.createElement('br'), semesterText(availability));
 
             // Add drag listeners to the new course
             courseBlock.addEventListener('dragstart', handleDragStart);
@@ -1192,29 +1555,19 @@
                 clearEntryAnimation(courseBlock);
             }, 50);
 
-            // Clear the form
-            courseCodeInput.value = '';
-            sem1Checkbox.checked = false;
-            sem2Checkbox.checked = false;
+            checkPrerequisites();
+        }
 
-            // Check prerequisites after adding
-            setTimeout(() => {
-                checkPrerequisites();
-            }, 100);
+        if (!window.COURSE_DATA) {
+            setStatus('The course requirement data did not load. You can still add a course by its full code, without requirement checks.');
         }
 
         // Initialize drag listeners
         addDragListeners();
 
-        // Initial prerequisite check
+        // Initial prerequisite check (built-in rules), then again with the requirement data of the default plan
         checkPrerequisites();
-
-        // Add Enter key support for course addition
-        document.getElementById('courseCode').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                addNewCourse();
-            }
-        });
+        loadRequirements([...initialPlanCodes]).then(checkPrerequisites);
 
         // Add some helpful hover effects
         // After an entry animation, drop the inline styles so the hover/drag transitions in the CSS apply again.

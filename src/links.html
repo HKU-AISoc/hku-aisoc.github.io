@@ -4,14 +4,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>Contact Us · HKU AISoc</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
   <style>
-    /* The numbered link list uses the shared .menu-list (styles/general.css) */
-    .menu { max-width: 960px; margin-top: 36px; }
+    /* ---------- links.txt: one card per link (the whole card is the link) ---------- */
+    .file-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-bottom: 16px; padding: 0 2px 12px; border-bottom: 1px dashed var(--line); color: var(--dim); font: 500 14px/1.5 var(--mono); }
+    .file-bar .file { color: var(--soft); }
+
+    .lcards > li { display: flex; }
+    .lcard, .lcard:visited { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 28px 28px 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-decoration: none; transition: border-color .2s, background-color .2s; }
+    .lcard:hover { color: var(--text); background: color-mix(in srgb, var(--blue) 2.2%, var(--panel)); border-color: color-mix(in srgb, var(--ac, var(--green)) 55%, var(--line)); }
+    .lcard:focus-visible { outline-offset: 4px; }
+    .lcard-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lcard-top .ico { color: var(--ac, var(--green)); }
+    .lcard-k { display: flex; align-items: center; gap: 10px; color: var(--dim); font: 500 14px/1.5 var(--mono); }
+    .lcard-t { margin-top: 24px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; }
+    .lcard-d { margin-top: 8px; color: var(--soft); font: 400 17px/1.6 var(--sans); overflow-wrap: anywhere; }
+    .lcard-d .hash { margin-right: 2px; font-family: var(--mono); }
+    .lcard-go { margin-top: auto; padding-top: 28px; color: var(--green); font: 700 15px/1.5 var(--mono); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--green) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+    .lcard-go .arr { position: relative; left: 0; transition: left .2s; }
+    .lcard:hover .lcard-t, .lcard:hover .lcard-go { color: var(--green); }
+    .lcard:hover .lcard-go { text-decoration-color: var(--green); }
+    .lcard:hover .lcard-go .arr { left: 3px; }
+
+    /* ---------- 02 More: text beside a short terminal ---------- */
+    .elsewhere { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px 64px; align-items: center; }
+
+    @media (max-width: 960px) {
+      .elsewhere { grid-template-columns: minmax(0, 1fr); }
+      .elsewhere .term { max-width: 640px; }
+    }
+    @media (max-width: 640px) {
+      .lcard, .lcard:visited { padding: 22px 20px 20px; }
+      .lcard-t { margin-top: 18px; }
+      .lcard-go { padding-top: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lcard:hover .lcard-go .arr { left: 0; }
+    }
   </style>
 </head>
 
@@ -27,23 +64,98 @@
       <!-- Navigation now lives in the header -->
     </div>
 
-    <main class="content">
+    <main class="content bands">
 
-      <div class="cmd prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ cat links.txt</div>
-      <h1>Contact <span class="nw">Us<span class="cur" aria-hidden="true"></span></span></h1>
+      <header class="page-hero">
+        <div class="wrap">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw">cat links.txt</span></p>
+          <p class="eyebrow">Contact <span class="d">/</span> Links</p>
+          <h1>Contact <span class="nw">Us<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">The official HKU AISoc links for Instagram, the membership application form, the society constitution and email.</p>
+        </div>
+      </header>
 
-      <div class="win menu menu-list">
-        <div class="win-bar">links.txt</div>
-        <div class="win-body">
-          <div><span class="green">?</span> Where would you like to go? Pick a link:</div>
-          <ol>
-            <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">[1]</span><b>Instagram</b><span class="note"># @hku.ai.soc&nbsp;↗</span></a></li>
-            <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">[2]</span><b>Membership Application</b><span class="note"># every HKU student is welcome&nbsp;↗</span></a></li>
-            <li><a href="https://connecthkuhk-my.sharepoint.com/:w:/g/personal/aisoc_connect_hku_hk/ESTpAS76otxIm1mlbgewCswBukfRp1iW-_K1YhnVK-74QQ" target="_blank" rel="noopener"><span class="k">[3]</span><b>AI Soc Constitution</b><span class="note"># document on SharePoint&nbsp;↗</span></a></li>
-            <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">[4]</span><b>Email</b><span class="note addr"><span class="dim">#</span> aisoc@connect.hku.hk</span></a></li>
+      <section class="sec sec-sm" id="links" aria-labelledby="links-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Links</p>
+              <h2 id="links-title"><span class="green" aria-hidden="true">?</span> Where would you like to go?</h2>
+              <p class="sec-intro">Pick a link:</p>
+            </div>
+            <a class="more" href="./faq.html">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+
+          <p class="file-bar"><span class="file">links.txt</span><span aria-hidden="true">4 links</span></p>
+          <ol class="grid cols-2 lcards">
+            <li>
+              <a class="lcard ac-pink" href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">
+                <span class="lcard-top">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                  <span class="lcard-k" aria-hidden="true">[1]</span>
+                </span>
+                <h3 class="lcard-t">Instagram</h3>
+                <span class="lcard-d"><span class="hash" aria-hidden="true">#</span> @hku.ai.soc</span>
+                <span class="lcard-go">Follow us on Instagram&nbsp;<span aria-hidden="true">↗</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="lcard ac-green" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">
+                <span class="lcard-top">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/></svg></span>
+                  <span class="lcard-k"><span class="tag green">2026–27 open</span><span aria-hidden="true">[2]</span></span>
+                </span>
+                <h3 class="lcard-t">Membership Application</h3>
+                <span class="lcard-d"><span class="hash" aria-hidden="true">#</span> every HKU student is welcome</span>
+                <span class="lcard-go">Apply for membership&nbsp;<span aria-hidden="true">↗</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="lcard ac-amber" href="https://connecthkuhk-my.sharepoint.com/:w:/g/personal/aisoc_connect_hku_hk/ESTpAS76otxIm1mlbgewCswBukfRp1iW-_K1YhnVK-74QQ" target="_blank" rel="noopener">
+                <span class="lcard-top">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>
+                  <span class="lcard-k" aria-hidden="true">[3]</span>
+                </span>
+                <h3 class="lcard-t">AI Soc Constitution</h3>
+                <span class="lcard-d"><span class="hash" aria-hidden="true">#</span> document on SharePoint</span>
+                <span class="lcard-go">Read the constitution&nbsp;<span aria-hidden="true">↗</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="lcard ac-cyan" href="mailto:aisoc@connect.hku.hk">
+                <span class="lcard-top">
+                  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+                  <span class="lcard-k" aria-hidden="true">[4]</span>
+                </span>
+                <h3 class="lcard-t">Email</h3>
+                <span class="lcard-d"><span class="hash dim" aria-hidden="true">#</span> aisoc@connect.hku.hk</span>
+                <span class="lcard-go">Email the society&nbsp;<span class="arr" aria-hidden="true">→</span></span>
+              </a>
+            </li>
           </ol>
         </div>
-      </div>
+      </section>
+
+      <section class="sec alt sec-sm" id="more" aria-labelledby="more-title">
+        <div class="wrap elsewhere">
+          <div>
+            <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Events</p>
+            <h2 id="more-title">Event registration</h2>
+            <p class="sec-intro">Registration for each event opens on our Linktree and in our Instagram posts. The FAQ explains who can join the society and how to apply.</p>
+          </div>
+          <div class="term" role="group" aria-labelledby="more-term">
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="more-term">more.txt</span></div>
+            <div class="term-body">
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ ls</p>
+              <ul class="cmds" aria-label="More links">
+                <li><a href="https://linktr.ee/hku.ai.soc" target="_blank" rel="noopener"><span class="k">linktree</span><span>event registration</span><span class="go" aria-hidden="true">↗</span></a></li>
+                <li><a href="./faq.html"><span class="k">faq</span><span>events and how to join</span><span class="go" aria-hidden="true">→</span></a></li>
+                <li><a href="./aisoc.html"><span class="k">exco</span><span>the <span class="nw">8-member</span> executive committee</span><span class="go" aria-hidden="true">→</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
 
