@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HKU AI Society · Redesign samples</title>
+  <link rel="icon" type="image/png" href="../../images/AIS_logo.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f4f7; color: #16181d; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    a { color: #0a5fa8; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 48px 24px 72px; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+    h1 { margin: 0 0 6px; font-size: 32px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: #4a5060; max-width: 760px; }
+    .pill { font-size: 14px; padding: 8px 14px; border: 1px solid #cfd2da; border-radius: 999px; background: #fff; text-decoration: none; color: #16181d; white-space: nowrap; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .card { background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .preview { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: #ddd; border-right: 1px solid #e2e4ea; }
+    .card .body { padding: 26px 28px; justify-content: center; }
+    .preview iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 990px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .preview a { position: absolute; inset: 0; }
+    .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .letter { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #16181d; color: #fff; font-weight: 700; flex: none; }
+    .title h2 { margin: 0; font-size: 20px; }
+    .title small { color: #5b6070; font-size: 15px; }
+    .body p { margin: 0; color: #3a3f4c; }
+    .refs { font-size: 14px; color: #5b6070; }
+    .open { margin-top: auto; align-self: flex-start; padding: 9px 16px; border-radius: 10px; background: #16181d; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+    .learned { margin-top: 40px; background: #fff; border: 1px solid #e2e4ea; border-radius: 16px; padding: 26px 28px; }
+    .learned h2 { margin: 0 0 4px; font-size: 22px; }
+    .learned > p { margin: 0 0 16px; color: #4a5060; }
+    .learned ol { margin: 0; padding-left: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
+    .learned li { padding-left: 4px; }
+    .learned li b { display: block; }
+    .learned li span { color: #4a5060; font-size: 15px; }
+    .sources { margin-top: 18px; font-size: 14px; color: #5b6070; }
+
+    @media (max-width: 1000px) { .card { grid-template-columns: 1fr; } .preview { border-right: 0; border-bottom: 1px solid #e2e4ea; } .card .body { padding: 18px 20px 20px; } .learned ol { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Redesign samples · 改版样例</h1>
+        <p>The chosen homepage direction, built from what the best US university AI clubs, tech societies and makerspaces do. It uses HKU AI Society's real content and passes the readability checks (no text under 13px, contrast at least 4.5:1). 选定方向，内容全部是本会真实信息。</p>
+      </div>
+      <a class="pill" href="../home.html">Current homepage →</a>
+    </header>
+
+    <div class="grid">
+      <article class="card">
+        <div class="preview"><iframe src="../home.html" title="Home page in style A" loading="lazy" tabindex="-1"></iframe><a href="../home.html" aria-label="Open the home page"></a></div>
+        <div class="body">
+          <div class="title"><span class="letter">A</span><h2>Terminal Pro</h2><small>终端风升级版</small></div>
+          <p>Now applied to the whole site: dark and light themes, a commands-as-navigation terminal, a stats row, numbered sections, a tabbed tools showcase and audience cards.</p>
+          <div class="refs">Learned from: Yale y/cs, Columbia ADI, Stanford ACM, ScottyLabs</div>
+          <a class="open" href="../home.html">Open the site</a>
+        </div>
+      </article>
+    </div>
+
+    <section class="learned">
+      <h2>What the top club sites do · 研究结论</h2>
+      <p>From real browser captures of 17 official sites (Berkeley, Stanford, CMU, MIT, Harvard, Yale, Columbia, Penn, Cornell, Brown, Dartmouth).</p>
+      <ol>
+        <li><b>One clear promise + a Join button above the fold</b><span>Filled primary CTA plus a secondary one; an Apply/Join pill stays in the header, even on mobile (Yale, ML@Berkeley, Launchpad).</span></li>
+        <li><b>Proof right after the hero</b><span>A row of real numbers and a partner/sponsor logo wall (Yale, Penn Labs, ML@Berkeley).</span></li>
+        <li><b>Tools shown as products</b><span>Real screenshots of what members built, like Yale's CourseTable and Penn Course Review. Our course planner and guide fit this exactly.</span></li>
+        <li><b>Events as specific photo cards</b><span>Semester eyebrow, named title, one-line recap, logistics in text, "View all →" (Harvard AI society, HCS, Stanford ACM).</span></li>
+        <li><b>Eyebrow + big heading section rhythm</b><span>Small mono or uppercase label, sometimes numbered "01 —", then a large heading and one specific link.</span></li>
+        <li><b>Real people, not stock</b><span>Member and event photos in rounded frames, carousels or marquees (Harvard, Yale, Cornell, DALI).</span></li>
+        <li><b>Audience-split endings</b><span>Separate calls to action for students, newcomers and companies (Yale, Launchpad, Harvard AI society).</span></li>
+        <li><b>What to avoid</b><span>Content hidden behind scroll animations, empty third-party embeds, information only inside posters, vague "Learn more" buttons, missing h1.</span></li>
+      </ol>
+      <div class="sources">Screenshots and per-site notes are kept with the research files; the sites were read for design study only.</div>
+    </section>
+  </div>
+
+  <script>
+    function fit() {
+      document.querySelectorAll('.preview').forEach(function (p) {
+        p.querySelector('iframe').style.transform = 'scale(' + (p.clientWidth / 1440) + ')';
+      });
+    }
+    window.addEventListener('resize', fit);
+    fit();
+  </script>
+</body>
+
+</html>

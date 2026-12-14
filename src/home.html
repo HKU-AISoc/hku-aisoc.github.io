@@ -1,253 +1,866 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>HKU AISoc · HKU Artificial Intelligence Society</title>
+  <meta name="description" content="HKU Artificial Intelligence Society (HKU AISoc) is a student society at The University of Hong Kong, founded in 2023 by BASc (Applied AI) students. Membership for 2026–27 is open to every HKU student.">
+  <meta name="theme-color" content="#0a0e13">
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    /* Home only. Shared tokens and components live in styles/general.css. */
 
-  <script>
-  </script>
+    /* ---------- Hero: prompt + h1 + CTAs | help terminal; then stats + proof ---------- */
+    .hero { position: relative; overflow: hidden; }
+    /* faint grid behind the help terminal only, away from the title and lead */
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 56px 56px; background-position: -1px -1px;
+      -webkit-mask-image: radial-gradient(ellipse 40% 60% at 86% 30%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 40% 60% at 86% 30%, #000 0%, transparent 75%); }
+    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 64px; align-items: center; padding-top: 80px; padding-bottom: 72px; }
+    .hero .prompt { margin-bottom: 24px; }
+    .hero h1 { max-width: 16ch; }
+    .hero h1 .accent { color: var(--green); }
+    .hero .cta-row { margin-top: 36px; }
 
+    /* Help terminal: commands as navigation */
+    .neo { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px dashed var(--line); }
+    .neo img { width: 88px; height: 88px; margin: -18px -14px -18px -18px; flex: none; }
+    .neo b { display: block; color: var(--green); font-size: 16px; line-height: 1.5; }
+    .neo span { display: block; color: var(--soft); font-size: 15px; line-height: 1.6; }
+    .t-also { margin-top: 10px; color: var(--dim); font-size: 15px; line-height: 1.6; }
+    .t-out { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--soft); }
+    .t-out:empty { display: none; }
+    .t-out p { overflow-wrap: anywhere; }
+    .t-out .err { color: var(--pink); }
+    .t-out .ok { color: var(--green); }
+    .t-form { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 0 14px; min-height: 52px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
+    .t-form:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent); }
+    .t-form .p { color: var(--green); font-weight: 800; }
+    .t-form input { flex: 1; min-width: 0; height: 50px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; outline: none; color: var(--text); font: 500 16px var(--mono); caret-color: var(--green); }
+    .t-form input::placeholder { color: var(--dim); opacity: 1; }
+    .t-form kbd { flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px; background: none; color: var(--soft); font: 500 14px/1.6 var(--mono); }
+
+    /* Stats + proof */
+    .stats { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+    .stats li { padding: 32px 24px 34px 0; }
+    .stats li + li { padding-left: 28px; border-left: 1px solid var(--line-soft); }
+    .num { font: 800 clamp(40px, 4.2vw, 60px)/1 var(--mono); letter-spacing: -0.05em; color: var(--text); }
+    .stats .lbl { max-width: 28ch; margin-top: 14px; color: var(--soft); font-size: 17px; line-height: 1.6; }
+    .proof { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; padding: 20px 0 24px; border-top: 1px solid var(--line-soft); font: 500 15px/1.5 var(--mono); }
+    .proof p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .proof .k { color: var(--dim); }
+    .proof .v { color: var(--text); }
+    .proof .v b { font-weight: 700; }
+    .proof .sep { color: var(--dim); }
+    .proof a.more { margin-left: auto; }
+
+    /* ---------- Photo reel (marquee); a static grid under reduced motion ---------- */
+    .reel { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); padding: 24px 0 32px; }
+    .reel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .reel-label { color: var(--soft); font: 500 15px/1.5 var(--mono); }
+    .reel-label .g { font-weight: 700; }
+    .reel-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; line-height: 1; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--soft); font: 600 15px var(--mono); cursor: pointer; }
+    .reel-toggle:hover { color: var(--text); border-color: var(--line-strong); }
+    .reel-toggle .i-play { display: none; }
+    .reel.paused .reel-toggle .i-play { display: block; }
+    .reel.paused .reel-toggle .i-pause { display: none; }
+    .reel-view { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+    .reel-track { display: flex; gap: 16px; width: max-content; animation: reel 80s linear infinite; }
+    .reel:hover .reel-track, .reel:focus-within .reel-track, .reel.paused .reel-track { animation-play-state: paused; }
+    @keyframes reel { to { transform: translateX(calc(-50% - 8px)); } }
+    .reel-track li { flex: none; width: 320px; }
+    .reel figure { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .reel img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .reel figcaption { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 3px 10px; border-radius: 6px; background: var(--scrim); color: var(--text); font: 500 14px/1.6 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reel figcaption span { color: var(--amber); }
+    .reel + .sec { border-top: 0; }
+
+    /* ---------- 01 What we build: tabbed product showcase ---------- */
+    .prod { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+    .ptabs { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--bg2); border-bottom: 1px solid var(--line); }
+    html.js .ptabs { display: grid; }
+    .ptab { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 16px; border: 1px solid transparent; border-radius: 12px; background: none; text-align: left; cursor: pointer; transition: background-color .2s, border-color .2s; }
+    .ptab:hover { background: var(--tint); border-color: var(--line-soft); }
+    .ptab[aria-selected="true"] { background: var(--panel); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--green); }
+    .ptab b { display: block; color: var(--text); font: 700 16px/1.35 var(--mono); }
+    .ptab small { display: block; margin-top: 3px; color: var(--dim); font: 500 15px/1.4 var(--sans); }
+    .ptab[aria-selected="true"] small { color: var(--soft); }
+    .ppanel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    html:not(.js) .ppanel + .ppanel { border-top: 1px solid var(--line); }
+    html.js .pstack { display: grid; }
+    html.js .pstack > .ppanel { grid-area: 1 / 1; }
+    html.js .pstack > .ppanel.off { visibility: hidden; }
+    .ptext { padding: 52px 48px 52px 52px; }
+    .pmeta { color: var(--dim); font: 500 15px/1.5 var(--mono); }
+    .pmeta .g { font-weight: 700; }
+    .ptext h3 { margin-top: 12px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+    .ptext > p:not(.pmeta) { max-width: var(--measure); margin-top: 16px; color: var(--text); font-size: 18px; line-height: 1.7; }
+    .ptext .checks { margin-top: 32px; }
+    .pcta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 34px; }
+    .pshot { display: flex; align-items: flex-end; min-width: 0; padding-top: 52px; }
+    .frame { width: 100%; overflow: hidden; background: var(--figure-bg); border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; box-shadow: -24px -24px 60px -30px rgba(0, 0, 0, 0.7); }
+    [data-theme="light"] .frame { box-shadow: -16px -16px 48px -28px rgba(70, 56, 30, 0.22); }
+    .frame .figure-bar { height: 40px; }
+    /* The two tool screenshots come in a dark and a light version: the one that matches the
+       current theme (html[data-theme], which the header toggle can set) is shown. Lazy images
+       that are not displayed are not downloaded. */
+    .stage { position: relative; height: 430px; overflow: hidden; background: #0a0e13; }
+    .stage img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+    html[data-theme="light"] .stage .shot-dark, html:not([data-theme="light"]) .stage .shot-light { display: none; }
+    [data-theme="light"] .stage { background: var(--figure-bg); }
+    .stage.light, [data-theme="light"] .stage.light { background: #f3f3f3; } /* the source guide's email screenshot is light in both themes */
+    /* The bottom of a long screenshot fades into the frame, with a note on the faded part
+       (fixed colours in the dark theme: they sit on the dark screenshot) */
+    .stage.fade::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(rgba(10, 14, 19, 0), #0a0e13 70%); pointer-events: none; }
+    .stage-note { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 18px; color: #d3dae3; font: 500 15px/1.5 var(--mono); }
+    .stage-note .g { color: #7ee787; font-weight: 700; }
+    [data-theme="light"] .stage.fade::after { background: linear-gradient(color-mix(in srgb, var(--figure-bg) 0%, transparent), var(--figure-bg) 70%); }
+    [data-theme="light"] .stage-note { color: var(--soft); }
+    [data-theme="light"] .stage-note .g { color: var(--green); }
+
+    /* ---------- 02 Events: filter, featured card, grid ---------- */
+    .ev-tools { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+    html.js .ev-tools { display: flex; }
+    .feat { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-bottom: 24px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+    .feat-media { position: relative; min-height: 460px; background: var(--bar); }
+    .feat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 28%; }
+    .feat-body { display: flex; flex-direction: column; padding: 44px 44px 40px; }
+    .feat h3 { margin-top: 12px; font-size: 22px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+    .feat .recap { margin-top: 14px; color: var(--text); font-size: 17px; line-height: 1.7; }
+    .feat .facts { margin-top: 26px; }
+    .feat .chips { margin-top: 20px; }
+    .feat a.more { align-self: flex-start; margin-top: auto; }
+    .feat .chips + a.more { margin-top: 28px; }
+    .ev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .ev { display: flex; flex-direction: column; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: border-color .2s; }
+    .ev:hover { border-color: var(--line-hover); }
+    .ev-media { display: flex; gap: 2px; aspect-ratio: 3 / 2; overflow: hidden; background: var(--line); }
+    .ev-media img { flex: 1 1 0; min-width: 0; width: 0; height: 100%; object-fit: cover; }
+    /* this photo has a carousel arrow baked into its right edge: crop it out */
+    .ev-media img.crop-r { transform: scale(1.24); transform-origin: 0 50%; }
+    .ev-body { padding: 20px 22px 24px; }
+    .ev h3 { margin-top: 8px; font-size: 19px; line-height: 1.25; letter-spacing: -0.015em; }
+    .ev-body > p:last-child { margin-top: 8px; color: var(--soft); font-size: 16px; line-height: 1.6; }
+    .ev-next { justify-content: center; padding: 32px 28px; background: transparent; border: 1px dashed var(--line-strong); }
+    .ev-next:hover { border-color: var(--green); }
+    .ev-next .cmdline { color: var(--soft); font: 500 15px/1.5 var(--mono); }
+    .ev-next .cmdline .p { color: var(--green); }
+    .ev-next h3 { margin-top: 14px; font-size: 21px; }
+    .ev-next > p:not(.cmdline) { margin-top: 10px; color: var(--soft); font-size: 17px; line-height: 1.6; }
+    .ev-next ul { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
+    .ev-next ul a, .ev-next ul a:visited { display: inline-block; min-height: 44px; padding: 10px 0; color: var(--cyan); font: 600 15px/1.6 var(--mono); }
+    .ev-next ul a:hover { color: var(--green); }
+
+    /* ---------- 03 Who we are: pillars (.filecard) + award ---------- */
+    .award { display: grid; grid-template-columns: 148px minmax(0, 1fr) auto; gap: 36px; align-items: center; padding: 28px 36px 28px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .award img { width: 148px; aspect-ratio: 893 / 1200; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }
+    .award-badge { display: inline-flex; align-items: center; gap: 8px; padding: 2px 10px; border-radius: 6px; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); font: 700 14px/1.6 var(--mono); }
+    .award h4 { margin-top: 12px; font-size: 21px; line-height: 1.25; font-weight: 800; letter-spacing: -0.015em; }
+    .award .facts { margin-top: 16px; padding: 0; border: 0; }
+
+    /* ---------- 04 Worked with: label column rows ---------- */
+    .rows { border-top: 1px solid var(--line); }
+    .row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px 32px; align-items: center; padding: 32px 0; border-bottom: 1px solid var(--line); }
+    .row-label { color: var(--dim); font: 700 15px/1.6 var(--mono); }
+    /* Company logos (NVIDIA, MiniMax): brand-coloured mark + wordmark in the text colour, so they work in both themes */
+    .logo { display: inline-flex; align-items: center; gap: .32em; height: 1em; color: var(--text); vertical-align: middle; }
+    .logo svg { display: block; height: 100%; width: auto; fill: currentColor; }
+    .logo .lg-mark { height: 118%; }
+    .logo-minimax .lg-word { height: 78%; }
+    .logo-nvidia .lg-word { height: 74%; }
+    .mark .wm .logo { font-size: 34px; }
+    .proof p:has(.logos) { align-items: center; }
+    .proof .logos { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .proof .logos .logo { font-size: 22px; }
+    .marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .mark { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 140px; padding: 24px 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .wm { color: var(--text); font: 800 30px/1.1 var(--sans); letter-spacing: -0.01em; }
+    .wm.caps { letter-spacing: 0.08em; }
+    .mark-cap { color: var(--soft); font: 500 15px/1.5 var(--mono); }
+    .mark-cap span { color: var(--amber); white-space: nowrap; }
+    .mark.slot { background: none; border-style: dashed; border-color: var(--line-strong); transition: border-color .2s; }
+    .mark.slot:hover { border-color: var(--green); }
+    .mark.slot .wm { color: var(--soft); font-family: var(--mono); font-size: 20px; letter-spacing: -0.02em; text-wrap: balance; }
+    .mark.slot a { text-decoration: none; }
+    .mark.slot a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+    /* the whole card is the link: draw the keyboard focus ring around the card */
+    .mark.slot a:focus-visible { outline: none; }
+    .mark.slot a:focus-visible::after { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .rec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+    .rec b { color: var(--text); font: 700 20px/1.4 var(--mono); letter-spacing: -0.02em; }
+    .rec span { color: var(--soft); font-size: 17px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1180px) {
+      .hero-grid { gap: 48px; }
+      .ptext { padding: 44px 36px 44px 40px; }
+      .feat-body { padding: 36px; }
+      .award { grid-template-columns: 128px minmax(0, 1fr); }
+      .award img { width: 128px; }
+      .award a.more { grid-column: 2; justify-self: start; }
+    }
+    @media (max-width: 1000px) {
+      html:not(.js) .reel-toggle { display: none; }
+    }
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 64px; padding-bottom: 56px; }
+      .hero::before { -webkit-mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); }
+      .hero .term { max-width: 640px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats li:nth-child(3) { padding-left: 0; border-left: 0; }
+      .stats li:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+      .proof a.more { margin-left: 0; }
+      .ppanel { grid-template-columns: minmax(0, 1fr); }
+      .ptext { padding: 36px 32px 8px; }
+      .pshot { padding: 32px 0 0 32px; }
+      .stage { height: 380px; }
+      .feat { grid-template-columns: minmax(0, 1fr); }
+      .feat-media { min-height: 0; aspect-ratio: 16 / 10; }
+      .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row { grid-template-columns: minmax(0, 1fr); padding: 28px 0; }
+    }
+    @media (min-width: 641px) and (max-width: 960px) {
+      .feat .recap { max-width: var(--measure); }
+    }
+    @media (max-width: 640px) {
+      .hero-grid { padding-top: 48px; gap: 40px; }
+      .hero .prompt { margin-bottom: 18px; }
+      .hero .cta-row { margin-top: 28px; }
+      .pcta .btn { width: 100%; }
+      .neo img { width: 72px; height: 72px; margin: -14px -10px -14px -14px; }
+      .t-form kbd { display: none; }
+      .stats li { padding: 24px 12px 26px 0; }
+      .stats li + li { padding-left: 16px; }
+      .stats li:nth-child(3) { padding-left: 0; }
+      .stats .lbl { margin-top: 10px; }
+      .proof { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .reel-track li { width: 240px; }
+      .reel-label .opt { display: none; }
+      .ptabs { gap: 4px; padding: 6px; }
+      .ptab { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 10px; }
+      .ptab .ico { width: 38px; height: 38px; }
+      .ptab b { font-size: 15px; }
+      .ptab small { display: none; }
+      .ptext { padding: 28px 20px 4px; }
+      .ptext > p:not(.pmeta) { font-size: 17px; }
+      .pshot { padding: 28px 0 0 20px; }
+      .stage { height: 280px; }
+      .stage-note { display: none; }
+      .feat-body { padding: 28px 22px 28px; }
+      .ev-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .ev { flex-direction: row; align-items: stretch; }
+      .ev-media { flex: none; width: 116px; aspect-ratio: auto; }
+      .ev-media img + img { display: none; }
+      .ev-body { padding: 14px 16px 16px; }
+      .ev h3 { margin-top: 6px; font-size: 19px; }
+      .ev-next { flex-direction: column; align-items: stretch; padding: 24px 20px; }
+      .ev-next h3 { font-size: 20px; }
+      .award { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
+      .award img { width: 120px; }
+      .award a.more { grid-column: auto; }
+      .marks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .mark { min-height: 0; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 20px; }
+      .wm { font-size: 26px; }
+    }
+
+    @media (max-width: 360px) {
+      /* stats as rows: number, then its label beside it */
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .stats li, .stats li + li, .stats li:nth-child(3) { display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-left: 0; }
+      .stats li + li { border-top: 1px solid var(--line-soft); }
+      .num { flex: none; min-width: 2.8em; font-size: 36px; }
+      .stats .lbl { margin-top: 0; }
+      .ev-media { width: 96px; }
+    }
+
+    /* Motion is an enhancement only */
+    @media (prefers-reduced-motion: reduce) {
+      .reel-toggle { display: none; }
+      .reel-view { -webkit-mask-image: none; mask-image: none; }
+      .reel-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; max-width: calc(var(--max) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); animation: none; }
+      .reel-track li { width: auto; }
+      .reel-track .dup { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) and (max-width: 640px) {
+      .reel-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .reel figure { display: flex; flex-direction: column; height: 100%; }
+      .reel figcaption { position: static; flex: 1; max-width: none; padding: 8px 10px 10px; border-radius: 0; background: var(--panel); font-size: 14px; line-height: 1.5; white-space: normal; overflow: visible; }
+      .reel figcaption span { display: block; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
 
-<style>
-  .welcomeCard {
-    margin: 30px;
-    border-color: #FFFFFF;
-    background-color: #888888;
-    border-width: 3px;
-    border-radius: 5px;
-    border-style: solid;
-  }
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-  .imageHolder{
-    text-align: center;
-    margin:20px;
-  }
-
-  .eventImages {
-    margin: 10px;
-    border-radius: 10px;
-  }
-
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .eventDescription {
-    margin: 0;
-  }
-
-  .eventImageHolder {
-    text-align: center;
-    border-style: solid;
-    border-width: 3px;
-    border-color: #888888;
-    border-radius: 25px;
-  }
-
-
-  .ExcoInfo {
-    margin: 20px;
-  }
-
-  .ExcosDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .awardDisplay {
-    text-align: center;
-    margin: 20px auto 40px;
-  }
-
-  .awardImage {
-    max-width: min(85%, 560px);
-    height: auto;
-    border-radius: 10px;
-  }
-</style>
-
-
-<body onload="loadModules()">
+<body id="top" onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content bands" id="main">
 
-    <div class="content">
-      <h1 style="text-align: center;">Welcome to HKU Artificial Intelligence Society!</h1>
-      <div class="infoCardContainer">
-        <div class="infoCard" style="width: 80%; margin:auto;">
-          <h3>New to AI? AI enjoyers? Technical enthusiasts?</h3>
-          <p>No worries! We got you all covered! Let's explore the world of AI together!</p>
-        </div>
-      </div>
-      <h2 id="whoweare"> Who we are </h2>
-        <p>Founded in 2023 by BASc (Applied AI) students, HKU AI Society is a community building the bridge between
-          students, faculty and the world of AI.</p>
-        <div class="infoCardContainer">
-          <div class="infoCard">
-            <h3>We Welcome</h3>
-            <p>We strive to build connections among all stuents and form a community passionate on AI. Students from all
-              majors and backgrounds welcomed!</p>
-          </div>
-          <div class="infoCard">
-            <h3>We Inspire</h3>
-            <p>We provide events, both casual and technical, in hopes to share idea and insights between every student.
-            </p>
-          </div>
-          <div class="infoCard">
-            <h3>We Pioneer</h3>
-            <p>Founded in 2023, our society features novel events, and promote novel ideas. We wish to spread our
-              passion of AI to other students! </p>
-          </div>
-
-        </div>
-
-        <h2 id="awards"> Awards </h2>
-
-        <div class="awardDisplay">
-          <img class="awardImage" src="../images/award_excellence.png" alt="Excellence Award for Community Engagement">
-        </div>
-
-
-
-        <h2 id="events"> Previous Events </h2>
-
-        <p>Our society offers a blend of various activities for different types of people, whether you are academically
-          focused or just want to have fun, there will be an event that you will enjoy!</p>
-
-        <div class="eventsDisplay">
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_exhibition.jpg">
-            <p class="eventDescription">Exhibition 2026</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_career_mentoring.jpg">
-            <p class="eventDescription">Career Mentoring</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2526_aiso_minimax.png">
-            <p class="eventDescription">AISO×MiniMax</p>
-          </div>
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_exhi.jpeg">
-            <p class="eventDescription">Exhibition 2025</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_anndin1.JPG">
-            <p class="eventDescription">Annual Dinner 2025</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <div>
-              <img class="eventImages images" src="../images/events_2425_tamee.jpeg">
-              <img class="eventImages images" src="../images/events_2425_tamee_cere.jpeg">
+      <!-- ===== Hero ===== -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ whoami</p>
+              <h1 id="hero-title">HKU <span class="accent">Artificial Intelligence</span> Society<span class="cur" aria-hidden="true"></span></h1>
+              <p class="lead">HKU AISoc is a student society at The University of Hong Kong. We run talks, exhibitions, competitions and socials, and we keep a course guide and a semester planner for freshmen.</p>
+              <div class="cta-row">
+                <a class="btn btn-primary" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Join the society&nbsp;<span aria-hidden="true">↗</span></a>
+                <a class="btn btn-ghost" href="./courses.html">Open the freshmen guide&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+              </div>
             </div>
-            <p class="eventDescription">Digital Twin Competition</p>
-          </div>
 
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_superpass.jpeg">
-            <p class="eventDescription">Superpass</p>
-          </div>
-
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_oday.jpeg">
-            <p class="eventDescription">Orientation Day</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_ocamp.jpeg">
-            <p class="eventDescription">Orientation Camp</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2425_prof_yu.jpeg">
-            <p class="eventDescription">Technical Talk</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <img class="eventImages images" src="../images/events_2324_exhi.jpeg">
-            <p class="eventDescription">Exhibition 2024</p>
-          </div>
-
-          <div class="eventImageHolder imageHolder">
-            <div>
-              <img class="eventImages images" src="../images/events_2324_nvda_talk0.jpeg">
-              <img class="eventImages images" src="../images/events_2324_nvda_talk1.jpeg">
+            <div class="term" role="group" aria-labelledby="term-title">
+              <div class="term-bar">
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="term-title" id="term-title">aisoc — help</span>
+              </div>
+              <div class="term-body">
+                <div class="neo">
+                  <img src="../images/AIS_logo.png" alt="" width="88" height="88">
+                  <p><b>aisoc@hku</b><span>est. 2023 · The University of Hong Kong</span></p>
+                </div>
+                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ help</p>
+                <ul class="cmds" aria-label="Commands">
+                  <li><a href="#events"><span class="k">events</span><span>talks, exhibitions and socials since 2023</span><span class="go" aria-hidden="true">→</span></a></li>
+                  <li><a href="./courses.html"><span class="k">guide</span><span>seniors' tips on 19 courses</span><span class="go" aria-hidden="true">→</span></a></li>
+                  <li><a href="./course%20helper.html"><span class="k">planner</span><span>plan 8 semesters with prerequisite checks</span><span class="go" aria-hidden="true">→</span></a></li>
+                  <li><a href="./aisoc.html"><span class="k">exco</span><span>the <span class="nw">8-member</span> executive committee</span><span class="go" aria-hidden="true">→</span></a></li>
+                  <li><a href="./faq.html"><span class="k">faq</span><span>questions about membership and events</span><span class="go" aria-hidden="true">→</span></a></li>
+                  <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">join</span><span>membership application form</span><span class="go" aria-hidden="true">↗</span></a></li>
+                </ul>
+                <p class="t-also"># also try: sources, syllabus, instagram, email</p>
+                <div class="t-out" id="t-out" role="status" aria-live="polite"></div>
+                <form class="t-form" id="t-form" autocomplete="off">
+                  <label class="sr-only" for="t-in">Type a command, for example planner, then press Enter</label>
+                  <span class="p" aria-hidden="true">❯</span>
+                  <input id="t-in" name="cmd" type="text" placeholder="type a command, e.g. planner" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+                  <kbd aria-hidden="true">↵ enter</kbd>
+                </form>
+              </div>
             </div>
-            <p class="eventDescription">Talk from Nvidia</p>
           </div>
 
-
-
-
+          <ul class="stats" aria-label="HKU AISoc in numbers">
+            <li><p class="num">2023</p><p class="lbl">Founded by BASc (Applied AI) students</p></li>
+            <li><p class="num">12</p><p class="lbl">Events featured across 3 academic years</p></li>
+            <li><p class="num">19</p><p class="lbl">Courses reviewed by seniors in our guide</p></li>
+            <li><p class="num">8</p><p class="lbl">Members on the executive committee</p></li>
+          </ul>
+          <div class="proof">
+            <p><span class="k">Partners</span><span class="v logos"><span class="logo logo-nvidia" role="img" aria-label="NVIDIA"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#74B71B" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 111 24" xmlns="http://www.w3.org/2000/svg"><path d="M46.495 2.027v19.965h5.656V2.027h-5.656zM2 2v19.992h5.706V6.48l4.452.015a4.088 4.088 0 013.183 1.101c.894.951 1.26 2.483 1.26 5.287V22h5.529V10.949c0-7.883-5.035-8.946-9.972-8.946L2 2zm53.604.027v19.965h9.174c4.882 0 6.482-.81 8.208-2.626a11.156 11.156 0 002.008-7.136c.109-2.423-.53-4.82-1.831-6.869-2.095-2.788-5.114-3.332-9.621-3.332l-7.938-.002zm5.61 4.347h2.432c3.527 0 5.81 1.58 5.81 5.678 0 4.097-2.289 5.679-5.81 5.679h-2.432V6.374zM38.34 2.027L33.62 17.845 29.096 2.027h-6.102l6.46 19.965h8.151l6.51-19.965h-5.774zm39.285 19.965h5.657V2.03h-5.659l.002 19.963zm15.86-19.957l-7.898 19.95h5.578l1.25-3.526h9.346l1.183 3.526H109l-7.958-19.952-7.555.002zm3.673 3.64l3.427 9.346h-6.96l3.533-9.346z"></path></svg></span> <span class="sep" aria-hidden="true">·</span> <span class="logo logo-minimax" role="img" aria-label="MiniMax"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mmg1-0" x1="0%" x2="100.182%" y1="50.057%" y2="50.057%"><stop offset="0%" stop-color="#E2167E"></stop><stop offset="100%" stop-color="#FE603C"></stop></linearGradient></defs><path d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" fill="url(#mmg1-0)" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 114 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 22V2h4.23l4.41 6.828L14.93 2h3.988v20l-3.987-.06V9.25l-3.263 4.714H9.674L6.23 9.25V22H2zM26.471 2h-3.867v20h3.867V2zm3.565 0h4.049l7.492 12.387V2h3.988v20h-3.988L34.085 9.734V21.94h-4.049V2zm23.082 0h-4.109v20h4.109V2zm3.504 0v20h4.23V9.25l3.444 4.714h1.994l3.263-4.713V21.94l3.988.06V2h-3.988l-4.29 6.828L60.852 2h-4.23zm19.457 20l6.344-20h5.076l6.404 20h-4.471l-.89-3.021h-7.139L80.49 22h-4.411zm6.369-6.405h5.078l-2.505-8.338-2.573 8.338zM111.97 2h-4.774l-3.619 6.082L99.885 2h-4.592l5.961 9.985L95.294 22h4.591l3.698-6.113 3.613 6.053h4.774l-6.025-9.956L111.97 2z"></path></svg></span></span></p>
+            <p><span class="k">Recognised</span><span class="v">Excellence Award for Community Engagement</span></p>
+            <a class="more" href="#worked-with">Who we've worked with&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
         </div>
-      <!-- <h3> Upcoming Events </h3>
+      </section>
 
-      <div class="eventsDisplay">
+      <!-- ===== Photo reel ===== -->
+      <section class="reel" aria-label="Photos from our events">
+        <div class="wrap reel-head">
+          <p class="reel-label"><span class="g">~/photos</span><span class="opt"> · events from 2023–24 to 2025–26</span></p>
+          <button class="reel-toggle" type="button" aria-label="Pause photo reel">
+            <svg class="i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>
+            <span class="rt-lbl">Pause</span>
+          </button>
+        </div>
+        <div class="reel-view">
+          <ul class="reel-track">
+            <li><figure><img src="../images/events_2425_superpass.jpeg" alt="Members holding the HKU AI Society banner at Superpass" width="320" height="240" loading="lazy" style="object-position:50% 30%"><figcaption>Superpass <span>24–25</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2425_exhi.jpeg" alt="Two members beside the AI Exhibition 2025 banner" width="320" height="240" loading="lazy" style="object-position:50% 35%"><figcaption>AI Exhibition 2025 <span>24–25</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2425_ocamp.jpeg" alt="Students playing a group game at Orientation Camp" width="320" height="240" loading="lazy" style="object-position:50% 30%"><figcaption>Orientation Camp <span>24–25</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2324_nvda_talk1.jpeg" alt="Students listening to the talk from NVIDIA" width="320" height="240" loading="lazy"><figcaption>Talk from NVIDIA <span>23–24</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2425_anndin1_web.jpg" alt="Group photo of members at Annual Dinner 2025" width="320" height="240" loading="lazy" style="object-position:40% 60%"><figcaption>Annual Dinner 2025 <span>24–25</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2526_aiso_minimax_web.jpg" alt="The society's table at MiniMax's Hailuo Open Day at HKU" width="320" height="240" loading="lazy"><figcaption>AISO × MiniMax <span>25–26</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2425_oday.jpeg" alt="New students talking around tables at Orientation Day" width="320" height="240" loading="lazy"><figcaption>Orientation Day <span>24–25</span></figcaption></figure></li>
+            <li><figure><img src="../images/events_2425_tamee_cere.jpeg" alt="Participants posing for a group photo at the Digital Twin Competition" width="320" height="240" loading="lazy" style="object-position:50% 60%"><figcaption>Digital Twin Competition <span>24–25</span></figcaption></figure></li>
+            <!-- Duplicate set for the seamless loop: hidden from assistive tech, removed under reduced motion -->
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_superpass.jpeg" alt="" width="320" height="240" loading="lazy" style="object-position:50% 30%"><figcaption>Superpass <span>24–25</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_exhi.jpeg" alt="" width="320" height="240" loading="lazy" style="object-position:50% 35%"><figcaption>AI Exhibition 2025 <span>24–25</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_ocamp.jpeg" alt="" width="320" height="240" loading="lazy" style="object-position:50% 30%"><figcaption>Orientation Camp <span>24–25</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2324_nvda_talk1.jpeg" alt="" width="320" height="240" loading="lazy"><figcaption>Talk from NVIDIA <span>23–24</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_anndin1_web.jpg" alt="" width="320" height="240" loading="lazy" style="object-position:40% 60%"><figcaption>Annual Dinner 2025 <span>24–25</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2526_aiso_minimax_web.jpg" alt="" width="320" height="240" loading="lazy"><figcaption>AISO × MiniMax <span>25–26</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_oday.jpeg" alt="" width="320" height="240" loading="lazy"><figcaption>Orientation Day <span>24–25</span></figcaption></figure></li>
+            <li class="dup" aria-hidden="true"><figure><img src="../images/events_2425_tamee_cere.jpeg" alt="" width="320" height="240" loading="lazy" style="object-position:50% 60%"><figcaption>Digital Twin Competition <span>24–25</span></figcaption></figure></li>
+          </ul>
+        </div>
+      </section>
 
+      <!-- ===== 01 — What we build ===== -->
+      <section class="sec" id="build" aria-labelledby="build-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>freshmen-guide/</p>
+              <h2 id="build-title">Freshmen tools</h2>
+              <p class="sec-intro">The society maintains a course guide, a semester planner and a guide to its shared folder of academic sources.</p>
+            </div>
+            <a class="more" href="./courses.html#APAISyll">Browse the Applied AI syllabus tracks&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
 
-        <div class="imageHolder">
-          <img class="images" src="../images/AISoc Orientation.png">
-          <h4>Orientation Series 2025</h4>
-        </div> -->
-        
-      </div>
+          <div class="prod">
+            <div class="ptabs" role="tablist" aria-label="Society tools">
+              <button class="ptab" type="button" role="tab" id="tab-planner" aria-controls="panel-planner" aria-selected="true">
+                <span class="ico cy" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16M3 9h18"/></svg></span>
+                <span><b>Course Planner</b><small>8-semester degree planner</small></span>
+              </button>
+              <button class="ptab" type="button" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">
+                <span class="ico pk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6M9 11h4"/></svg></span>
+                <span><b>Freshmen Guide</b><small>Seniors' reviews of 19 courses</small></span>
+              </button>
+              <button class="ptab" type="button" role="tab" id="tab-sources" aria-controls="panel-sources" aria-selected="false" tabindex="-1">
+                <span class="ico am" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 11h18"/></svg></span>
+                <span><b>Source Guide</b><small>Shared academic sources for members</small></span>
+              </button>
+            </div>
 
-    </div>
+            <div class="pstack">
+              <div class="ppanel" role="tabpanel" id="panel-planner" aria-labelledby="tab-planner" tabindex="0">
+                <div class="ptext">
+                  <p class="pmeta"><span class="g">$</span> ./course-planner</p>
+                  <h3>Course Selection Planner</h3>
+                  <p>Drag courses into the eight semesters of the degree. The planner checks prerequisites and when each course is offered, and flags any course that doesn't fit.</p>
+                  <ul class="checks">
+                    <li>Drag and drop from Year 1 S1 to Year 4 S2</li>
+                    <li>Prerequisites light up while you drag</li>
+                    <li>Invalid choices are flagged with the reason</li>
+                  </ul>
+                  <div class="pcta"><a class="btn btn-primary" href="./course%20helper.html">Open the Course Planner&nbsp;<span class="arr" aria-hidden="true">→</span></a></div>
+                </div>
+                <div class="pshot">
+                  <div class="frame">
+                    <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">hku-aisoc.github.io/src/</span>course helper.html</span></div>
+                    <div class="stage"><img class="shot-dark" src="../images/tool_planner.jpg" alt="The Course Selection Planner: eight semester columns from Year 1 S1 to Year 4 S2, with colour-coded course blocks such as MATH1013, COMP1117 and APAI1001" width="1776" height="798" loading="lazy"><img class="shot-light" src="../images/tool_planner_light.jpg" alt="The Course Selection Planner: eight semester columns from Year 1 S1 to Year 4 S2, with colour-coded course blocks such as MATH1013, COMP1117 and APAI1001" width="1776" height="798" loading="lazy"></div>
+                  </div>
+                </div>
+              </div>
 
+              <div class="ppanel" role="tabpanel" id="panel-guide" aria-labelledby="tab-guide" tabindex="0">
+                <div class="ptext">
+                  <p class="pmeta"><span class="g">$</span> cat freshmen-guide/courses.md</p>
+                  <h3>Freshmen Course Guide</h3>
+                  <p>Seniors' notes on 19 courses: how hard they are, how much work they take, what to watch out for and why you need them. The page also lists the Applied AI syllabus by track.</p>
+                  <ul class="checks">
+                    <li>Difficulty and workload, each scored out of 7</li>
+                    <li>Suggestions and comments from seniors</li>
+                    <li>Syllabus tracks: MATH, STAT, COMP, BASc, language &amp; common core</li>
+                  </ul>
+                  <div class="pcta"><a class="btn btn-primary" href="./courses.html">Read the Course Guide&nbsp;<span class="arr" aria-hidden="true">→</span></a></div>
+                </div>
+                <div class="pshot">
+                  <div class="frame">
+                    <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">hku-aisoc.github.io/src/</span>courses.html</span></div>
+                    <div class="stage fade"><img class="shot-dark" src="../images/tool_course_guide.jpg" alt="The course guide card for APAI1001: offered in semester 1 only, difficulty 2/7, workload 2/7, a senior's suggestion and why you need the course" width="1776" height="1030" loading="lazy"><img class="shot-light" src="../images/tool_course_guide_light.jpg" alt="The course guide card for APAI1001: offered in semester 1 only, difficulty 2/7, workload 2/7, a senior's suggestion and why you need the course" width="1776" height="1030" loading="lazy"><p class="stage-note" aria-hidden="true"><span class="g">+</span> 18 more courses in the guide</p></div>
+                  </div>
+                </div>
+              </div>
 
+              <div class="ppanel" role="tabpanel" id="panel-sources" aria-labelledby="tab-sources" tabindex="0">
+                <div class="ptext">
+                  <p class="pmeta"><span class="g">$</span> cat freshmen-guide/sources.md</p>
+                  <h3>Academic Source Guide</h3>
+                  <p>Members are invited to the society's shared folder of academic sources, sorted by course and year. The guide takes you from the invitation email to an open document in five steps.</p>
+                  <ul class="checks">
+                    <li>The invitation arrives once you're a member</li>
+                    <li>Find the course and year you need</li>
+                    <li>A screenshot for each step</li>
+                  </ul>
+                  <div class="pcta"><a class="btn btn-primary" href="./sourceaccess.html">Open the Source Guide&nbsp;<span class="arr" aria-hidden="true">→</span></a></div>
+                </div>
+                <div class="pshot">
+                  <div class="frame">
+                    <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">hku-aisoc.github.io/src/</span>sourceaccess.html</span></div>
+                    <div class="stage light"><img src="../images/browser_source_guide_invi.png" alt="The invitation email from aisoc@connect.hku.hk to open the shared folder ‘AI Society Public Sources’" width="1482" height="797" loading="lazy"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      <!-- ===== 02 — Events ===== -->
+      <section class="sec alt" id="events" aria-labelledby="events-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>events/</p>
+              <h2 id="events-title">Events</h2>
+              <p class="sec-intro">Since 2023 the society has run exhibitions, industry talks, a competition, orientation activities and socials. Registration for each event opens through our Instagram posts and Linktree.</p>
+            </div>
+            <a class="more" href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">Follow @hku.ai.soc on Instagram&nbsp;<span aria-hidden="true">↗</span></a>
+          </div>
 
+          <div class="ev-tools">
+            <div class="seg" role="group" aria-label="Filter events by academic year">
+              <button type="button" data-filter="all" aria-pressed="true">All<span class="ct">12</span></button>
+              <button type="button" data-filter="2526" data-label="2025–26" aria-pressed="false"><span class="l">2025–26</span><span class="s">25–26</span><span class="ct">3</span></button>
+              <button type="button" data-filter="2425" data-label="2024–25" aria-pressed="false"><span class="l">2024–25</span><span class="s">24–25</span><span class="ct">7</span></button>
+              <button type="button" data-filter="2324" data-label="2023–24" aria-pressed="false"><span class="l">2023–24</span><span class="s">23–24</span><span class="ct">2</span></button>
+            </div>
+            <p class="seg-status ev-status" role="status">Showing all 12 events</p>
+          </div>
 
+          <article class="feat" data-year="2526" data-cat="exhibition">
+            <div class="feat-media">
+              <img src="../images/events_2526_exhibition.jpg" alt="Poster boards at the Multimodal AI Exhibition 2026, with the dates, time, venue and the works on show" width="1707" height="1280" loading="lazy">
+            </div>
+            <div class="feat-body">
+              <p class="kicker"><span class="t">Exhibition</span><span class="y">2025–26</span><span class="badge"><i aria-hidden="true"></i>Latest</span></p>
+              <h3>Multimodal AI Exhibition 2026</h3>
+              <p class="recap">A week-long exhibition of works on multimodal AI, which covers systems that understand and connect different kinds of information, such as text, images, audio and video.</p>
+              <dl class="facts">
+                <dt>Dates</dt><dd>13–17 April 2026</dd>
+                <dt>Time</dt><dd>11 AM – 7 PM</dd>
+                <dt>Venue</dt><dd>CPD Site B</dd>
+              </dl>
+              <ul class="chips" aria-label="Themes">
+                <li>AI film &amp; storytelling</li>
+                <li>Interactive &amp; everyday AI</li>
+                <li>Concept / research</li>
+              </ul>
+              <a class="more" href="../images/events_2526_exhibition.jpg" target="_blank" rel="noopener">View the exhibition poster&nbsp;<span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
 
+          <div class="ev-grid">
+            <article class="ev" data-year="2526" data-cat="career">
+              <div class="ev-media"><img class="crop-r" src="../images/events_2526_career_mentoring.jpg" alt="A mentor at a flip chart with a small group of students around one table" width="1320" height="990" loading="lazy"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Career</span><span class="y">2025–26</span></p><h3>Career Mentoring</h3><p>A mentor working with a small group of students.</p></div>
+            </article>
+            <article class="ev" data-year="2526" data-cat="industry">
+              <div class="ev-media"><img src="../images/events_2526_aiso_minimax_web.jpg" alt="The society's table and banner at Hailuo Open Day" width="1040" height="764" loading="lazy"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Industry booth</span><span class="y">2025–26</span></p><h3>AISO × MiniMax</h3><p>The society's booth at MiniMax's Hailuo Open Day at HKU.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="exhibition">
+              <div class="ev-media"><img src="../images/events_2425_exhi.jpeg" alt="Two members beside the AI Exhibition 2025 banner" width="1600" height="1200" loading="lazy" style="object-position:50% 35%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Exhibition</span><span class="y">2024–25</span></p><h3>AI Exhibition 2025</h3><p>The 2025 exhibition was themed “Exploring the Frontiers of AI”.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="social">
+              <div class="ev-media"><img src="../images/events_2425_anndin1_web.jpg" alt="Group photo of members at Annual Dinner 2025" width="1600" height="1067" loading="lazy" style="object-position:40% 60%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Social</span><span class="y">2024–25</span></p><h3>Annual Dinner 2025</h3><p>The society's yearly dinner for members.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="competition">
+              <div class="ev-media"><img src="../images/events_2425_tamee_cere.jpeg" alt="Participants of the Digital Twin Competition posing for a group photo with their signs" width="1422" height="1015" loading="lazy" style="object-position:50% 60%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Competition</span><span class="y">2024–25</span></p><h3>Digital Twin Competition</h3><p>Participants after the competition, holding their team signs.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="social">
+              <div class="ev-media"><img src="../images/events_2425_superpass.jpeg" alt="Members holding the HKU AI Society banner at Superpass" width="1600" height="1200" loading="lazy" style="object-position:50% 30%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Social</span><span class="y">2024–25</span></p><h3>Superpass</h3><p>Members holding the society banner at Superpass.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="orientation">
+              <div class="ev-media"><img src="../images/events_2425_oday.jpeg" alt="New students talking around tables at Orientation Day" width="1600" height="1200" loading="lazy"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Orientation</span><span class="y">2024–25</span></p><h3>Orientation Day</h3><p>New students chatting around tables on Orientation Day.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="orientation">
+              <div class="ev-media"><img src="../images/events_2425_ocamp.jpeg" alt="Students playing a group game at Orientation Camp" width="1600" height="1200" loading="lazy" style="object-position:50% 30%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Orientation</span><span class="y">2024–25</span></p><h3>Orientation Camp</h3><p>Group games with new students at Orientation Camp.</p></div>
+            </article>
+            <article class="ev" data-year="2425" data-cat="talk">
+              <div class="ev-media"><img src="../images/events_2425_prof_yu.jpeg" alt="A speaker presenting a talk on multimodal AI to a seated audience" width="1600" height="1200" loading="lazy" style="object-position:40% 45%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Talk</span><span class="y">2024–25</span></p><h3>Technical Talk</h3><p>A talk by an HKU professor on multimodal AI for personalised diagnosis.</p></div>
+            </article>
+            <article class="ev" data-year="2324" data-cat="exhibition">
+              <div class="ev-media"><img src="../images/events_2324_exhi.jpeg" alt="A visitor reading poster boards at Exhibition 2024" width="1600" height="1200" loading="lazy" style="object-position:75% 50%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Exhibition</span><span class="y">2023–24</span></p><h3>Exhibition 2024</h3><p>Visitors reading poster boards about AI.</p></div>
+            </article>
+            <article class="ev" data-year="2324" data-cat="industry">
+              <div class="ev-media"><img src="../images/events_2324_nvda_talk0.jpeg" alt="The speaker receiving a thank-you plaque in front of an NVIDIA slide" width="1600" height="1200" loading="lazy" style="object-position:40% 60%"></div>
+              <div class="ev-body"><p class="kicker"><span class="t">Industry talk</span><span class="y">2023–24</span></p><h3>Talk from NVIDIA</h3><p>An industry talk by NVIDIA for HKU students.</p></div>
+            </article>
+            <article class="ev ev-next" data-year="any">
+              <p class="cmdline"><span class="p">$</span> tail -f events.log</p>
+              <h3>Upcoming events</h3>
+              <p>New events and their registration links are posted on Instagram and Linktree.</p>
+              <ul>
+                <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">@hku.ai.soc&nbsp;↗</a></li>
+                <li><a href="https://linktr.ee/hku.ai.soc" target="_blank" rel="noopener">linktr.ee/hku.ai.soc&nbsp;↗</a></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
 
+      <!-- ===== 03 — Who we are ===== -->
+      <section class="sec" id="whoweare" aria-labelledby="who-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">03</span><span class="d">—</span>about/</p>
+              <h2 id="who-title">Who we are</h2>
+              <p class="sec-intro">Founded in 2023 by BASc (Applied AI) students, HKU AI Society is a community building the bridge between students, faculty and the world of AI.</p>
+            </div>
+            <a class="more" href="./aisoc.html">See the <span class="nw">8-member</span> executive committee&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
 
+          <div class="grid cols-3">
+            <article class="filecard ac-green">
+              <p class="filecard-bar"><span>welcome.md</span><span>01</span></p>
+              <div class="filecard-body">
+                <h3><span class="hash" aria-hidden="true"># </span>We Welcome</h3>
+                <p>We strive to build connections among all students and form a community passionate about AI. Students from all majors and backgrounds are welcome!</p>
+              </div>
+            </article>
+            <article class="filecard ac-cyan">
+              <p class="filecard-bar"><span>inspire.md</span><span>02</span></p>
+              <div class="filecard-body">
+                <h3><span class="hash" aria-hidden="true"># </span>We Inspire</h3>
+                <p>We provide events, both casual and technical, in hopes of sharing ideas and insights between every student.</p>
+              </div>
+            </article>
+            <article class="filecard ac-amber">
+              <p class="filecard-bar"><span>pioneer.md</span><span>03</span></p>
+              <div class="filecard-body">
+                <h3><span class="hash" aria-hidden="true"># </span>We Pioneer</h3>
+                <p>Founded in 2023, our society features novel events and promotes novel ideas. We wish to spread our passion for AI to other students!</p>
+              </div>
+            </article>
+          </div>
 
+          <div class="sub-head award-head" id="awards"><h3>Awards</h3></div>
+          <div class="award">
+            <img src="../images/award_excellence_web.jpg" alt="Certificate of the Excellence Award for Community Engagement from Sustainability Impact for SDGs, awarded to HKU AI Society" width="893" height="1200" loading="lazy">
+            <div>
+              <p class="award-badge"><span aria-hidden="true">✔</span>Awarded</p>
+              <h4>Excellence Award for Community Engagement</h4>
+              <dl class="facts">
+                <dt>Issuer</dt><dd>Sustainability Impact for SDGs</dd>
+                <dt>Holder</dt><dd>HKU AI Society</dd>
+              </dl>
+            </div>
+            <a class="more" href="../images/award_excellence_web.jpg" target="_blank" rel="noopener">View the certificate&nbsp;<span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
 
+      <!-- ===== 04 — Worked with ===== -->
+      <section class="sec alt" id="worked-with" aria-labelledby="ww-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">04</span><span class="d">—</span>partners/</p>
+              <h2 id="ww-title">Worked with</h2>
+            </div>
+          </div>
 
+          <div class="rows">
+            <div class="row">
+              <p class="row-label">Partners</p>
+              <ul class="marks">
+                <li class="mark"><span class="wm"><span class="logo logo-nvidia" role="img" aria-label="NVIDIA"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#74B71B" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 111 24" xmlns="http://www.w3.org/2000/svg"><path d="M46.495 2.027v19.965h5.656V2.027h-5.656zM2 2v19.992h5.706V6.48l4.452.015a4.088 4.088 0 013.183 1.101c.894.951 1.26 2.483 1.26 5.287V22h5.529V10.949c0-7.883-5.035-8.946-9.972-8.946L2 2zm53.604.027v19.965h9.174c4.882 0 6.482-.81 8.208-2.626a11.156 11.156 0 002.008-7.136c.109-2.423-.53-4.82-1.831-6.869-2.095-2.788-5.114-3.332-9.621-3.332l-7.938-.002zm5.61 4.347h2.432c3.527 0 5.81 1.58 5.81 5.678 0 4.097-2.289 5.679-5.81 5.679h-2.432V6.374zM38.34 2.027L33.62 17.845 29.096 2.027h-6.102l6.46 19.965h8.151l6.51-19.965h-5.774zm39.285 19.965h5.657V2.03h-5.659l.002 19.963zm15.86-19.957l-7.898 19.95h5.578l1.25-3.526h9.346l1.183 3.526H109l-7.958-19.952-7.555.002zm3.673 3.64l3.427 9.346h-6.96l3.533-9.346z"></path></svg></span></span><span class="mark-cap">Industry talk at HKU · <span>2023–24</span></span></li>
+                <li class="mark"><span class="wm"><span class="logo logo-minimax" role="img" aria-label="MiniMax"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mmg2-0" x1="0%" x2="100.182%" y1="50.057%" y2="50.057%"><stop offset="0%" stop-color="#E2167E"></stop><stop offset="100%" stop-color="#FE603C"></stop></linearGradient></defs><path d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" fill="url(#mmg2-0)" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 114 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 22V2h4.23l4.41 6.828L14.93 2h3.988v20l-3.987-.06V9.25l-3.263 4.714H9.674L6.23 9.25V22H2zM26.471 2h-3.867v20h3.867V2zm3.565 0h4.049l7.492 12.387V2h3.988v20h-3.988L34.085 9.734V21.94h-4.049V2zm23.082 0h-4.109v20h4.109V2zm3.504 0v20h4.23V9.25l3.444 4.714h1.994l3.263-4.713V21.94l3.988.06V2h-3.988l-4.29 6.828L60.852 2h-4.23zm19.457 20l6.344-20h5.076l6.404 20h-4.471l-.89-3.021h-7.139L80.49 22h-4.411zm6.369-6.405h5.078l-2.505-8.338-2.573 8.338zM111.97 2h-4.774l-3.619 6.082L99.885 2h-4.592l5.961 9.985L95.294 22h4.591l3.698-6.113 3.613 6.053h4.774l-6.025-9.956L111.97 2z"></path></svg></span></span><span class="mark-cap">Hailuo Open Day booth · <span>2025–26</span></span></li>
+                <li class="mark slot"><a class="wm" href="mailto:aisoc@connect.hku.hk?subject=Partnering%20with%20HKU%20AISoc">Partner with us</a><span class="mark-cap">Talks, booths or mentoring</span></li>
+              </ul>
+            </div>
+            <div class="row">
+              <p class="row-label">Recognition</p>
+              <p class="rec"><b>Excellence Award for Community Engagement</b><span>Sustainability Impact for SDGs</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 05 — Get involved ===== -->
+      <section class="sec" id="join" aria-labelledby="join-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">05</span><span class="d">—</span>join.sh</p>
+              <h2 id="join-title">Get involved</h2>
+            </div>
+            <a class="more" href="./faq.html">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="grid cols-3">
+            <article class="card c-green">
+              <p class="card-k">$ ./join --member</p>
+              <h3>For HKU students</h3>
+              <p>Any HKU student can apply for membership, including students in other majors and postgraduates. None of the society's events are mandatory.</p>
+              <div class="acts">
+                <a class="btn btn-ink" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Apply for membership&nbsp;<span aria-hidden="true">↗</span></a>
+                <a class="sub tl" href="https://connecthkuhk-my.sharepoint.com/:w:/g/personal/aisoc_connect_hku_hk/ESTpAS76otxIm1mlbgewCswBukfRp1iW-_K1YhnVK-74QQ" target="_blank" rel="noopener">Read the constitution&nbsp;<span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="card c-dark">
+              <p class="card-k">$ cd freshmen-guide/</p>
+              <h3>For freshmen</h3>
+              <p>The course guide has seniors' reviews of 19 courses and the Applied AI syllabus by track. The planner lays out all 8 semesters and checks prerequisites.</p>
+              <div class="acts">
+                <a class="btn btn-primary" href="./courses.html">Read the course guide&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+                <a class="more sub" href="./course%20helper.html">Open the course planner&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+              </div>
+            </article>
+            <article class="card c-light">
+              <p class="card-k">$ cat partners.md</p>
+              <h3>For companies</h3>
+              <p>We have hosted a talk from NVIDIA and run a booth at MiniMax's Hailuo Open Day. We are open to talks, booths, mentoring and sponsorship.</p>
+              <div class="acts">
+                <a class="btn btn-ink" href="mailto:aisoc@connect.hku.hk?subject=Partnering%20with%20HKU%20AISoc">Email the society&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+                <span class="sub mail">aisoc@connect.hku.hk</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
 
   </div>
 
+  <script>
+    (function () {
+      'use strict';
+      var FORM = 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u';
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+      /* ---------- Help terminal: type a command, Enter navigates ---------- */
+      var CMDS = {
+        events:    { href: '#events', say: 'jumped to #events' },
+        guide:     { href: './courses.html', say: 'opening the freshmen course guide' },
+        syllabus:  { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus' },
+        planner:   { href: './course%20helper.html', say: 'opening the course planner' },
+        sources:   { href: './sourceaccess.html', say: 'opening the academic source guide' },
+        exco:      { href: './aisoc.html', say: 'opening the executive committee' },
+        faq:       { href: './faq.html', say: 'opening the FAQ' },
+        links:     { href: './links.html', say: 'opening links.txt' },
+        join:      { href: FORM, ext: true, say: 'opening the membership form in a new tab' },
+        instagram: { href: 'https://www.instagram.com/hku.ai.soc', ext: true, say: 'opening @hku.ai.soc in a new tab' },
+        email:     { href: 'mailto:aisoc@connect.hku.hk', copy: true, say: 'copied aisoc@connect.hku.hk to the clipboard' }
+      };
+      var ALIAS = {
+        event: 'events', talks: 'events', exhibition: 'events',
+        course: 'guide', courses: 'guide', 'course-guide': 'guide', 'freshmen-guide': 'guide', freshmen: 'guide',
+        'applied-ai-syllabus': 'syllabus', plan: 'planner', 'course-planner': 'planner', 'course-selection-tool': 'planner',
+        source: 'sources', 'source-guide': 'sources', 'academic-source-guide': 'sources', sourceaccess: 'sources',
+        team: 'exco', committee: 'exco', society: 'exco', aisoc: 'exco', 'exco-team': 'exco',
+        apply: 'join', member: 'join', membership: 'join', signup: 'join',
+        ig: 'instagram', insta: 'instagram', mail: 'email', contact: 'email', linktree: 'links', home: 'top'
+      };
+      var NAMES = ['events', 'guide', 'planner', 'exco', 'faq', 'join', 'sources', 'syllabus', 'instagram', 'email', 'links'];
+      var form = $('#t-form'), input = $('#t-in'), out = $('#t-out');
+      function print(lines) {
+        out.innerHTML = '';
+        lines.forEach(function (l) {
+          var p = document.createElement('p');
+          if (l.cls) p.className = l.cls;
+          p.textContent = l.text;
+          out.appendChild(p);
+        });
+      }
+      function resolve(raw) {
+        var s = raw.trim().toLowerCase()
+          .replace(/^\$\s*/, '')
+          .replace(/^(sudo|cd|cat|open|man|run|less|vim|nano)\s+/, '')
+          .replace(/^\.\//, '')
+          .split(/\s+/)[0]
+          .replace(/\/+$/, '')
+          .replace(/\.(html|md|txt|sh)$/, '');
+        if (!s) return { name: '' };
+        if (ALIAS[s]) s = ALIAS[s];
+        if (CMDS[s] || s === 'help' || s === 'ls' || s === 'clear' || s === 'whoami' || s === 'top') return { name: s };
+        var hits = NAMES.filter(function (n) { return s.length >= 2 && n.indexOf(s) === 0; });
+        return hits.length === 1 ? { name: hits[0] } : { name: null, typed: s };
+      }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var raw = input.value;
+        var r = resolve(raw);
+        var echo = { text: '❯ ' + raw.trim() };
+        input.value = '';
+        if (r.name === '') { print([{ text: '# type a command, e.g. planner' }]); return; }
+        if (r.name === null) {
+          print([echo, { text: 'command not found: ' + r.typed, cls: 'err' }, { text: 'try: ' + NAMES.slice(0, 6).join(', ') }]);
+          return;
+        }
+        if (r.name === 'help' || r.name === 'ls') { print([echo, { text: 'commands: ' + NAMES.join(', ') }]); return; }
+        if (r.name === 'clear') { print([]); return; }
+        if (r.name === 'whoami') { print([echo, { text: 'HKU Artificial Intelligence Society, founded in 2023 by BASc (Applied AI) students.' }]); return; }
+        if (r.name === 'top') { print([echo, { text: '→ back to the top', cls: 'ok' }]); window.scrollTo(0, 0); return; }
+        var c = CMDS[r.name];
+        print([echo, { text: '→ ' + c.say, cls: 'ok' }]);
+        if (c.copy) {
+          if (window.copyEmail) window.copyEmail('aisoc@connect.hku.hk');
+        } else if (c.href.charAt(0) === '#') {
+          var t = document.querySelector(c.href);
+          if (t) { t.scrollIntoView(); history.replaceState(null, '', c.href); }
+        } else if (c.ext) {
+          // window.open(..., 'noopener') always returns null, so open plainly and cut the opener link;
+          // only a blocked pop-up (null) falls back to opening the link in this tab
+          var w = window.open(c.href, '_blank');
+          if (w) { try { w.opener = null; } catch (err) { /* cross-origin already */ } }
+          else window.location.href = c.href;
+        } else {
+          setTimeout(function () { window.location.href = c.href; }, 250);
+        }
+      });
+
+      /* ---------- 01 Product tabs (arrow keys, Home, End) ---------- */
+      var tabs = $$('.ptab'), panels = $$('.ppanel');
+      function select(i, focus) {
+        tabs.forEach(function (t, j) {
+          var on = i === j;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          panels[j].classList.toggle('off', !on);
+          panels[j].inert = !on;
+          if (on) panels[j].removeAttribute('aria-hidden'); else panels[j].setAttribute('aria-hidden', 'true');
+        });
+        if (focus) tabs[i].focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { select(i); });
+        t.addEventListener('keydown', function (e) {
+          var n = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+          if (n !== undefined) { e.preventDefault(); select(n, true); }
+        });
+      });
+      select(0);
+
+      /* ---------- 02 Events: filter by academic year ---------- */
+      var evSec = $('#events'), fbtns = $$('.seg button', evSec), status = $('.ev-status', evSec);
+      var items = $$('.feat, .ev', evSec);
+      fbtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var y = b.getAttribute('data-filter'), n = 0;
+          fbtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          items.forEach(function (it) {
+            var iy = it.getAttribute('data-year');
+            var show = y === 'all' || iy === y || iy === 'any';
+            it.hidden = !show;
+            if (show && iy !== 'any') n++;
+          });
+          status.textContent = y === 'all' ? 'Showing all 12 events' : 'Showing ' + n + ' event' + (n === 1 ? '' : 's') + ' from ' + b.getAttribute('data-label');
+        });
+      });
+
+      /* ---------- Photo reel pause / play ---------- */
+      var reel = $('.reel'), rbtn = $('.reel-toggle');
+      rbtn.addEventListener('click', function () {
+        var paused = reel.classList.toggle('paused');
+        $('.rt-lbl', rbtn).textContent = paused ? 'Play' : 'Pause';
+        rbtn.setAttribute('aria-label', paused ? 'Play photo reel' : 'Pause photo reel');
+      });
+    })();
+  </script>
 </body>
 
 </html>

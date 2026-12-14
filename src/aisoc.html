@@ -1,142 +1,110 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>The Exco Team · HKU AISoc</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    /* ---------- society/exco.txt: the committee as person cards (shared .people / .person) ----------
+       A file bar above the grid names the file and its columns. */
+    .exco-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-bottom: 16px; padding: 0 2px 12px; border-bottom: 1px dashed var(--line); color: var(--dim); font: 500 14px/1.5 var(--mono); }
+    .exco-bar .file { color: var(--soft); }
+    .exco-bar .cols { word-spacing: 0.6em; }
 
-  <script>
-  </script>
+    /* ---------- 02 Get in touch: text beside a short terminal ---------- */
+    .touch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px 64px; align-items: center; }
+    .touch .cta-row { margin-top: 32px; }
+    .touch .term-body .cmds { margin-bottom: 2px; }
 
+    @media (max-width: 960px) {
+      .touch { grid-template-columns: minmax(0, 1fr); }
+      .touch .term { max-width: 640px; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  .eventImages {
-    margin: 10px;
-    border-radius: 10px;
-  }
-
-  .eventsDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-
-  .eventDescription {
-    margin: 0;
-  }
-
-  .eventImageHolder {
-    text-align: center;
-    border-style: solid;
-    border-width: 3px;
-    border-color: #888888;
-    border-radius: 25px;
-  }
-
-
-  .ExcoInfo {
-    margin: 20px;
-  }
-
-  .ExcosDisplay {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content bands">
 
-    <div class="content">
-      
-      <div>
-        
-        <h2 id="excos"> The Exco Team </h2>
-        <p>Here the team behind this Society</p>
-
-        <div class="ExcosDisplay">
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Christine</h3>
-            <h4>Chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Sophie</h3>
-            <h4>Internal Vice-chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Mike</h3>
-            <h4>External Vice-chairperson</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Kevin</h3>
-            <h4>General Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Francis</h3>
-            <h4>Financial Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Tianmin</h3>
-            <h4>Publicity Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Wendy</h3>
-            <h4>Media Secretary</h4>
-          </div>
-
-          <div class="ExcoInfo imageHolder">
-            <h3>Airanar</h3>
-            <h4>Academic Secretary</h4>
-          </div>
-
+      <header class="page-hero">
+        <div class="wrap">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/society</span>$ <span class="nw">cat exco.txt</span></p>
+          <p class="eyebrow">Society <span class="d">/</span> Exco team</p>
+          <h1 id="excos">The Exco <span class="nw">Team<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">Here is the team behind this Society.</p>
         </div>
-      </div>
+      </header>
 
-    </div>
+      <section class="sec" id="committee" aria-labelledby="committee-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Committee</p>
+              <h2 id="committee-title">Executive committee</h2>
+              <p class="sec-intro">The society is run by an executive committee of eight students.</p>
+            </div>
+            <a class="more" href="./faq.html#membership">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
 
+          <p class="exco-bar"><span class="file">society/exco.txt</span><span class="cols" aria-hidden="true"># name role</span></p>
+          <ol class="people">
+            <li class="person"><span class="avatar" aria-hidden="true">C</span><span class="person-k">01</span><h3 class="person-name">Christine</h3><p class="person-role">Chairperson</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">S</span><span class="person-k">02</span><h3 class="person-name">Sophie</h3><p class="person-role">Internal Vice-chairperson</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">M</span><span class="person-k">03</span><h3 class="person-name">Mike</h3><p class="person-role">External Vice-chairperson</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">K</span><span class="person-k">04</span><h3 class="person-name">Kevin</h3><p class="person-role">General Secretary</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">F</span><span class="person-k">05</span><h3 class="person-name">Francis</h3><p class="person-role">Financial Secretary</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">T</span><span class="person-k">06</span><h3 class="person-name">Tianmin</h3><p class="person-role">Publicity Secretary</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">W</span><span class="person-k">07</span><h3 class="person-name">Wendy</h3><p class="person-role">Media Secretary</p></li>
+            <li class="person"><span class="avatar" aria-hidden="true">A</span><span class="person-k">08</span><h3 class="person-name">Airanar</h3><p class="person-role">Academic Secretary</p></li>
+          </ol>
+        </div>
+      </section>
 
+      <section class="sec alt sec-sm" id="contact" aria-labelledby="contact-title">
+        <div class="wrap touch">
+          <div>
+            <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Contact</p>
+            <h2 id="contact-title">Get in touch</h2>
+            <p class="sec-intro">Send questions about events, membership or the society to the society inbox. Instagram and the other contact links are on the Contact Us page.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="mailto:aisoc@connect.hku.hk">Email aisoc@connect.hku.hk&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="term" role="group" aria-labelledby="touch-title">
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="touch-title">links.txt</span></div>
+            <div class="term-body">
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ cat links.txt</p>
+              <ul class="cmds" aria-label="Other ways to reach us">
+                <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">insta</span><span>@hku.ai.soc</span><span class="go" aria-hidden="true">↗</span></a></li>
+                <li><a href="./faq.html"><span class="k">faq</span><span>events and how to join</span><span class="go" aria-hidden="true">→</span></a></li>
+                <li><a href="./links.html"><span class="k">links</span><span>all contact links</span><span class="go" aria-hidden="true">→</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 

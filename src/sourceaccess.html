@@ -1,103 +1,190 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>Academic Source Guide · Freshmen guide · HKU AISoc</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    /* ---------- freshmen-guide/sources.md: numbered steps with screenshots (shared .step-list.with-media + .figure) ---------- */
+    .page-hero h1 { max-width: 20ch; }
 
-  <script>
-  </script>
+    /* 01 Before you start: checklist beside the invitation e-mail */
+    .before { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; align-items: start; }
+    .before-list { margin-top: 0; }
+    /* Bigger tap area for the short inline "here" link; the negative margin keeps the line height unchanged */
+    .before-list a { display: inline-block; padding: 9px 4px; margin: -9px -4px; }
 
+    /* 02 Steps: the tip keeps its own "tip:" label, so the callout's automatic colon is switched off here */
+    .steps-tip { margin-bottom: 32px; }
+    .steps-tip .callout-k::after { content: none; }
+    .step-list .figure { align-self: start; }
+
+    /* 03 Next: text beside a short terminal */
+    .next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px 64px; align-items: center; }
+    .next .cta-row { margin-top: 32px; }
+
+    @media (max-width: 960px) {
+      .before { grid-template-columns: minmax(0, 1fr); }
+      .before .figure { max-width: 720px; }
+      .next { grid-template-columns: minmax(0, 1fr); }
+      .next .term { max-width: 640px; }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  .infoCard {
-    width: 80%;
-    margin: 24px auto;
-
-  }
-
-  .browser_source{
-    width: 60%;
-    border-radius: 10px;
-  }
-  li{
-    margin-bottom: 1%;
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content bands">
 
-    <div class="content">
-      <h2>Guide on accessing the AI Soc Sources</h2>
-          
-      <div class="infoCardContainer">
-
-        <div class="infoCard">
-          <h3>Before you start</h3>
-          <ul style="margin-left: 20px;">
-            <li>You need to be a member of the AI Society and have paid your membership fee</li>
-            <li>An invitation should be sent to you when you are a member</li>
-            <li>If you have not received the invitation, please contact us via <a href="./contact.html">here</a></li>
-          </ul>
-          <img class="browser_source"src="../images/browser_source_guide_invi.png">
-          
+      <header class="page-hero">
+        <div class="wrap">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">cat guide.md</span></p>
+          <p class="eyebrow">Freshmen guide <span class="d">/</span> Source guide</p>
+          <h1>Guide on accessing the AI Soc <span class="nw">Sources<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">Members are invited to the <strong>AI Society Public Sources</strong> folder in OneDrive. The five steps below show how to open a document from it.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#step-1">Start at step 01&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Apply for membership&nbsp;<span aria-hidden="true">↗</span></a>
+          </div>
         </div>
+      </header>
 
-        <div class="infoCard">
-          <h3>Accessing the Sources</h3>
-          <p>Open the sources folder</p>
-          <img class="browser_source"src="../images/browser_source_guide_0.png">
-          <p>Find the course and year that you desire</p>
-          <img class="browser_source"src="../images/browser_source_guide_1.png">
-          <p>Choose a document</p>
-          <img class="browser_source"src="../images/browser_source_guide_2.png">
-          <p>Click the 3 dots for more action, then click "preview"</p>
-          <img class="browser_source"src="../images/browser_source_guide_3.png">
-          <p>You can now see your academic source!</p>
-          <img class="browser_source"src="../images/browser_source_guide_4.png">
-          
-          
+      <section class="sec" id="before" aria-labelledby="before-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Membership</p>
+              <h2 id="before-title">Before you start</h2>
+            </div>
+          </div>
+
+          <div class="before">
+            <div>
+              <ul class="checks before-list">
+                <li><span>You need to be a member of the AI Society and have paid your membership fee</span></li>
+                <li><span>An invitation should be sent to you when you are a member</span></li>
+                <li><span>If you have not received the invitation, please contact us&nbsp;<a href="./links.html">here</a></span></li>
+              </ul>
+            </div>
+            <figure class="figure">
+              <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">mail/</span>invitation.png</span></div>
+              <a class="figure-media" href="../images/browser_source_guide_invi.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                <img width="1482" height="797" src="../images/browser_source_guide_invi.png" alt="Email invitation from aisoc@connect.hku.hk to access the AI Society Public Sources folder, with an Open button">
+              </a>
+            </figure>
+          </div>
         </div>
-        
+      </section>
 
-      </div>
+      <section class="sec alt" id="steps" aria-labelledby="steps-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Five steps</p>
+              <h2 id="steps-title">Accessing the Sources</h2>
+            </div>
+            <a class="more" href="./links.html">Contact us about a missing invitation&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
 
-    </div>
+          <div class="callout is-tip steps-tip">
+            <p class="callout-k">tip:</p>
+            <div><p>click or tap a screenshot to open it at full size</p></div>
+          </div>
 
+          <ol class="step-list with-media">
+            <li class="step-item" id="step-1">
+              <div class="step-body"><h3>Open the sources folder</h3></div>
+              <figure class="figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-1.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_0.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                  <img width="1406" height="928" src="../images/browser_source_guide_0.png" alt="The AI Society Public Sources folder in OneDrive, with one folder per course" loading="lazy">
+                </a>
+              </figure>
+            </li>
+            <li class="step-item" id="step-2">
+              <div class="step-body"><h3>Find the course and year that you desire</h3></div>
+              <figure class="figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-2.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_1.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                  <img width="1406" height="928" src="../images/browser_source_guide_1.png" alt="A course folder containing a folder for one academic year" loading="lazy">
+                </a>
+              </figure>
+            </li>
+            <li class="step-item" id="step-3">
+              <div class="step-body"><h3>Choose a document</h3></div>
+              <figure class="figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-3.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_2.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                  <img width="1406" height="928" src="../images/browser_source_guide_2.png" alt="The files and folders available for one course and year" loading="lazy">
+                </a>
+              </figure>
+            </li>
+            <li class="step-item" id="step-4">
+              <div class="step-body"><h3>Click the 3 dots for more actions, then click "preview"</h3></div>
+              <figure class="figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-4.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_3.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                  <img width="1406" height="928" src="../images/browser_source_guide_3.png" alt="The menu next to a file, showing the Preview option" loading="lazy">
+                </a>
+              </figure>
+            </li>
+            <li class="step-item" id="step-5">
+              <div class="step-body"><h3>You can now see your academic source!</h3></div>
+              <figure class="figure">
+                <div class="figure-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url"><span class="dimc">onedrive/</span>step-5.png</span></div>
+                <a class="figure-media" href="../images/browser_source_guide_4.png" target="_blank" rel="noopener" title="Open full-size screenshot">
+                  <img width="1920" height="928" src="../images/browser_source_guide_4.png" alt="A PDF from the sources open in the preview window" loading="lazy">
+                </a>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
 
+      <section class="sec sec-sm" id="next" aria-labelledby="next-title">
+        <div class="wrap next">
+          <div>
+            <p class="eyebrow"><span class="n">03</span><span class="d">—</span>Freshmen guide</p>
+            <h2 id="next-title">Course guide and planner</h2>
+            <p class="sec-intro">The course guide has seniors' reviews of 19 courses. The planner lays out the 8 semesters of the Applied AI degree.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="./courses.html">Read the course guide&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <div class="term" role="group" aria-labelledby="next-term">
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="next-term">freshmen-guide/</span></div>
+            <div class="term-body">
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ ls</p>
+              <ul class="cmds" aria-label="More of the freshmen guide">
+                <li><a href="./courses.html"><span class="k">courses</span><span>19 courses reviewed</span><span class="go" aria-hidden="true">→</span></a></li>
+                <li><a href="./courses.html#APAISyll"><span class="k">syllabus</span><span>Applied AI syllabus tracks</span><span class="go" aria-hidden="true">→</span></a></li>
+                <li><a href="./course%20helper.html"><span class="k">planner</span><span>drag courses into 8 semesters</span><span class="go" aria-hidden="true">→</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 

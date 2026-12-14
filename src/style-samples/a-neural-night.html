@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HKU AI Society · Style A: Neural Night</title>
+  <link rel="icon" type="image/png" href="../../images/AIS_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #060914;
+      --panel: rgba(255, 255, 255, 0.035);
+      --panel-hi: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #e9edf7;
+      --muted: #98a3bc;
+      --cyan: #3cd3f5;
+      --amber: #f7b733;
+      --radius: 18px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; display: block; }
+    figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+
+    h1, h2, h3 {
+      font-family: "Space Grotesk", Inter, sans-serif;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Backdrop: logo colours as soft glows over a dot grid */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(700px 460px at 88% -8%, rgba(60, 211, 245, 0.20), transparent 70%),
+        radial-gradient(560px 420px at 2% 28%, rgba(247, 183, 51, 0.10), transparent 70%),
+        var(--bg);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-mask-image: linear-gradient(to bottom, #000, transparent 80%);
+      mask-image: linear-gradient(to bottom, #000, transparent 80%);
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 9, 20, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-in { display: flex; align-items: center; gap: 24px; height: 68px; }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 18px; }
+    .brand img { width: 38px; height: 38px; }
+    .brand b { color: var(--cyan); font-weight: 700; }
+
+    .links { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 15px; }
+    .links > a:not(.btn), .dd > a { padding: 8px 14px; border-radius: 10px; color: var(--muted); transition: color .2s, background .2s; display: block; }
+    .links > a:not(.btn):hover, .dd > a:hover, .dd:focus-within > a { color: var(--text); background: var(--panel-hi); }
+
+    .dd { position: relative; }
+    .dd > a::after { content: "▾"; font-size: 11px; margin-left: 6px; opacity: .6; }
+    .dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 220px;
+      padding: 8px;
+      background: #0d1326;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: .18s;
+    }
+    .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
+    .dd-menu a { display: block; padding: 9px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+    .dd-menu a:hover { background: var(--panel-hi); color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 15px;
+      background: linear-gradient(135deg, var(--cyan), #7be3ff);
+      color: #04121a;
+      box-shadow: 0 8px 30px rgba(60, 211, 245, .25);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(60, 211, 245, .35); }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+    .btn.ghost:hover { background: var(--panel-hi); }
+    .btn.sm { padding: 8px 16px; font-size: 14px; margin-left: 8px; }
+
+    .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; width: 42px; height: 42px; font-size: 20px; cursor: pointer; }
+
+    /* ---------- Hero ---------- */
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; padding: 88px 24px 72px; }
+
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); background: var(--panel); }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+
+    .hero h1 { font-size: clamp(40px, 6vw, 72px); margin: 22px 0 20px; }
+    .grad { background: linear-gradient(90deg, var(--cyan), var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { font-size: 19px; color: var(--muted); max-width: 560px; margin: 0 0 32px; }
+    .lede strong { color: var(--text); font-weight: 500; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .stats { display: flex; gap: 40px; margin: 48px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
+    .stats div { margin: 0; }
+    .stats dt { font-family: "Space Grotesk", sans-serif; font-size: 32px; font-weight: 600; }
+    .stats dd { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .hero-art { position: relative; aspect-ratio: 1; max-width: 460px; justify-self: center; width: 100%; }
+    .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(60, 211, 245, .25); }
+    .ring.r2 { inset: 12%; border-color: rgba(247, 183, 51, .25); border-style: dashed; animation: spin 60s linear infinite; }
+    .ring.r3 { inset: 24%; background: radial-gradient(circle, rgba(60, 211, 245, .16), transparent 70%); border-color: rgba(255, 255, 255, .08); }
+    .node { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+    .node.n1 { top: 6%; left: 30%; }
+    .node.n2 { bottom: 14%; right: 4%; background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+    .node.n3 { top: 46%; left: -1%; }
+    .hero-logo { position: absolute; top: 14%; left: 14%; width: 72%; height: 72%; transform: translateX(-7%); filter: drop-shadow(0 0 30px rgba(60, 211, 245, .35)); }
+
+    .float {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(13, 19, 38, .85);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
+      animation: bob 6s ease-in-out infinite;
+    }
+    .float small { display: block; color: var(--muted); font-size: 12px; }
+    .float .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-family: "Space Grotesk"; }
+    .float.f1 { top: 10%; right: -4%; }
+    .float.f1 .ic { background: rgba(247, 183, 51, .15); color: var(--amber); }
+    .float.f2 { bottom: 6%; left: -6%; animation-delay: -3s; }
+    .float.f2 .ic { background: rgba(60, 211, 245, .15); color: var(--cyan); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+
+    /* ---------- Sections ---------- */
+    section { padding: 72px 0; }
+    .kicker { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: var(--cyan); font-weight: 600; margin-bottom: 14px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+    .sec-head h2 { font-size: clamp(30px, 4vw, 44px); }
+    .sec-head p { color: var(--muted); max-width: 520px; margin: 0; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .pillar {
+      position: relative;
+      padding: 30px 28px 32px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      transition: transform .25s, border-color .25s;
+    }
+    .pillar:hover { transform: translateY(-4px); border-color: rgba(60, 211, 245, .35); }
+    .pillar::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--amber)); opacity: .7; }
+    .pillar .num { font-family: "Space Grotesk"; font-size: 14px; color: var(--amber); }
+    .pillar h3 { font-size: 24px; margin: 18px 0 10px; }
+    .pillar p { color: var(--muted); margin: 0; }
+
+    .award {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 48px;
+      align-items: center;
+      padding: 40px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(247, 183, 51, .10), rgba(60, 211, 245, .06));
+      border: 1px solid rgba(247, 183, 51, .25);
+    }
+    .award img { border-radius: 10px; transform: rotate(-2deg); box-shadow: 0 24px 50px rgba(0, 0, 0, .5); }
+    .award .tag { color: var(--amber); }
+    .award h3 { font-size: clamp(26px, 3.2vw, 38px); margin: 8px 0 16px; }
+    .award p { color: var(--muted); margin: 0; max-width: 520px; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters button {
+      font: 500 14px Inter, sans-serif;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filters button.on { color: #04121a; background: var(--cyan); border-color: var(--cyan); }
+
+    .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-flow: dense; gap: 18px; }
+    .event {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0b1020;
+      aspect-ratio: 4 / 3;
+    }
+    .event .media { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+    .event img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transition: transform .5s; }
+    .event:hover img { transform: scale(1.05); }
+    .event figcaption {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 40px 16px 14px;
+      background: linear-gradient(to top, rgba(6, 9, 20, .92), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+    }
+    .event figcaption b { font-family: "Space Grotesk"; font-weight: 600; font-size: 17px; }
+    .event figcaption span { font-size: 12px; color: var(--cyan); border: 1px solid rgba(60, 211, 245, .4); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .event.wide { grid-column: span 2; aspect-ratio: auto; }
+
+    .join {
+      position: relative;
+      text-align: center;
+      padding: 64px 32px;
+      border-radius: 28px;
+      background: radial-gradient(500px 240px at 50% 0%, rgba(60, 211, 245, .22), transparent 70%), #0b1122;
+      border: 1px solid rgba(60, 211, 245, .25);
+      overflow: hidden;
+    }
+    .join h2 { font-size: clamp(30px, 4.4vw, 50px); }
+    .join p { color: var(--muted); margin: 14px auto 30px; max-width: 520px; }
+    .join .cta { justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 40px; color: var(--muted); font-size: 14px; }
+    .foot-in { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+    .foot-in nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot-in a:hover { color: var(--text); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding-top: 56px; }
+      .hero-art { max-width: 340px; order: -1; }
+      .float.f1 { right: -2%; }
+      .float.f2 { left: -2%; }
+      .pillars { grid-template-columns: 1fr; }
+      .award { grid-template-columns: 1fr; padding: 28px; }
+      .award img { max-width: 240px; }
+      .event.wide { grid-column: auto; aspect-ratio: 4 / 3; }
+    }
+
+    @media (max-width: 860px) {
+      .menu-btn { display: block; }
+      .links {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px 20px;
+        background: #080c1a;
+        border-bottom: 1px solid var(--line);
+      }
+      .links.open { display: flex; }
+      .dd-menu { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; background: none; padding: 0 0 0 14px; }
+      .dd > a::after { content: ""; }
+      .btn.sm { margin: 8px 0 0; justify-content: center; }
+      .stats { gap: 24px; }
+      .stats dt { font-size: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-in">
+      <a class="brand" href="#top"><img src="../../images/AIS_logo.png" alt="">HKU <b>AI</b> Society</a>
+      <button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+      <nav class="links" aria-label="Main">
+        <div class="dd">
+          <a href="#top">Home</a>
+          <div class="dd-menu"><a href="#about">Who We Are</a><a href="#awards">Awards</a><a href="#events">Events</a></div>
+        </div>
+        <div class="dd">
+          <a href="../courses.html">Freshmen Guide</a>
+          <div class="dd-menu">
+            <a href="../courses.html">Course Info</a>
+            <a href="../courses.html#APAISyll">Applied AI Syllabus</a>
+            <a href="../sourceaccess.html">Academic Source Guide</a>
+            <a href="../course%20helper.html">Course Selection Tool</a>
+          </div>
+        </div>
+        <div class="dd">
+          <a href="../aisoc.html">AI Society</a>
+          <div class="dd-menu"><a href="../aisoc.html">The Exco Team</a></div>
+        </div>
+        <a href="../faq.html">FAQs</a>
+        <a href="../links.html">Links</a>
+        <a class="btn sm" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Join us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Student society at HKU · Est. 2023</span>
+        <h1>Explore the world of <span class="grad">AI</span>, together.</h1>
+        <p class="lede">Welcome to <strong>HKU Artificial Intelligence Society</strong>. New to AI, an AI enjoyer, or a technical enthusiast? We've got you all covered.</p>
+        <div class="cta">
+          <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Become a member →</a>
+          <a class="btn ghost" href="../courses.html">Freshmen guide</a>
+        </div>
+        <dl class="stats">
+          <div><dt>2023</dt><dd>Founded by BASc (Applied AI) students</dd></div>
+          <div><dt>12</dt><dd>Featured events</dd></div>
+          <div><dt>3</dt><dd>Academic years</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <span class="node n1"></span><span class="node n2"></span><span class="node n3"></span>
+        <img class="hero-logo" src="../../images/AIS_logo.png" alt="">
+        <div class="float f1"><span class="ic">★</span><div>Excellence Award<small>Community Engagement</small></div></div>
+        <div class="float f2"><span class="ic">↗</span><div>Latest event<small>Multimodal AI Exhibition 2026</small></div></div>
+      </div>
+    </div>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">Who we are</div>
+            <h2>A bridge between students,<br>faculty and the world of AI.</h2>
+          </div>
+          <p>Founded in 2023 by BASc (Applied AI) students, HKU AI Society is a community open to every major and every level of experience.</p>
+        </div>
+        <div class="pillars">
+          <article class="pillar">
+            <span class="num">01</span>
+            <h3>We Welcome</h3>
+            <p>We build connections among students and form a community passionate about AI. Students from all majors and backgrounds are welcome!</p>
+          </article>
+          <article class="pillar">
+            <span class="num">02</span>
+            <h3>We Inspire</h3>
+            <p>We run events, both casual and technical, to share ideas and insights between every student.</p>
+          </article>
+          <article class="pillar">
+            <span class="num">03</span>
+            <h3>We Pioneer</h3>
+            <p>Since 2023 we have featured novel events and promoted novel ideas, spreading our passion for AI to fellow students.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="awards">
+      <div class="wrap">
+        <div class="award">
+          <img src="../../images/award_excellence_web.jpg" alt="Excellence Award for Community Engagement certificate" loading="lazy">
+          <div>
+            <div class="kicker tag">Awards · Sustainability Impact for SDGs</div>
+            <h3>Excellence Award for Community Engagement</h3>
+            <p>Recognised for our community engagement under the Sustainability Impact for SDGs programme.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="events">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">Previous events</div>
+            <h2>Something for everyone.</h2>
+          </div>
+          <div class="filters" role="group" aria-label="Filter events by year">
+            <button class="on" data-filter="all">All</button>
+            <button data-filter="2526">2025–26</button>
+            <button data-filter="2425">2024–25</button>
+            <button data-filter="2324">2023–24</button>
+          </div>
+        </div>
+
+        <div class="events">
+          <figure class="event wide" data-year="2526">
+            <div class="media"><img src="../../images/events_2526_exhibition.jpg" alt="" loading="lazy"></div>
+            <figcaption><b>Multimodal AI Exhibition 2026</b><span>2025–26</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2526">
+            <div class="media"><img src="../../images/events_2526_career_mentoring.jpg" alt="" loading="lazy"></div>
+            <figcaption><b>Career Mentoring</b><span>2025–26</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2526">
+            <div class="media"><img src="../../images/events_2526_aiso_minimax_web.jpg" alt="" loading="lazy"></div>
+            <figcaption><b>AISO × MiniMax</b><span>2025–26</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_exhi.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>AI Exhibition 2025</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_anndin1_web.jpg" alt="" loading="lazy"></div>
+            <figcaption><b>Annual Dinner 2025</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event wide" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_tamee.jpeg" alt="" loading="lazy"><img src="../../images/events_2425_tamee_cere.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Digital Twin Competition</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event wide" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_superpass.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Superpass</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_oday.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Orientation Day</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_ocamp.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Orientation Camp</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2425">
+            <div class="media"><img src="../../images/events_2425_prof_yu.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Technical Talk</b><span>2024–25</span></figcaption>
+          </figure>
+          <figure class="event" data-year="2324">
+            <div class="media"><img src="../../images/events_2324_exhi.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Exhibition 2024</b><span>2023–24</span></figcaption>
+          </figure>
+          <figure class="event wide" data-year="2324">
+            <div class="media"><img src="../../images/events_2324_nvda_talk0.jpeg" alt="" loading="lazy"><img src="../../images/events_2324_nvda_talk1.jpeg" alt="" loading="lazy"></div>
+            <figcaption><b>Talk from NVIDIA</b><span>2023–24</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="join">
+          <div class="kicker">Join the community</div>
+          <h2>Curious about AI? Start here.</h2>
+          <p>Membership is open to HKU students from every faculty. Follow us for upcoming talks, workshops and socials.</p>
+          <div class="cta">
+            <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener">Membership application</a>
+            <a class="btn ghost" href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">Instagram @hku.ai.soc</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-in">
+      <a class="brand" href="#top"><img src="../../images/AIS_logo.png" alt="">HKU <b>AI</b> Society</a>
+      <nav>
+        <a href="../courses.html">Freshmen Guide</a>
+        <a href="../aisoc.html">Exco Team</a>
+        <a href="../faq.html">FAQs</a>
+        <a href="mailto:aisoc@connect.hku.hk">aisoc@connect.hku.hk</a>
+      </nav>
+      <span>© 2026 HKU AI Society</span>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.querySelector('.menu-btn');
+    const links = document.querySelector('.links');
+    menuBtn.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('on', b === btn));
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.event').forEach(card => { card.hidden = f !== 'all' && card.dataset.year !== f; });
+    }));
+  </script>
+</body>
+
+</html>

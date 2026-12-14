@@ -1,111 +1,155 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKU AIS</title>
+  <title>Frequently Asked Questions · HKU AISoc</title>
   <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
 
+  <style>
+    /* ---------- Hero: jump chips to the two groups ---------- */
+    .page-hero .jump { margin-top: 32px; }
+    .jump .ct { margin-left: 10px; color: var(--dim); font-weight: 500; }
 
-  <script>
-  </script>
+    /* ---------- Q&A groups: shared .split (group name on the left) + .qa-list (answers always visible) ---------- */
+    .split-aside .count { color: var(--dim); font: 500 15px/1.5 var(--mono); }
+    /* Links inside the answers: a 44px tap area through inline padding (the text does not move) */
+    .qa-a p a:not(.btn) { padding: 12px 0; }
 
+    /* ---------- Still stuck: the question beside a short mail terminal ---------- */
+    .ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px 64px; align-items: center; }
+    .ask h2 { max-width: none; font-size: clamp(28px, 2.4vw, 34px); line-height: 1.25; }
+    /* keep the address on one line on wider screens */
+    .ask h2 a { white-space: nowrap; padding: 7px 0; } /* inline padding: a taller tap area without moving the line */
+    .ask .cta-row { margin-top: 32px; }
+
+    @media (max-width: 960px) {
+      .ask { grid-template-columns: minmax(0, 1fr); }
+      .ask .term { max-width: 640px; }
+    }
+    @media (max-width: 640px) {
+      .ask h2 { font-size: 28px; }
+      .ask h2 a { white-space: normal; } /* on narrow phones the address may break after the @ */
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="../styles/general.css">
-
-<style>
-  .infoCard {
-    width: 80%;
-    margin: 24px auto;
-
-  }
-</style>
-
 
 <body onload="loadModules()">
 
   <div class="container">
 
     <div id="title">
-      <!-- Go check toploader.js -->
+      <!-- Header: see modules/toploader.js -->
     </div>
 
     <div class="navbar">
-      <!-- Go check toploader.js -->
+      <!-- Navigation now lives in the header -->
     </div>
 
+    <main class="content bands">
 
-    <div class="content">
-      <h1 style="text-align: center;">Frequently Asked Questions</h1>
-      <div class="infoCardContainer">
+      <header class="page-hero">
+        <div class="wrap">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw">cat faq.md</span></p>
+          <p class="eyebrow">Help <span class="d">/</span> FAQ</p>
+          <h1>Frequently Asked <span class="nw">Questions<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">Answers to four common questions about AI Soc events and membership.</p>
+          <nav class="jump" aria-label="Jump to a topic">
+            <a href="#activities">activities<span class="ct">2</span></a>
+            <a href="#membership">membership<span class="ct">2</span></a>
+            <a class="dir" href="#ask">ask-us/</a>
+          </nav>
+        </div>
+      </header>
 
-        <div class="infoCard">
-          <h2>Activities</h2>
-          <div style="margin-left: 2%;">
-            <h3>Do AI Soc have mandatory events?</h3>
-            <p>No! Our society do not have any mandatory events for membership, but we host many events</p>
-            <br>
-            <h3>What events do AI Society have?</h3>
-            <p>We've got <a href="./home.html#events">various events</a> available! Ranging from beginner friendly
-              gatherings to technical talks, our events are open for everyone!
-              Register from our <a href="https://linktr.ee/hku.ai.soc">Linktree</a> or <a
-                href="https://www.instagram.com/hku.ai.soc/">Instagram Posts</a>!</p>
-            <br>
+      <section class="sec" aria-label="Questions and answers">
+        <div class="wrap">
 
+          <section class="split faq-group" id="activities" aria-labelledby="activities-title">
+            <div class="split-aside">
+              <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Events</p>
+              <h2 id="activities-title">Activities</h2>
+              <p class="count">2 questions</p>
+            </div>
+            <div class="qa-list">
+              <div class="qa-item">
+                <h3 class="qa-q">Does AI Soc have mandatory events?</h3>
+                <div class="qa-a">
+                  <p>No! Our society does not have any mandatory events for membership, but we host many events.</p>
+                </div>
+              </div>
+              <div class="qa-item">
+                <h3 class="qa-q">What events does AI Society have?</h3>
+                <div class="qa-a">
+                  <p>We've got <a href="./home.html#events">various events</a> available! Ranging from beginner friendly
+                    gatherings to technical talks, our events are open for everyone!
+                    Register from our <a href="https://linktr.ee/hku.ai.soc" target="_blank" rel="noopener">Linktree</a> or
+                    <a href="https://www.instagram.com/hku.ai.soc/" target="_blank" rel="noopener">Instagram Posts</a>!</p>
+                </div>
+              </div>
+            </div>
+          </section>
 
-
-          </div>
+          <section class="split faq-group" id="membership" aria-labelledby="membership-title">
+            <div class="split-aside">
+              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Joining</p>
+              <h2 id="membership-title">Membership</h2>
+              <p class="count">2 questions</p>
+            </div>
+            <div class="qa-list">
+              <div class="qa-item">
+                <h3 class="qa-q">Who can join our society?</h3>
+                <div class="qa-a">
+                  <p>Every student in HKU is welcome to join us! Whether you are a BASc (Applied AI) student, a student in
+                    another major, or even a postgraduate student, you are welcome in our society!</p>
+                </div>
+              </div>
+              <div class="qa-item">
+                <h3 class="qa-q">How can I join this society?</h3>
+                <div class="qa-a">
+                  <p><a class="btn btn-sm"
+                      href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u"
+                      target="_blank" rel="noopener">Here!&nbsp;<span aria-hidden="true">↗</span><span class="sr-only"> (membership form, opens in a new tab)</span></a></p>
+                  <p>Just fill in the form and pay with your option of payment, then you will be one of us!</p>
+                </div>
+              </div>
+            </div>
+          </section>
 
         </div>
-        <div class="infoCard">
-          <h2>Membership</h2>
-          <div style="margin-left: 2%;">
-            <h3>Who can join our society?</h3>
-            <p>Every student in HKU are welcome to join us! Whether you are a BASc (Applied AI) student, a student in
-              another major, or event postgraduate student, you are welcome in our society!</p>
-            <br>
+      </section>
 
-            <h3>How much is the membership fee?</h3>
-            <p>Our membership fee is currently 100HKD per academic year.</p>
-            <br>
-            <h3>How can I join this society?</h3>
-
-            <p>
-              <a
-                href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u">Here!</a>
-              <br>
-              Just fill in the form and pay with your option of payment, then you will be one of us!
-            </p>
-            <br>
-
+      <section class="sec alt sec-sm" id="ask" aria-labelledby="ask-title">
+        <div class="wrap ask">
+          <div>
+            <p class="eyebrow"><span class="n">03</span><span class="d">—</span>Contact</p>
+            <h2 id="ask-title">Got more questions? Ask us at <a href="mailto:aisoc@connect.hku.hk">aisoc@<wbr>connect.hku.hk</a></h2>
+            <div class="cta-row">
+              <a class="btn btn-ghost" href="./links.html">See all contact links&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+            </div>
           </div>
-
+          <div class="term" role="group" aria-labelledby="mail-title">
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="mail-title">mail</span></div>
+            <div class="term-body">
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ mail aisoc@connect.hku.hk</p>
+              <p class="t-dim"># questions about events or membership</p>
+              <ul class="cmds" aria-label="Write to us">
+                <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">email</span><span>aisoc@<wbr>connect.hku.hk</span><span class="go" aria-hidden="true">→</span></a></li>
+                <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">insta</span><span>message @hku.ai.soc</span><span class="go" aria-hidden="true">↗</span></a></li>
+              </ul>
+            </div>
+          </div>
         </div>
-      </div>
-      <div style="width: 80%; margin: 24px auto;">
-        <h3>Got more questions? Ask us at aisoc@connect.hku.hk</h3>
-      </div>
+      </section>
 
-    </div>
-
-
-
-
-
-
-
-
-
-
-
+    </main>
 
   </div>
 
