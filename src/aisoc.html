@@ -14,25 +14,38 @@
   <script src="../modules/toploader.js"></script>
 
   <style>
-    /* ---------- society/exco.txt: the committee as person cards (shared .people / .person) ----------
-       A file bar above the cards names the file and its columns. Four equal columns: an intro
-       card, the chair and the two vice-chairs in the first row, the four secretaries in the
-       second. The list is display: contents so its cards sit in the same grid as the intro.
-       Two columns on tablets, one on phones. */
-    .exco-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-bottom: 16px; padding: 0 2px 12px; border-bottom: 1px dashed var(--line); color: var(--dim); font: 500 14px/1.5 var(--mono); }
-    .exco-bar .file { color: var(--soft); }
-    .exco-bar .cols { word-spacing: 0.6em; }
+    /* ---------- society/exco: the committee by session (shared .people / .person cards) ----------
+       One <details> row per session, newest first; S4 (current) is open. The row shows the
+       session, its academic year and how many members it had; opening it shows the cards.
+       All cards are the same size, four to a row. S4 adds an intro card before its seven
+       members (its list is display: contents so the cards share the intro's grid).
+       A card's colour follows its role. Two columns on tablets, one on phones. */
+    .sess { border-top: 1px solid var(--line); }
+    .sess:last-child { border-bottom: 1px solid var(--line); }
+    .sess-sum { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 16px 8px; list-style: none; cursor: pointer; font-family: var(--mono); }
+    .sess-sum::-webkit-details-marker { display: none; }
+    .sess-sum:hover { background: var(--tint); }
+    .sess-n { min-width: 2.4em; color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .sess-meta { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; }
+    .sess-y { color: var(--soft); font-size: 17px; font-weight: 600; }
+    .sess-ct { flex: none; color: var(--dim); font-size: 15px; font-weight: 500; }
+    .sess-chev { position: relative; flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; }
+    .sess-chev::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--soft); border-bottom: 2px solid var(--soft); transform: translate(-50%, -70%) rotate(45deg); transition: transform .2s; }
+    .sess[open] .sess-chev::before { transform: translate(-50%, -30%) rotate(-135deg); }
+    .sess-sum:hover .sess-chev { border-color: var(--line-strong); }
+    .sess[open] .sess-n { color: var(--green); }
+    .sess-body { padding: 8px 0 40px; }
 
-    .exco { grid-auto-rows: 1fr; }
+    .exco, .exco-past { grid-auto-rows: 1fr; }
     .exco-list { display: contents; }
-    /* colours: chair green, vice-chairs cyan and blue, secretaries amber, pink, purple, orange */
-    .exco-list > :nth-child(1) { --ac: var(--green); }
-    .exco-list > :nth-child(2) { --ac: var(--cyan); }
-    .exco-list > :nth-child(3) { --ac: var(--blue); }
-    .exco-list > :nth-child(4) { --ac: var(--amber); }
-    .exco-list > :nth-child(5) { --ac: var(--pink); }
-    .exco-list > :nth-child(6) { --ac: var(--purple); }
-    .exco-list > :nth-child(7) { --ac: var(--orange); }
+    .sess [data-r="chair"] { --ac: var(--green); }
+    .sess [data-r="ivc"] { --ac: var(--cyan); }
+    .sess [data-r="evc"] { --ac: var(--blue); }
+    .sess [data-r="gs"] { --ac: var(--amber); }
+    .sess [data-r="fs"] { --ac: var(--pink); }
+    .sess [data-r="media"] { --ac: var(--red); }
+    .sess [data-r="pub"] { --ac: var(--purple); }
+    .sess [data-r="acad"] { --ac: var(--orange); }
 
     .exco-intro { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--green-card); color: var(--on-green); border-radius: 14px; }
     .exco-intro-k { color: var(--on-green-soft); font: 700 14px/1.5 var(--mono); }
@@ -40,7 +53,13 @@
     .exco-intro-p { margin-top: 10px; font-size: 16px; line-height: 1.6; }
 
     @media (max-width: 640px) {
-      .exco { grid-auto-rows: auto; }
+      .sess-sum { gap: 12px; min-height: 68px; padding: 14px 4px; }
+      .sess-meta { gap: 4px 12px; }
+      .sess-n { font-size: 20px; }
+      .sess-y { font-size: 16px; }
+      .sess-ct { font-size: 14px; }
+      .sess-body { padding-bottom: 32px; }
+      .exco, .exco-past { grid-auto-rows: auto; }
       .exco-intro { padding: 20px 18px; }
     }
 
@@ -90,27 +109,73 @@
             <div>
               <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Committee</p>
               <h2 id="committee-title">Executive committee</h2>
-              <p class="sec-intro">The society is run by an executive committee of seven students.</p>
+              <p class="sec-intro">Seven students run the society in 2026–27 (S4). Open an earlier session to see its committee.</p>
             </div>
             <a class="more" href="./faq.html#membership">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
           </div>
 
-          <p class="exco-bar"><span class="file">society/exco.txt</span><span class="cols" aria-hidden="true"># name role</span></p>
-          <div class="people exco">
-            <div class="exco-intro">
-              <p class="exco-intro-k">about/exco.md</p>
-              <h3>What we do</h3>
-              <p class="exco-intro-p">We plan the events, look after our members and work with faculty and industry partners.</p>
-            </div>
-            <ol class="exco-list" aria-label="Committee members">
-              <li class="person"><span class="avatar" aria-hidden="true">ML</span><h3 class="person-name">Monica Liu</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">CZ</span><h3 class="person-name">Christina Zhao</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">JN</span><h3 class="person-name">Ng Yuet Ming Jonathan</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zeth Hon</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">AZ</span><h3 class="person-name">Alice Zhang</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Financial Secretary</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">JL</span><h3 class="person-name">Julia Lou</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
-              <li class="person"><span class="avatar" aria-hidden="true">WL</span><h3 class="person-name">Will Li</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
-            </ol>
+          <div class="sessions">
+            <details class="sess" id="s4" open>
+              <summary class="sess-sum"><span class="sess-n">S4</span> <span class="sess-meta"><span class="sess-y">2026–27</span> <span class="tag green">current</span></span> <span class="sess-ct">7 members</span> <span class="sess-chev" aria-hidden="true"></span></summary>
+              <div class="sess-body">
+                <div class="people exco">
+                  <div class="exco-intro">
+                    <p class="exco-intro-k">about/exco.md</p>
+                    <h3>What we do</h3>
+                    <p class="exco-intro-p">We plan the events, look after our members and work with faculty and industry partners.</p>
+                  </div>
+                  <ol class="exco-list" aria-label="S4 committee members">
+                    <li class="person" data-r="chair"><span class="avatar" aria-hidden="true">ML</span><h3 class="person-name">Monica Liu</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+                    <li class="person" data-r="ivc"><span class="avatar" aria-hidden="true">CZ</span><h3 class="person-name">Christina Zhao</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+                    <li class="person" data-r="evc"><span class="avatar" aria-hidden="true">JN</span><h3 class="person-name">Ng Yuet Ming Jonathan</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+                    <li class="person" data-r="gs"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zeth Hon</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+                    <li class="person" data-r="fs"><span class="avatar" aria-hidden="true">AZ</span><h3 class="person-name">Alice Zhang</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Financial Secretary</p></li>
+                    <li class="person" data-r="pub"><span class="avatar" aria-hidden="true">JL</span><h3 class="person-name">Julia Lou</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
+                    <li class="person" data-r="acad"><span class="avatar" aria-hidden="true">WL</span><h3 class="person-name">Will Li</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
+                  </ol>
+                </div>
+              </div>
+            </details>
+            <details class="sess" id="s3">
+              <summary class="sess-sum"><span class="sess-n">S3</span> <span class="sess-meta"><span class="sess-y">2025–26</span></span> <span class="sess-ct">8 members</span> <span class="sess-chev" aria-hidden="true"></span></summary>
+              <div class="sess-body">
+                <ol class="people exco-past" aria-label="S3 committee members">
+                  <li class="person" data-r="chair"><span class="avatar" aria-hidden="true">WC</span><h3 class="person-name">Wong Ching</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+                  <li class="person" data-r="ivc"><span class="avatar" aria-hidden="true">MX</span><h3 class="person-name">Ma Xuefei</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+                  <li class="person" data-r="evc"><span class="avatar" aria-hidden="true">YY</span><h3 class="person-name">Yu Yik Chau</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+                  <li class="person" data-r="gs"><span class="avatar" aria-hidden="true">LK</span><h3 class="person-name">Leung Ka Yuen</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+                  <li class="person" data-r="fs"><span class="avatar" aria-hidden="true">FC</span><h3 class="person-name">Fu ChengRui</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Acting Financial Secretary</p></li>
+                  <li class="person" data-r="media"><span class="avatar" aria-hidden="true">LW</span><h3 class="person-name">Lu Weidi</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Media Secretary</p></li>
+                  <li class="person" data-r="pub"><span class="avatar" aria-hidden="true">FT</span><h3 class="person-name">Feng Tianmin</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Publicity Secretary</p></li>
+                  <li class="person" data-r="acad"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zheng Hao</h3><span class="person-k" aria-hidden="true">08</span><p class="person-role">Academic Secretary</p></li>
+                </ol>
+              </div>
+            </details>
+            <details class="sess" id="s2">
+              <summary class="sess-sum"><span class="sess-n">S2</span> <span class="sess-meta"><span class="sess-y">2024–25</span></span> <span class="sess-ct">7 members</span> <span class="sess-chev" aria-hidden="true"></span></summary>
+              <div class="sess-body">
+                <ol class="people exco-past" aria-label="S2 committee members">
+                  <li class="person" data-r="chair"><span class="avatar" aria-hidden="true">IS</span><h3 class="person-name">Sze Chun Hei Isaac</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+                  <li class="person" data-r="ivc"><span class="avatar" aria-hidden="true">YH</span><h3 class="person-name">Huang Yasong Yancy</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+                  <li class="person" data-r="evc"><span class="avatar" aria-hidden="true">RC</span><h3 class="person-name">Cheng Tsik Yui Rachel</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+                  <li class="person" data-r="gs"><span class="avatar" aria-hidden="true">NS</span><h3 class="person-name">Siu Chun Ting Nicholas</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+                  <li class="person" data-r="media"><span class="avatar" aria-hidden="true">EX</span><h3 class="person-name">Xiong Hanyi Ellen</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Media Secretary</p></li>
+                  <li class="person" data-r="pub"><span class="avatar" aria-hidden="true">IC</span><h3 class="person-name">Cheng Sheung Yin Ives</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
+                  <li class="person" data-r="acad"><span class="avatar" aria-hidden="true">MC</span><h3 class="person-name">Cheng Yu Ting Marco</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
+                </ol>
+              </div>
+            </details>
+            <details class="sess" id="s1">
+              <summary class="sess-sum"><span class="sess-n">S1</span> <span class="sess-meta"><span class="sess-y">2023–24</span></span> <span class="sess-ct">4 members</span> <span class="sess-chev" aria-hidden="true"></span></summary>
+              <div class="sess-body">
+                <ol class="people exco-past" aria-label="S1 committee members">
+                  <li class="person" data-r="chair"><span class="avatar" aria-hidden="true">JK</span><h3 class="person-name">Kei Tsz Ying Jenna</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+                  <li class="person" data-r="ivc"><span class="avatar" aria-hidden="true">JC</span><h3 class="person-name">Chiu Sin Chun Jason</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+                  <li class="person" data-r="evc"><span class="avatar" aria-hidden="true">MC</span><h3 class="person-name">Cho Pak Him Michael</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+                  <li class="person" data-r="gs"><span class="avatar" aria-hidden="true">RC</span><h3 class="person-name">Chu Hin To Robby</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+                </ol>
+              </div>
+            </details>
           </div>
         </div>
       </section>
@@ -142,6 +207,18 @@
     </main>
 
   </div>
+
+  <script>
+    // #s1 to #s4 in the address opens that session's row (S4 is open already).
+    (function () {
+      function openFromHash() {
+        var el = location.hash && document.getElementById(location.hash.slice(1));
+        if (el && el.classList.contains('sess') && !el.open) { el.open = true; el.scrollIntoView(); }
+      }
+      openFromHash();
+      window.addEventListener('hashchange', openFromHash);
+    })();
+  </script>
 
 </body>
 
