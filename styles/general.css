@@ -726,18 +726,18 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
 /* =====================================================================
    People / team cards
    <ol class="people">
-     <li class="person [featured]">
+     <li class="person">
        <span class="avatar" aria-hidden="true">ML</span>
        <h3 class="person-name">Monica Liu</h3>
        <span class="person-k" aria-hidden="true">01</span>
        <p class="person-role">Chairperson</p>
      </li>
    </ol>
-   .featured is the larger featured card (the chair). Each card's colour is --ac (default green;
-   nth-child cycles below; a page can set --ac per card).
+   Each card's colour is --ac (default green; nth-child cycles below;
+   a page can set --ac per card).
    ===================================================================== */
 .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.person { --ac: var(--green); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "av name k" ". . ." "role role role"; align-items: center; gap: 0 16px; min-width: 0; padding: 24px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.person { --ac: var(--green); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "av k" "name name" ". ." "role role"; align-items: start; gap: 0 12px; min-width: 0; padding: 24px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .person::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px; border-radius: 0 0 2px 2px; background: var(--ac); opacity: 0.8; }
 .person:nth-child(6n+2) { --ac: var(--cyan); }
 .person:nth-child(6n+3) { --ac: var(--amber); }
@@ -745,22 +745,9 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
 .person:nth-child(6n+5) { --ac: var(--purple); }
 .person:nth-child(6n+6) { --ac: var(--blue); }
 .avatar { grid-area: av; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid color-mix(in srgb, var(--ac) 45%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--ac) 12%, var(--panel)); color: var(--ac); font: 800 19px/1 var(--mono); letter-spacing: -0.02em; }
-.person-k { grid-area: k; align-self: start; color: var(--dim); font: 500 14px/1.5 var(--mono); }
-.person-name { grid-area: name; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.person-k { grid-area: k; justify-self: end; color: var(--dim); font: 500 14px/1.5 var(--mono); }
+.person-name { grid-area: name; margin-top: 20px; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .person-role { grid-area: role; margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--line); color: var(--soft); font-size: 16px; font-weight: 500; line-height: 1.5; }
-
-/* Featured card: big avatar on top, name below, faint grid and glow in its colour */
-.person.featured { grid-template-areas: "av . k" "name name name" "role role role"; grid-template-rows: auto minmax(0, 1fr) auto; align-items: start; padding: 36px;
-  border-color: color-mix(in srgb, var(--ac) 40%, var(--line));
-  background:
-    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--ac) 13%, transparent), transparent 70%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px) -1px -1px / 32px 32px,
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) -1px -1px / 32px 32px,
-    var(--panel); }
-.person.featured::before { left: 36px; right: 36px; height: 3px; }
-.person.featured .avatar { width: 104px; height: 104px; border-radius: 22px; font-size: 38px; }
-.person.featured .person-name { align-self: end; margin-top: 40px; font-size: clamp(30px, 2.8vw, 40px); line-height: 1.15; letter-spacing: -0.03em; }
-.person.featured .person-role { margin-top: 32px; padding-top: 20px; font-size: 19px; }
 
 /* =====================================================================
    Footer: sitemap + status bar (injected by toploader.js)
@@ -799,11 +786,6 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
   .dd-menu { padding-left: 3px; padding-right: 3px; } /* item text stays in line with the tab's square */
   .ph-grid { gap: 40px; }
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .person.featured { grid-template-areas: "av name k" "role role role"; grid-template-rows: auto auto; align-items: center; gap: 0 24px; padding: 32px; }
-  .person.featured::before { left: 32px; right: 32px; }
-  .person.featured .avatar { width: 88px; height: 88px; border-radius: 18px; font-size: 32px; }
-  .person.featured .person-name { align-self: center; margin-top: 0; font-size: 32px; }
-  .person.featured .person-role { margin-top: 28px; }
 }
 
 /* Narrow desktop: drop the file-type squares so all tabs fit beside ./join */
@@ -918,16 +900,12 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
   .qa-q { font-size: 19px; }
   .step-item { padding: 32px 0; }
   .people { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .person { gap: 0 14px; padding: 20px 18px 18px; }
+  .person { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "av name k" "role role role"; align-items: center; gap: 0 14px; padding: 20px 18px 18px; }
+  .person-k { align-self: start; }
   .person::before { left: 18px; right: 18px; }
   .avatar { width: 48px; height: 48px; font-size: 17px; }
-  .person-name { font-size: 19px; }
+  .person-name { margin-top: 0; font-size: 19px; }
   .person-role { margin-top: 16px; padding-top: 12px; }
-  .person.featured { gap: 0 16px; padding: 24px 20px 22px; }
-  .person.featured::before { left: 20px; right: 20px; }
-  .person.featured .avatar { width: 64px; height: 64px; border-radius: 14px; font-size: 23px; }
-  .person.featured .person-name { font-size: 25px; }
-  .person.featured .person-role { margin-top: 20px; padding-top: 14px; font-size: 17px; }
   .content:not(.bands) { padding-top: 40px; padding-bottom: 72px; }
   .content:not(.bands) > h2, .md-h { font-size: 28px; }
   .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 36px; padding-bottom: 28px; }

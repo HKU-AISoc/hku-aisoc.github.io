@@ -15,30 +15,33 @@
 
   <style>
     /* ---------- society/exco.txt: the committee as person cards (shared .people / .person) ----------
-       A file bar above the cards names the file and its columns. The cards form an org chart:
-       the chair (.featured) on the left over two rows, the two vice-chairs stacked beside it,
-       the four secretaries in a row below. Two columns on tablets, one on phones. */
+       A file bar above the cards names the file and its columns. Four equal columns: an intro
+       card, the chair and the two vice-chairs in the first row, the four secretaries in the
+       second. The list is display: contents so its cards sit in the same grid as the intro.
+       Two columns on tablets, one on phones. */
     .exco-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-bottom: 16px; padding: 0 2px 12px; border-bottom: 1px dashed var(--line); color: var(--dim); font: 500 14px/1.5 var(--mono); }
     .exco-bar .file { color: var(--soft); }
     .exco-bar .cols { word-spacing: 0.6em; }
 
-    .exco > .vice { grid-column: span 2; }
-    .exco > .featured { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+    .exco { grid-auto-rows: 1fr; }
+    .exco-list { display: contents; }
     /* colours: chair green, vice-chairs cyan and blue, secretaries amber, pink, purple, orange */
-    .exco > :nth-child(1) { --ac: var(--green); }
-    .exco > :nth-child(2) { --ac: var(--cyan); }
-    .exco > :nth-child(3) { --ac: var(--blue); }
-    .exco > :nth-child(4) { --ac: var(--amber); }
-    .exco > :nth-child(5) { --ac: var(--pink); }
-    .exco > :nth-child(6) { --ac: var(--purple); }
-    .exco > :nth-child(7) { --ac: var(--orange); }
+    .exco-list > :nth-child(1) { --ac: var(--green); }
+    .exco-list > :nth-child(2) { --ac: var(--cyan); }
+    .exco-list > :nth-child(3) { --ac: var(--blue); }
+    .exco-list > :nth-child(4) { --ac: var(--amber); }
+    .exco-list > :nth-child(5) { --ac: var(--pink); }
+    .exco-list > :nth-child(6) { --ac: var(--purple); }
+    .exco-list > :nth-child(7) { --ac: var(--orange); }
 
-    @media (max-width: 1180px) {
-      .exco > .featured { grid-row: auto; }
-      .exco > .vice { grid-column: auto; }
-    }
+    .exco-intro { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--green-card); color: var(--on-green); border-radius: 14px; }
+    .exco-intro-k { color: var(--on-green-soft); font: 700 14px/1.5 var(--mono); }
+    .exco-intro h3 { margin-top: 12px; color: var(--on-green); font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; }
+    .exco-intro-p { margin-top: 10px; font-size: 16px; line-height: 1.6; }
+
     @media (max-width: 640px) {
-      .exco > .featured { grid-column: auto; }
+      .exco { grid-auto-rows: auto; }
+      .exco-intro { padding: 20px 18px; }
     }
 
     /* ---------- 02 Get in touch: text beside a short terminal ---------- */
@@ -93,15 +96,22 @@
           </div>
 
           <p class="exco-bar"><span class="file">society/exco.txt</span><span class="cols" aria-hidden="true"># name role</span></p>
-          <ol class="people exco">
-            <li class="person featured"><span class="avatar" aria-hidden="true">ML</span><h3 class="person-name">Monica Liu</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
-            <li class="person vice"><span class="avatar" aria-hidden="true">CZ</span><h3 class="person-name">Christina Zhao</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
-            <li class="person vice"><span class="avatar" aria-hidden="true">JN</span><h3 class="person-name">Ng Yuet Ming Jonathan</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zeth Hon</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">AZ</span><h3 class="person-name">Alice Zhang</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Financial Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">JL</span><h3 class="person-name">Julia Lou</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">WL</span><h3 class="person-name">Will Li</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
-          </ol>
+          <div class="people exco">
+            <div class="exco-intro">
+              <p class="exco-intro-k">about/exco.md</p>
+              <h3>Say hello</h3>
+              <p class="exco-intro-p">Got an idea for a talk, a workshop or a collaboration? Talk to any of us at our events, or email aisoc@connect.hku.hk.</p>
+            </div>
+            <ol class="exco-list" aria-label="Committee members">
+              <li class="person"><span class="avatar" aria-hidden="true">ML</span><h3 class="person-name">Monica Liu</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">CZ</span><h3 class="person-name">Christina Zhao</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">JN</span><h3 class="person-name">Ng Yuet Ming Jonathan</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zeth Hon</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">AZ</span><h3 class="person-name">Alice Zhang</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Financial Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">JL</span><h3 class="person-name">Julia Lou</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">WL</span><h3 class="person-name">Will Li</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
+            </ol>
+          </div>
         </div>
       </section>
 
