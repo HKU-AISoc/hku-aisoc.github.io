@@ -87,7 +87,7 @@ var SITE_NAV = [
         { label: "course-planner", href: "./course%20helper.html", desc: "Plan all 8 semesters with prerequisite checks" }
     ] },
     { id: "society", label: "society/", href: "./aisoc.html", dot: "var(--pink)", menuLabel: "Society pages", items: [
-        { label: "exco-team", href: "./aisoc.html", desc: "The 8-member executive committee" }
+        { label: "The Executive Committee", href: "./aisoc.html", desc: "Meet the 7 students who run the society" }
     ] },
     { id: "faq", label: "faq.md", href: "./faq.html", dot: "var(--blue)" },
     { id: "links", label: "links.txt", href: "./links.html", dot: "var(--dim)" }

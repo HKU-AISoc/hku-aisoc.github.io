@@ -725,20 +725,29 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
 
 /* =====================================================================
    People / team cards
-   <ul class="people"><li class="person"><span class="avatar" aria-hidden="true">C</span><span class="person-k">01</span>
-   <h3 class="person-name">Christine</h3><p class="person-role">Chairperson</p></li></ul>
+   <ol class="people">
+     <li class="person">
+       <span class="avatar" aria-hidden="true">ML</span>
+       <h3 class="person-name">Monica Liu</h3>
+       <span class="person-k" aria-hidden="true">01</span>
+       <p class="person-role">Chairperson</p>
+     </li>
+   </ol>
+   Each card's colour is --ac (default green; nth-child cycles below;
+   a page can set --ac per card).
    ===================================================================== */
 .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.person { --ac: var(--green); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av k" "name name" "role role"; align-items: start; gap: 0 12px; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.person { --ac: var(--green); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "av k" "name name" ". ." "role role"; align-items: start; gap: 0 12px; min-width: 0; padding: 24px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.person::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px; border-radius: 0 0 2px 2px; background: var(--ac); opacity: 0.8; }
 .person:nth-child(6n+2) { --ac: var(--cyan); }
 .person:nth-child(6n+3) { --ac: var(--amber); }
 .person:nth-child(6n+4) { --ac: var(--pink); }
 .person:nth-child(6n+5) { --ac: var(--purple); }
 .person:nth-child(6n+6) { --ac: var(--blue); }
-.avatar { grid-area: av; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid color-mix(in srgb, var(--ac) 45%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--ac) 12%, var(--panel)); color: var(--ac); font: 800 22px/1 var(--mono); }
+.avatar { grid-area: av; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid color-mix(in srgb, var(--ac) 45%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--ac) 12%, var(--panel)); color: var(--ac); font: 800 19px/1 var(--mono); letter-spacing: -0.02em; }
 .person-k { grid-area: k; justify-self: end; color: var(--dim); font: 500 14px/1.5 var(--mono); }
-.person-name { grid-area: name; margin-top: 20px; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; }
-.person-role { grid-area: role; margin-top: 6px; color: var(--soft); font-size: 17px; line-height: 1.6; }
+.person-name { grid-area: name; margin-top: 20px; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.person-role { grid-area: role; margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--line); color: var(--soft); font-size: 16px; font-weight: 500; line-height: 1.5; }
 
 /* =====================================================================
    Footer: sitemap + status bar (injected by toploader.js)
@@ -891,12 +900,12 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
   .qa-q { font-size: 19px; }
   .step-item { padding: 32px 0; }
   .people { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .person { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av name k" "av role k"; align-items: center; gap: 0 16px; padding: 16px 18px; }
-  .avatar { width: 48px; height: 48px; font-size: 20px; }
-  .person-name { margin-top: 0; font-size: 19px; }
-  .person-role { font-size: 16px; }
-  .person-role { margin-top: 0; }
+  .person { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "av name k" "role role role"; align-items: center; gap: 0 14px; padding: 20px 18px 18px; }
   .person-k { align-self: start; }
+  .person::before { left: 18px; right: 18px; }
+  .avatar { width: 48px; height: 48px; font-size: 17px; }
+  .person-name { margin-top: 0; font-size: 19px; }
+  .person-role { margin-top: 16px; padding-top: 12px; }
   .content:not(.bands) { padding-top: 40px; padding-bottom: 72px; }
   .content:not(.bands) > h2, .md-h { font-size: 28px; }
   .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 36px; padding-bottom: 28px; }

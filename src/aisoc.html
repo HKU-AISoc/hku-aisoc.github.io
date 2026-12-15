@@ -15,10 +15,34 @@
 
   <style>
     /* ---------- society/exco.txt: the committee as person cards (shared .people / .person) ----------
-       A file bar above the grid names the file and its columns. */
+       A file bar above the cards names the file and its columns. Four equal columns: an intro
+       card, the chair and the two vice-chairs in the first row, the four secretaries in the
+       second. The list is display: contents so its cards sit in the same grid as the intro.
+       Two columns on tablets, one on phones. */
     .exco-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-bottom: 16px; padding: 0 2px 12px; border-bottom: 1px dashed var(--line); color: var(--dim); font: 500 14px/1.5 var(--mono); }
     .exco-bar .file { color: var(--soft); }
     .exco-bar .cols { word-spacing: 0.6em; }
+
+    .exco { grid-auto-rows: 1fr; }
+    .exco-list { display: contents; }
+    /* colours: chair green, vice-chairs cyan and blue, secretaries amber, pink, purple, orange */
+    .exco-list > :nth-child(1) { --ac: var(--green); }
+    .exco-list > :nth-child(2) { --ac: var(--cyan); }
+    .exco-list > :nth-child(3) { --ac: var(--blue); }
+    .exco-list > :nth-child(4) { --ac: var(--amber); }
+    .exco-list > :nth-child(5) { --ac: var(--pink); }
+    .exco-list > :nth-child(6) { --ac: var(--purple); }
+    .exco-list > :nth-child(7) { --ac: var(--orange); }
+
+    .exco-intro { display: flex; flex-direction: column; min-width: 0; padding: 24px; background: var(--green-card); color: var(--on-green); border-radius: 14px; }
+    .exco-intro-k { color: var(--on-green-soft); font: 700 14px/1.5 var(--mono); }
+    .exco-intro h3 { margin-top: 12px; color: var(--on-green); font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; }
+    .exco-intro-p { margin-top: 10px; font-size: 16px; line-height: 1.6; }
+
+    @media (max-width: 640px) {
+      .exco { grid-auto-rows: auto; }
+      .exco-intro { padding: 20px 18px; }
+    }
 
     /* ---------- 02 Get in touch: text beside a short terminal ---------- */
     .touch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 40px 64px; align-items: center; }
@@ -51,7 +75,12 @@
           <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/society</span>$ <span class="nw">cat exco.txt</span></p>
           <p class="eyebrow">Society <span class="d">/</span> Exco team</p>
           <h1 id="excos">The Exco <span class="nw">Team<span class="cur" aria-hidden="true"></span></span></h1>
-          <p class="lead">Here is the team behind this Society.</p>
+          <p class="lead">Meet the seven students who run HKU AI Society.</p>
+          <ul class="hero-meta" aria-label="The committee at a glance">
+            <li><span class="k">members</span><span class="v"><b>7</b></span></li>
+            <li><span class="k">chair</span><span class="v">Monica Liu</span></li>
+            <li><span class="k">roles</span><span class="v"><span class="nw">1 chair</span> · <span class="nw">2 vice-chairs</span> · <span class="nw">4 secretaries</span></span></li>
+          </ul>
         </div>
       </header>
 
@@ -61,22 +90,28 @@
             <div>
               <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Committee</p>
               <h2 id="committee-title">Executive committee</h2>
-              <p class="sec-intro">The society is run by an executive committee of eight students.</p>
+              <p class="sec-intro">The society is run by an executive committee of seven students.</p>
             </div>
             <a class="more" href="./faq.html#membership">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
           </div>
 
           <p class="exco-bar"><span class="file">society/exco.txt</span><span class="cols" aria-hidden="true"># name role</span></p>
-          <ol class="people">
-            <li class="person"><span class="avatar" aria-hidden="true">C</span><span class="person-k">01</span><h3 class="person-name">Christine</h3><p class="person-role">Chairperson</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">S</span><span class="person-k">02</span><h3 class="person-name">Sophie</h3><p class="person-role">Internal Vice-chairperson</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">M</span><span class="person-k">03</span><h3 class="person-name">Mike</h3><p class="person-role">External Vice-chairperson</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">K</span><span class="person-k">04</span><h3 class="person-name">Kevin</h3><p class="person-role">General Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">F</span><span class="person-k">05</span><h3 class="person-name">Francis</h3><p class="person-role">Financial Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">T</span><span class="person-k">06</span><h3 class="person-name">Tianmin</h3><p class="person-role">Publicity Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">W</span><span class="person-k">07</span><h3 class="person-name">Wendy</h3><p class="person-role">Media Secretary</p></li>
-            <li class="person"><span class="avatar" aria-hidden="true">A</span><span class="person-k">08</span><h3 class="person-name">Airanar</h3><p class="person-role">Academic Secretary</p></li>
-          </ol>
+          <div class="people exco">
+            <div class="exco-intro">
+              <p class="exco-intro-k">about/exco.md</p>
+              <h3>What we do</h3>
+              <p class="exco-intro-p">We plan the events, look after our members and work with faculty and industry partners.</p>
+            </div>
+            <ol class="exco-list" aria-label="Committee members">
+              <li class="person"><span class="avatar" aria-hidden="true">ML</span><h3 class="person-name">Monica Liu</h3><span class="person-k" aria-hidden="true">01</span><p class="person-role">Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">CZ</span><h3 class="person-name">Christina Zhao</h3><span class="person-k" aria-hidden="true">02</span><p class="person-role">Internal Vice-Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">JN</span><h3 class="person-name">Ng Yuet Ming Jonathan</h3><span class="person-k" aria-hidden="true">03</span><p class="person-role">External Vice-Chairperson</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">ZH</span><h3 class="person-name">Zeth Hon</h3><span class="person-k" aria-hidden="true">04</span><p class="person-role">General Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">AZ</span><h3 class="person-name">Alice Zhang</h3><span class="person-k" aria-hidden="true">05</span><p class="person-role">Financial Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">JL</span><h3 class="person-name">Julia Lou</h3><span class="person-k" aria-hidden="true">06</span><p class="person-role">Publicity Secretary</p></li>
+              <li class="person"><span class="avatar" aria-hidden="true">WL</span><h3 class="person-name">Will Li</h3><span class="person-k" aria-hidden="true">07</span><p class="person-role">Academic Secretary</p></li>
+            </ol>
+          </div>
         </div>
       </section>
 
