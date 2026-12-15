@@ -601,9 +601,9 @@ a.more:hover .arr { left: 3px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .seg button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--soft); font: 600 15px var(--mono); white-space: nowrap; cursor: pointer; }
 .seg button:hover { color: var(--text); background: var(--bar); }
-.seg button[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--amber); color: var(--on-amber); }
 .seg .ct { display: inline-block; min-width: 22px; margin-left: 8px; padding: 0 6px; border-radius: 5px; background: var(--bar); color: var(--soft); font-weight: 600; font-size: 14px; line-height: 22px; text-align: center; }
-.seg button[aria-pressed="true"] .ct { background: var(--on-amber); color: var(--amber); }
+.seg button[aria-pressed="true"] .ct, .seg button[aria-selected="true"] .ct { background: var(--on-amber); color: var(--amber); }
 .seg .s { display: none; }
 .seg-status { color: var(--soft); font: 500 15px/1.5 var(--mono); }
 
