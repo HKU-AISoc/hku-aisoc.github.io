@@ -178,6 +178,7 @@
     /* Desktop: the search stays at the top of the sidebar while the rest of the index scrolls under it */
     @media (min-width: 1181px) {
       .cg-search { position: sticky; top: -6px; z-index: 2; margin-top: -6px; padding-top: 6px; background: var(--bg); }
+      html.fx-dock .cg-index { max-height: calc(100vh - var(--head-h) - 56px - 43px); } /* 43px: the docked status bar */
     }
     /* Tablet: search above the filter in the left column, course links on the right */
     @media (max-width: 1180px) {

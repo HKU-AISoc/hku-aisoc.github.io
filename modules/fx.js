@@ -9,6 +9,8 @@
 //           As above, and what follows the command's line (its next siblings, up to the next command
 //           line) is its output: it prints line by line after the command. The rows of a .cmds or
 //           .fx-log list print one by one.
+//           data-fx-step="170" on the command sets the delay between two output lines in ms (default 70).
+//           The looks of .fx-log are in the page that uses it (src/home.html).
 //   count   <p class="num" data-fx-count>19</p>   a spinner (| / - \), then the number.
 //   tui     In a .cmds list, the arrow keys, j / k, Home and End move between the rows.
 //   status  The footer status bar (built by toploader.js) is live: NORMAL / INSERT / VISUAL, the
@@ -17,8 +19,9 @@
 //           <html data-no-dock> (a page with its own bar at the bottom).
 //
 // Rules
-//   - Enhancement only. All content is in the HTML. Without this file, without JavaScript, or under
-//     prefers-reduced-motion, everything is simply there; the interactive parts (tui, status) still work.
+//   - Enhancement only. All content is in the HTML. Without this file or without JavaScript, everything
+//     is simply there. Under prefers-reduced-motion nothing is typed or printed, and the interactive
+//     parts (tui, status) still work.
 //   - Nothing moves: text that waits is transparent and keeps its place, and it stays in the Tab order
 //     and in the accessibility tree. Focus landing on waiting output shows it at once.
 //   - The typing and printing play once per page per tab session (and again on a reload).
@@ -166,7 +169,13 @@
             entries.forEach(function (e) {
                 var node = e.target, i = timers.length;
                 while (i--) if (timers[i].node === node) { window.clearTimeout(timers[i].t); timers.splice(i, 1); }
-                if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+                if (!e.isIntersecting || e.intersectionRatio < 0.6) {
+                    // Gone through the top before it could play (End, a fling): shown as it is, with its
+                    // output. Nothing would start it again, and its output may already be on screen.
+                    if (e.boundingClientRect.bottom < 72 && node.hasAttribute("data-fx-type") && queue.indexOf(node) < 0 &&
+                        !node.classList.contains("fx-ty") && !node.classList.contains("fx-done")) settle(node);
+                    return;
+                }
                 timers.push({ node: node, t: window.setTimeout(function () {
                     io.unobserve(node);
                     if (node.classList.contains("fx-done")) return;

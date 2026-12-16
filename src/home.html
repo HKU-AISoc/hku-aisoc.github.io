@@ -57,8 +57,9 @@
     .t-ps { display: flex; flex: 0 1 auto; min-width: 0; color: var(--green); font: 700 16px var(--mono); white-space: nowrap; }
     .t-ps .pp { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cyan); font-weight: 500; }
     .t-field { position: relative; flex: 1 0 12ch; min-width: 0; }
-    /* decorative (aria-hidden, the hint line says the same), so it is deliberately fainter than --dim */
-    .t-ghost { position: absolute; left: 0; top: 0; max-width: 100%; height: 50px; overflow: hidden; color: color-mix(in srgb, var(--dim) 60%, transparent); font: 500 16px/50px var(--mono); white-space: pre; pointer-events: none; }
+    /* the suggestion: fainter than --dim, still 4.6:1 on the input in the light theme */
+    .t-ghost { position: absolute; left: 0; top: 0; max-width: 100%; height: 50px; overflow: hidden; color: color-mix(in srgb, var(--dim) 80%, transparent); font: 500 16px/50px var(--mono); white-space: pre; pointer-events: none; }
+    @media (forced-colors: active) { .t-ghost { color: GrayText; } } /* still told apart from what was typed */
     .t-ghost i { font-style: normal; visibility: hidden; }
     .t-form input { position: relative; flex: 1; min-width: 0; width: 100%; height: 50px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; outline: none; color: var(--text); font: 500 16px var(--mono); caret-color: var(--green); caret-shape: block; }
     .t-form input::placeholder { color: var(--dim); opacity: 1; }
@@ -222,12 +223,13 @@
     .proof p:has(.logos) { flex: 1 0 100%; max-width: none; align-items: center; }
     .proof .logos { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .proof .logos .logo { font-size: 22px; }
-    .marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    /* three columns while a card keeps 256px, the room of its caption on one line; then two */
+    .marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(256px, (100% - 32px) / 3), 1fr)); gap: 16px; }
     .mark { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 140px; padding: 24px 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
     .wm { color: var(--text); font: 800 30px/1.1 var(--sans); letter-spacing: -0.01em; }
     .wm.caps { letter-spacing: 0.08em; }
     .mark-cap { color: var(--soft); font: 500 15px/1.5 var(--mono); }
-    .mark-cap span { color: var(--amber); white-space: nowrap; }
+    .mark-cap span { display: block; color: var(--amber); white-space: nowrap; } /* two lines: what we did, then the year */
     .mark.slot { background: none; border-style: dashed; border-color: var(--line-strong); transition: border-color .2s; }
     .mark.slot:hover { border-color: var(--green); }
     .mark.slot .wm { color: var(--soft); font-family: var(--mono); font-size: 20px; letter-spacing: -0.02em; text-wrap: balance; }
@@ -421,7 +423,7 @@
       </section>
 
       <!-- ===== Photo reel ===== -->
-      <section class="reel" aria-label="Photos from our events">
+      <section class="reel" id="photos" aria-label="Photos from our events">
         <div class="wrap reel-head">
           <p class="reel-label"><span class="g">~/photos</span><span class="opt"> · events from 2023–24 to 2025–26</span></p>
           <button class="reel-toggle" type="button" aria-label="Pause photo reel">
@@ -641,7 +643,7 @@
                 <li><span class="y">2025–26</span><span>AISO × MiniMax</span></li>
                 <li><span class="y">2025–26</span><span>Career Mentoring</span></li>
                 <li><span class="y">2025–26</span><span>Multimodal AI Exhibition 2026</span></li>
-                <li class="wait"><span class="cur" aria-hidden="true"></span>waiting for the next event</li>
+                <li class="wait" aria-hidden="true"><span class="cur" aria-hidden="true"></span>waiting for the next event</li>
               </ol>
               <h3>Upcoming events</h3>
               <p>New events and their registration links are posted on Instagram and Linktree.</p>
@@ -720,10 +722,10 @@
             <div class="row">
               <p class="row-label">Partners</p>
               <ul class="marks">
-                <li class="mark"><span class="wm"><span class="logo logo-nvidia" role="img" aria-label="NVIDIA"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#74B71B" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 111 24" xmlns="http://www.w3.org/2000/svg"><path d="M46.495 2.027v19.965h5.656V2.027h-5.656zM2 2v19.992h5.706V6.48l4.452.015a4.088 4.088 0 013.183 1.101c.894.951 1.26 2.483 1.26 5.287V22h5.529V10.949c0-7.883-5.035-8.946-9.972-8.946L2 2zm53.604.027v19.965h9.174c4.882 0 6.482-.81 8.208-2.626a11.156 11.156 0 002.008-7.136c.109-2.423-.53-4.82-1.831-6.869-2.095-2.788-5.114-3.332-9.621-3.332l-7.938-.002zm5.61 4.347h2.432c3.527 0 5.81 1.58 5.81 5.678 0 4.097-2.289 5.679-5.81 5.679h-2.432V6.374zM38.34 2.027L33.62 17.845 29.096 2.027h-6.102l6.46 19.965h8.151l6.51-19.965h-5.774zm39.285 19.965h5.657V2.03h-5.659l.002 19.963zm15.86-19.957l-7.898 19.95h5.578l1.25-3.526h9.346l1.183 3.526H109l-7.958-19.952-7.555.002zm3.673 3.64l3.427 9.346h-6.96l3.533-9.346z"></path></svg></span></span><span class="mark-cap">Industry talk at HKU · <span>2023–24</span></span></li>
-                <li class="mark"><span class="wm"><span class="logo logo-minimax" role="img" aria-label="MiniMax"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mmg2-0" x1="0%" x2="100.182%" y1="50.057%" y2="50.057%"><stop offset="0%" stop-color="#E2167E"></stop><stop offset="100%" stop-color="#FE603C"></stop></linearGradient></defs><path d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" fill="url(#mmg2-0)" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 114 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 22V2h4.23l4.41 6.828L14.93 2h3.988v20l-3.987-.06V9.25l-3.263 4.714H9.674L6.23 9.25V22H2zM26.471 2h-3.867v20h3.867V2zm3.565 0h4.049l7.492 12.387V2h3.988v20h-3.988L34.085 9.734V21.94h-4.049V2zm23.082 0h-4.109v20h4.109V2zm3.504 0v20h4.23V9.25l3.444 4.714h1.994l3.263-4.713V21.94l3.988.06V2h-3.988l-4.29 6.828L60.852 2h-4.23zm19.457 20l6.344-20h5.076l6.404 20h-4.471l-.89-3.021h-7.139L80.49 22h-4.411zm6.369-6.405h5.078l-2.505-8.338-2.573 8.338zM111.97 2h-4.774l-3.619 6.082L99.885 2h-4.592l5.961 9.985L95.294 22h4.591l3.698-6.113 3.613 6.053h4.774l-6.025-9.956L111.97 2z"></path></svg></span></span><span class="mark-cap">Hailuo Open Day booth · <span>2025–26</span></span></li>
-                <li class="mark"><span class="wm"><span class="logo logo-sensetime" role="img" aria-label="SenseTime (商汤)"><img class="lg-on-light" src="../images/partners/sensetime.png" alt="" width="427" height="120"><img class="lg-on-dark" src="../images/partners/sensetime-dark.png" alt="" width="427" height="120"></span></span><span class="mark-cap">Sponsorship and prizes · <span>2026–27</span></span></li>
-                <li class="mark"><span class="wm"><span class="logo logo-raccoon" role="img" aria-label="SenseTime Raccoon (商汤小浣熊)"><span class="lg-mask"></span></span></span><span class="mark-cap">Sponsorship and prizes · <span>2026–27</span></span></li>
+                <li class="mark"><span class="wm"><span class="logo logo-nvidia" role="img" aria-label="NVIDIA"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#74B71B" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 111 24" xmlns="http://www.w3.org/2000/svg"><path d="M46.495 2.027v19.965h5.656V2.027h-5.656zM2 2v19.992h5.706V6.48l4.452.015a4.088 4.088 0 013.183 1.101c.894.951 1.26 2.483 1.26 5.287V22h5.529V10.949c0-7.883-5.035-8.946-9.972-8.946L2 2zm53.604.027v19.965h9.174c4.882 0 6.482-.81 8.208-2.626a11.156 11.156 0 002.008-7.136c.109-2.423-.53-4.82-1.831-6.869-2.095-2.788-5.114-3.332-9.621-3.332l-7.938-.002zm5.61 4.347h2.432c3.527 0 5.81 1.58 5.81 5.678 0 4.097-2.289 5.679-5.81 5.679h-2.432V6.374zM38.34 2.027L33.62 17.845 29.096 2.027h-6.102l6.46 19.965h8.151l6.51-19.965h-5.774zm39.285 19.965h5.657V2.03h-5.659l.002 19.963zm15.86-19.957l-7.898 19.95h5.578l1.25-3.526h9.346l1.183 3.526H109l-7.958-19.952-7.555.002zm3.673 3.64l3.427 9.346h-6.96l3.533-9.346z"></path></svg></span></span><span class="mark-cap">Industry talk at HKU <span>2023–24</span></span></li>
+                <li class="mark"><span class="wm"><span class="logo logo-minimax" role="img" aria-label="MiniMax"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mmg2-0" x1="0%" x2="100.182%" y1="50.057%" y2="50.057%"><stop offset="0%" stop-color="#E2167E"></stop><stop offset="100%" stop-color="#FE603C"></stop></linearGradient></defs><path d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" fill="url(#mmg2-0)" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 114 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 22V2h4.23l4.41 6.828L14.93 2h3.988v20l-3.987-.06V9.25l-3.263 4.714H9.674L6.23 9.25V22H2zM26.471 2h-3.867v20h3.867V2zm3.565 0h4.049l7.492 12.387V2h3.988v20h-3.988L34.085 9.734V21.94h-4.049V2zm23.082 0h-4.109v20h4.109V2zm3.504 0v20h4.23V9.25l3.444 4.714h1.994l3.263-4.713V21.94l3.988.06V2h-3.988l-4.29 6.828L60.852 2h-4.23zm19.457 20l6.344-20h5.076l6.404 20h-4.471l-.89-3.021h-7.139L80.49 22h-4.411zm6.369-6.405h5.078l-2.505-8.338-2.573 8.338zM111.97 2h-4.774l-3.619 6.082L99.885 2h-4.592l5.961 9.985L95.294 22h4.591l3.698-6.113 3.613 6.053h4.774l-6.025-9.956L111.97 2z"></path></svg></span></span><span class="mark-cap">Hailuo Open Day booth <span>2025–26</span></span></li>
+                <li class="mark"><span class="wm"><span class="logo logo-sensetime" role="img" aria-label="SenseTime (商汤)"><img class="lg-on-light" src="../images/partners/sensetime.png" alt="" width="427" height="120"><img class="lg-on-dark" src="../images/partners/sensetime-dark.png" alt="" width="427" height="120"></span></span><span class="mark-cap">Sponsorship and prizes <span>2026–27</span></span></li>
+                <li class="mark"><span class="wm"><span class="logo logo-raccoon" role="img" aria-label="SenseTime Raccoon (商汤小浣熊)"><span class="lg-mask"></span></span></span><span class="mark-cap">Sponsorship and prizes <span>2026–27</span></span></li>
                 <li class="mark slot"><a class="wm" href="mailto:aisoc@connect.hku.hk?subject=Partnering%20with%20HKU%20AISoc">Partner with us</a><span class="mark-cap">Talks, booths or mentoring</span></li>
               </ul>
             </div>
@@ -803,23 +805,29 @@
       'APAI1001 BASC9001 BASC9002 CAES1000 CAES9821 COMP1117 COMP2113 COMP2119 COMP2120 COMP3340 CSCI9001 MATH1013 MATH2014 MATH3904 STAT1016 STAT2601 STAT2602 STAT3600 STAT3612'.split(' ').forEach(function (c) {
         COURSES[c.toLowerCase() + '.md'] = { href: './courses.html#' + c, say: 'opening ' + c + ' in the course guide' };
       });
+      var ABOUT = { href: '#whoweare', say: 'jumped to #whoweare' };
+      var SYLL = { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus' };
+      /* ~/photos: the pictures of the photo reel */
+      var PHOTOS = {};
+      $$('.reel-track img').forEach(function (img) { PHOTOS[(img.getAttribute('src') || '').split('/').pop()] = { href: '#photos', say: 'jumped to the photo reel' }; });
       var FS = { d: {
-        'about': { href: '#whoweare', say: 'jumped to #whoweare', d: {} },
+        'about': { href: '#whoweare', say: 'jumped to #whoweare', d: { 'welcome.md': ABOUT, 'inspire.md': ABOUT, 'pioneer.md': ABOUT } },
+        'photos': { href: '#photos', say: 'jumped to the photo reel', d: PHOTOS },
         'events': { href: '#events', say: 'jumped to #events', d: { 'events.log': { text: EVENTS } } },
         'partners': { href: '#worked-with', say: 'jumped to #worked-with', d: {} },
         'partners.md': { h: 1, href: '#worked-with', say: 'jumped to #worked-with' },
-        'freshmen-guide': { d: {
+        'freshmen-guide': { href: './courses.html', say: 'opening the freshmen course guide', d: {
           'README.md': { href: './courses.html', say: 'opening the freshmen course guide' },
           'courses.md': { href: './courses.html', say: 'opening the freshmen course guide' },
           'courses': { href: './courses.html', say: 'opening the freshmen course guide', d: COURSES },
-          'syllabus': { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
-          'tracks': { h: 1, href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
+          'syllabus': { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: { 'basc-applied-ai-2025.md': SYLL, 'basc-applied-ai-2027.md': SYLL } },
+          'tracks': { h: 1, href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: { 'math.md': SYLL, 'stat.md': SYLL, 'comp.md': SYLL, 'basc.md': SYLL, 'language-and-cc.md': SYLL } },
           'sources.md': { href: './sourceaccess.html', say: 'opening the academic source guide' },
           'see-also.txt': { h: 1, text: ['courses   19 courses reviewed', 'syllabus  Applied AI syllabus tracks', 'planner   drag courses into 8 semesters'] },
           'course-planner': { x: 1, href: './course%20helper.html', say: 'opening the course planner' },
           'review': { x: 1, href: './course-review.html', say: 'opening the course review form' }
         } },
-        'society': { d: {
+        'society': { href: './aisoc.html', say: 'opening the executive committee', d: {
           'exco.txt': { href: './aisoc.html', say: 'opening the executive committee' },
           'contact.txt': { href: './aisoc.html#contact', say: 'opening the contact links' }
         } },
@@ -839,7 +847,9 @@
       };
       var EXTRA = {
         instagram: { href: 'https://www.instagram.com/hku.ai.soc', ext: 1, say: 'opening @hku.ai.soc in a new tab' },
-        email: { mail: 'aisoc@connect.hku.hk' }
+        email: { mail: 'aisoc@connect.hku.hk' },
+        linktree: { href: 'https://linktr.ee/hku.ai.soc', ext: 1, say: 'opening linktr.ee/hku.ai.soc in a new tab' },
+        awards: { href: '#awards', say: 'jumped to #awards' }
       };
       /* Other words for the same commands */
       var ALIAS = {
@@ -850,7 +860,7 @@
         team: 'exco', committee: 'exco', society: 'exco', aisoc: 'exco', 'exco-team': 'exco',
         apply: 'join', member: 'join', membership: 'join', signup: 'join', 'review-a-course': 'review', 'course-review': 'review',
         'who-we-are': 'about', whoweare: 'about', 'worked-with': 'partners',
-        ig: 'instagram', insta: 'instagram', contact: 'email', linktree: 'links', home: 'top'
+        ig: 'instagram', insta: 'instagram', contact: 'email', home: 'top'
       };
       var BUILTIN = ['help', 'ls', 'cd', 'pwd', 'cat', 'tail', 'open', 'mail', 'whoami', 'date', 'echo', 'history', 'clear', 'theme', 'exit', 'instagram', 'email'];
       var PATHCMD = /^(ls|cd|cat|tail|head|less|more|open|vim|nano)$/;
@@ -934,11 +944,19 @@
       function exec(raw, sink) {
         var line = raw.trim().replace(/^(aisoc@hku:\S*)?[$❯]\s*/, ''); /* a pasted prompt is not part of the command */
         if (!line) return;
-        var argv = line.split(/\s+/), cmd = argv[0], args = argv.slice(1).filter(function (a) { return a.charAt(0) !== '-'; }), arg = args[0];
+        var argv = line.split(/\s+/), cmd = argv[0], count = null;
+        var args = argv.slice(1).filter(function (a, i, all) {
+          /* head and tail: -n 3, -n3 and -3 are a line count, not a file name */
+          if (cmd === 'head' || cmd === 'tail') {
+            if (/^-n?\d+$/.test(a)) { count = Number(a.replace(/^-n?/, '')); return false; }
+            if (all[i - 1] === '-n' && /^\d+$/.test(a)) { count = Number(a); return false; }
+          }
+          return a.charAt(0) !== '-';
+        }), arg = args[0];
         var r, names, k;
         if (cmd === 'sudo') { sink.line([['aisoc is not in the sudoers file. This incident will be reported.', 'err']]); return; }
         if (cmd === 'help' || cmd === 'man') {
-          sink.line([['pages: ', 'dimc'], [Object.keys(BIN).concat(Object.keys(EXTRA)).join(' ')]]);
+          sink.line([['pages: ', 'dimc'], ['events guide planner exco faq join sources syllabus instagram email links']]); /* the names the help above shows */
           HELP.forEach(function (h) { sink.row(h[0], h[1]); });
           return;
         }
@@ -986,8 +1004,16 @@
         if (/^(cat|tail|head|less|more|open|vim|nano)$/.test(cmd)) {
           if (!arg) { sink.line([['usage: ' + cmd + ' <name>', 'err']]); return; }
           k = lookup(arg);
+          /* "open instagram", "open email": the pages that are not files */
+          if (!k) { k = own(EXTRA, own(ALIAS, arg.toLowerCase()) || arg.toLowerCase()); if (k && k.mail) { mailTo(k.mail, sink); return; } }
           if (!k) { sink.line([[cmd + ': ' + arg + ': No such file or directory', 'err']]); return; }
-          if (k.text) { k.text.forEach(function (t) { sink.line([[t]]); }); return; }
+          if (k.text) {
+            names = k.text;
+            if (cmd === 'tail') names = names.slice(Math.max(0, names.length - (count == null ? 10 : count)));
+            if (cmd === 'head') names = names.slice(0, count == null ? 10 : count);
+            names.forEach(function (t) { sink.line([[t]]); });
+            return;
+          }
           if (k.d && cmd === 'cat' && !/\*/.test(arg)) { sink.line([['cat: ' + arg + ': Is a directory', 'err']]); return; }
           if (k.href) { goTo(k, sink); return; }
           sink.line([[cmd + ': ' + arg + ': nothing to open here (try ls ' + arg + ')', 'err']]);
@@ -997,6 +1023,11 @@
         k = own(ALIAS, cmd.toLowerCase()) || cmd.toLowerCase();
         r = cmd.indexOf('/') >= 0 ? resolvePath(cmd) : (own(BIN, k) ? resolvePath(BIN[k]) : { node: null });
         if (r.node && cmd.indexOf('/') >= 0 && !r.node.x) { sink.line([['bash: ' + cmd + ': ' + (r.node.d ? 'Is a directory' : 'Permission denied'), 'err']]); return; }
+        /* "./course-planner", as its own page prints it: the one executable of that name, from any directory */
+        if (!r.node && /^\.\/[^\/]+$/.test(cmd)) {
+          names = findByName(FS, cmd.slice(2), []).filter(function (n) { return n.x; });
+          if (names.length === 1) r = { node: names[0] };
+        }
         if (!r.node && cmd.indexOf('/') >= 0) { sink.line([['bash: ' + cmd + ': No such file or directory', 'err']]); return; }
         if (r.node && r.node.href) { goTo(r.node, sink); return; }
         sink.line([['bash: ' + cmd + ': command not found', 'err']]);
@@ -1012,6 +1043,8 @@
         while (out.childNodes.length > 60) out.removeChild(out.firstChild);
         if (out.scrollHeight > out.clientHeight) out.tabIndex = 0; /* a keyboard user can scroll back */
         out.scrollTop = out.scrollHeight;
+        /* the prompt and its hint line stay in view, above the docked status bar */
+        if (document.activeElement === input) $('.t-hint').scrollIntoView({ block: 'nearest' });
       }
       var termSink = {
         line: function (list) { push(parts(el('p'), list)); },
