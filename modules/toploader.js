@@ -84,7 +84,8 @@ var SITE_NAV = [
         { label: "course-guide", href: "./courses.html", desc: "Seniors' tips on 19 courses" },
         { label: "applied-ai-syllabus", href: "./courses.html#APAISyll", desc: "MATH, STAT, COMP, BASc, language & common core" },
         { label: "source-guide", href: "./sourceaccess.html", desc: "How members access shared academic sources" },
-        { label: "course-planner", href: "./course%20helper.html", desc: "Plan all 8 semesters with prerequisite checks" }
+        { label: "course-planner", href: "./course%20helper.html", desc: "Plan all 8 semesters with prerequisite checks" },
+        { label: "review-a-course", href: "./course-review.html", desc: "Seniors: add your tips on a course you've taken" }
     ] },
     { id: "society", label: "society/", href: "./aisoc.html", dot: "var(--pink)", menuLabel: "Society pages", items: [
         { label: "The Executive Committee", href: "./aisoc.html", desc: "Meet the 7 students who run the society" }
@@ -121,7 +122,7 @@ function currentPage() {
 
 function navSection(file) {
     if (file === "home.html" || file === "index.html") return "home";
-    if (file === "courses.html" || file === "sourceaccess.html" || file === "course helper.html") return "freshmen";
+    if (file === "courses.html" || file === "sourceaccess.html" || file === "course helper.html" || file === "course-review.html") return "freshmen";
     if (file === "aisoc.html") return "society";
     if (file === "faq.html") return "faq";
     if (file === "links.html") return "links";
