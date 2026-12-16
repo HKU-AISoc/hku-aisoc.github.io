@@ -80,6 +80,16 @@
     .course-sec li::marker { color: var(--green); }
     .course-sec.why li::marker { color: var(--blue); }
     .course-sec.why { padding-top: 22px; border-top: 1px dashed var(--line); }
+    /* A long list folds to its first 3 lines and a long review line to 5 lines, with a button to open it (script below) */
+    /* hidden="until-found" (set only where the browser supports it): no space and no bullet until find in page opens it;
+       overrides the shared [hidden] { display: none } so find can still reach the text */
+    .course-sec li[hidden="until-found"] { display: block !important; margin: 0 !important; }
+    .course-sec ul.is-folded .li-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+    .cg-more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--green); font: 700 15px/1.5 var(--mono); text-align: left; cursor: pointer; }
+    .course-sec.why .cg-more { color: var(--blue); }
+    .cg-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .cg-more .chev { display: inline-block; transition: transform .2s; }
+    .cg-more[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
     /* Very narrow card: label above the meter */
     @container course (max-width: 299px) {
@@ -1200,7 +1210,7 @@
           card.querySelector('.course-in').appendChild(sec);
         }
         var ul = sec.querySelector('ul');
-        items.forEach(function (t) { ul.appendChild(live(make('li', '', t))); });
+        items.forEach(function (t) { var li = live(make('li')); li.appendChild(make('span', 'li-t', t)); ul.appendChild(li); });
       }
       function setMeter(card, kind, label, nums) {
         var m = card.querySelector('.m.' + kind), dd = m && m.querySelector('dd');
@@ -1314,6 +1324,60 @@
     })();
   </script>
   <script>
+    // Long lists on a card fold: a list of 5 or more lines shows its first 3, and a review line of more than
+    // 260 characters shows 5 lines, with a "Show 4 more" / "Read more" button. Where the browser supports
+    // hidden="until-found", its find (Ctrl/Cmd + F) still reaches the hidden lines and opens the list.
+    // A list the reader opened stays open when published reviews are drawn again ("courses:updated").
+    (function () {
+      var SHOW = 3, MIN_HIDDEN = 2, LONG = 260, opened = {};
+      var HIDE = 'onbeforematch' in document.body ? 'until-found' : ''; // elsewhere: plain hidden
+      function key(ul) {
+        var card = ul.closest('.course'), sec = ul.closest('.course-sec');
+        return (card ? card.id : '') + (sec && sec.classList.contains('why') ? '-why' : '-tips');
+      }
+      function setOpen(ul, btn, open) {
+        var lis = ul.querySelectorAll(':scope > li'), hide = +btn.getAttribute('data-hide');
+        lis.forEach(function (li, i) { if (open || i < lis.length - hide) li.removeAttribute('hidden'); else li.setAttribute('hidden', HIDE); });
+        ul.classList.toggle('is-folded', !open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.firstChild.textContent = open ? 'Show less' : hide ? 'Show ' + hide + ' more' : 'Read more';
+        opened[key(ul)] = open;
+      }
+      function fold(ul) {
+        var sec = ul.closest('.course-sec'), old = sec.querySelector(':scope > .cg-more');
+        if (old) old.parentNode.removeChild(old);
+        var lis = ul.querySelectorAll(':scope > li');
+        lis.forEach(function (li) { li.removeAttribute('hidden'); });
+        ul.classList.remove('is-folded');
+        var hide = lis.length - SHOW >= MIN_HIDDEN ? lis.length - SHOW : 0;
+        var long = Array.prototype.slice.call(lis, 0, lis.length - hide).some(function (li) { return li.textContent.length > LONG; });
+        if (!hide && !long) return;
+        if (!ul.id) ul.id = 'cg-l-' + key(ul);
+        var btn = document.createElement('button'), chev = document.createElement('span');
+        btn.type = 'button';
+        btn.className = 'cg-more';
+        btn.setAttribute('aria-controls', ul.id);
+        btn.setAttribute('data-hide', hide);
+        chev.className = 'chev'; chev.textContent = '▾'; chev.setAttribute('aria-hidden', 'true');
+        btn.appendChild(document.createTextNode('')); btn.appendChild(chev);
+        btn.addEventListener('click', function () { setOpen(ul, btn, btn.getAttribute('aria-expanded') !== 'true'); });
+        ul.parentNode.insertBefore(btn, ul.nextSibling);
+        setOpen(ul, btn, !!opened[key(ul)]);
+      }
+      function foldAll() { document.querySelectorAll('.cg-list .course-sec > ul').forEach(fold); }
+      // Open the folded lists of a card (the search does this when it jumps to a line inside one)
+      window.cgOpenCard = function (card) {
+        card.querySelectorAll('.cg-more[aria-expanded="false"]').forEach(function (b) { b.click(); });
+      };
+      // Find in page reached a hidden line: open its list
+      document.addEventListener('beforematch', function (e) {
+        var ul = e.target.closest && e.target.closest('.course-sec > ul'), btn = ul && ul.parentNode.querySelector(':scope > .cg-more');
+        if (btn) setOpen(ul, btn, true);
+      }, true);
+      document.addEventListener('courses:updated', foldAll);
+      foldAll();
+    })();
+
     // Filter the course cards by the semester they are offered in (the cards stay readable without JS)
     (function () {
       var filter = document.querySelector('.cg-filter');
@@ -1714,6 +1778,7 @@
         }
         var e = h.e, title = '', detail = '';
         if (e.kind === 'card') {
+          if (h.why && window.cgOpenCard) window.cgOpenCard(e.el); // the match is a line that may be folded away
           if (e.el.hidden) { // the semester filter hides it: show every course first
             var all = document.querySelector('.cg-filter button[data-f="all"]');
             if (all) all.click();
