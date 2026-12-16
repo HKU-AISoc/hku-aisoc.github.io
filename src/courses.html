@@ -442,24 +442,24 @@
                 <p class="cg-ls"><span class="g" aria-hidden="true">$ </span>ls courses/</p>
                 <nav class="jump" aria-label="Jump to a course">
               <a class="ac-green" href="#APAI1001"><span class="ft" aria-hidden="true"></span>APAI1001</a>
-              <a class="ac-cyan" href="#COMP1117"><span class="ft" aria-hidden="true"></span>COMP1117</a>
-              <a class="ac-pink" href="#MATH1013"><span class="ft" aria-hidden="true"></span>MATH1013</a>
-              <a class="ac-pink" href="#MATH2014"><span class="ft" aria-hidden="true"></span>MATH2014</a>
-              <a class="ac-amber" href="#STAT2601"><span class="ft" aria-hidden="true"></span>STAT2601</a>
-              <a class="ac-cyan" href="#COMP2113"><span class="ft" aria-hidden="true"></span>COMP2113</a>
-              <a class="ac-cyan" href="#COMP2119"><span class="ft" aria-hidden="true"></span>COMP2119</a>
-              <a class="ac-amber" href="#STAT2602"><span class="ft" aria-hidden="true"></span>STAT2602</a>
-              <a class="ac-cyan" href="#COMP2120"><span class="ft" aria-hidden="true"></span>COMP2120</a>
-              <a class="ac-amber" href="#STAT3600"><span class="ft" aria-hidden="true"></span>STAT3600</a>
-              <a class="ac-pink" href="#MATH3904"><span class="ft" aria-hidden="true"></span>MATH3904</a>
-              <a class="ac-amber" href="#STAT3612"><span class="ft" aria-hidden="true"></span>STAT3612</a>
-              <a class="ac-cyan" href="#COMP3340"><span class="ft" aria-hidden="true"></span>COMP3340</a>
               <a class="ac-purple" href="#BASC9001"><span class="ft" aria-hidden="true"></span>BASC9001</a>
-              <a class="ac-amber" href="#STAT1016"><span class="ft" aria-hidden="true"></span>STAT1016</a>
               <a class="ac-purple" href="#BASC9002"><span class="ft" aria-hidden="true"></span>BASC9002</a>
               <a class="ac-blue" href="#CAES1000"><span class="ft" aria-hidden="true"></span>CAES1000</a>
               <a class="ac-blue" href="#CAES9821"><span class="ft" aria-hidden="true"></span>CAES9821</a>
+              <a class="ac-cyan" href="#COMP1117"><span class="ft" aria-hidden="true"></span>COMP1117</a>
+              <a class="ac-cyan" href="#COMP2113"><span class="ft" aria-hidden="true"></span>COMP2113</a>
+              <a class="ac-cyan" href="#COMP2119"><span class="ft" aria-hidden="true"></span>COMP2119</a>
+              <a class="ac-cyan" href="#COMP2120"><span class="ft" aria-hidden="true"></span>COMP2120</a>
+              <a class="ac-cyan" href="#COMP3340"><span class="ft" aria-hidden="true"></span>COMP3340</a>
               <a class="ac-blue" href="#CSCI9001"><span class="ft" aria-hidden="true"></span>CSCI9001</a>
+              <a class="ac-pink" href="#MATH1013"><span class="ft" aria-hidden="true"></span>MATH1013</a>
+              <a class="ac-pink" href="#MATH2014"><span class="ft" aria-hidden="true"></span>MATH2014</a>
+              <a class="ac-pink" href="#MATH3904"><span class="ft" aria-hidden="true"></span>MATH3904</a>
+              <a class="ac-amber" href="#STAT1016"><span class="ft" aria-hidden="true"></span>STAT1016</a>
+              <a class="ac-amber" href="#STAT2601"><span class="ft" aria-hidden="true"></span>STAT2601</a>
+              <a class="ac-amber" href="#STAT2602"><span class="ft" aria-hidden="true"></span>STAT2602</a>
+              <a class="ac-amber" href="#STAT3600"><span class="ft" aria-hidden="true"></span>STAT3600</a>
+              <a class="ac-amber" href="#STAT3612"><span class="ft" aria-hidden="true"></span>STAT3612</a>
                   <a class="dir" href="#APAISyll">applied-ai-syllabus/</a>
                 </nav>
               </div>
@@ -1275,7 +1275,9 @@
         var ft = make('span', 'ft');
         ft.setAttribute('aria-hidden', 'true');
         chip.insertBefore(ft, chip.firstChild);
-        jump.insertBefore(chip, jump.querySelector('a.dir'));
+        // In code order, like the rest of the index (subject letters, then number)
+        var after = Array.prototype.filter.call(jump.querySelectorAll('a:not(.dir)'), function (a) { return a.textContent > id; })[0];
+        jump.insertBefore(chip, after || jump.querySelector('a.dir'));
         list.appendChild(card);
         return card;
       }
