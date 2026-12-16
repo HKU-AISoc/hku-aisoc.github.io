@@ -15,11 +15,10 @@
 // attribute is set before the first paint (no flash of the wrong theme).
 // By default the theme follows the time in Hong Kong (HKT = UTC+8 all year, no daylight saving):
 // light from 06:00 to 19:00, dark from 19:00 to 06:00, wherever the visitor is, and an open page
-// changes by itself at those times. The header toggle still switches it: the choice holds until the
-// next 06:00 or 19:00 HKT, then the schedule takes over again. It is kept in localStorage
-// "aisoc-theme" as "<theme>@<end time in ms>", so it applies on every page and in every tab; a bare
-// "light"/"dark" left by older versions of the site is ignored. Every storage access is wrapped in
-// try/catch (sandboxed previews block it; the choice then holds on this page only).
+// changes by itself at those times. A choice made with the header toggle replaces the schedule for
+// good: it is kept in localStorage "aisoc-theme" ("light" or "dark"), so it applies on every page, in
+// every tab and on later visits. Every storage access is wrapped in try/catch (sandboxed previews
+// block it; the choice then holds on this page only).
 // index.html repeats the first-paint part of this in its own inline script: keep the two in step.
 
 var THEME_KEY = "aisoc-theme";
@@ -27,7 +26,7 @@ var THEME_COLORS = { dark: "#0a0e13", light: "#f6f4ee" }; // = --bg of each them
 var HOUR = 3600000, DAY = 24 * HOUR;
 var HKT_OFFSET = 8 * HOUR;          // Hong Kong time = UTC+8
 var LIGHT_FROM = 6, DARK_FROM = 19; // hours, Hong Kong time
-var pageChoice = "";                // the toggle's choice when localStorage cannot keep it
+var pageChoice = null;              // the toggle's choice when localStorage cannot keep it
 
 // The theme the schedule gives at time `now` (ms): light 06:00-19:00 HKT, dark otherwise
 function scheduledTheme(now) {
@@ -43,17 +42,11 @@ function nextThemeChange(now) {
         if (midnight + hours[i] * HOUR > hk) return midnight + hours[i] * HOUR - HKT_OFFSET;
     }
 }
-// "dark@1767000000000" -> "dark" while that time is still ahead (and no more than a day ahead)
-function parseChoice(value, now) {
-    var parts = String(value || "").split("@");
-    var until = Number(parts[1]);
-    return (parts[0] === "light" || parts[0] === "dark") && until > now && until <= now + DAY ? parts[0] : null;
-}
-// The toggle's choice while it holds, else null
+// The toggle's choice, else null (then the schedule applies)
 function storedTheme() {
-    var now = Date.now(), stored = null;
-    try { stored = window.localStorage.getItem(THEME_KEY); } catch (e) { /* use pageChoice */ }
-    return parseChoice(stored, now) || parseChoice(pageChoice, now);
+    var t = null;
+    try { t = window.localStorage.getItem(THEME_KEY); } catch (e) { /* use pageChoice */ }
+    return t === "light" || t === "dark" ? t : pageChoice;
 }
 function wantedTheme() {
     return storedTheme() || scheduledTheme(Date.now());
@@ -69,8 +62,8 @@ function applyTheme(theme) {
     for (var j = 0; j < toggles.length; j++) syncThemeToggle(toggles[j], theme);
 }
 function setTheme(theme) {
-    pageChoice = theme + "@" + nextThemeChange(Date.now());
-    try { window.localStorage.setItem(THEME_KEY, pageChoice); } catch (e) { /* not stored: holds on this page only */ }
+    pageChoice = theme;
+    try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* not stored: holds on this page only */ }
     applyTheme(theme);
 }
 function syncThemeToggle(btn, theme) {
@@ -81,8 +74,8 @@ function syncThemeToggle(btn, theme) {
     btn.title = label;
 }
 
-// Apply the wanted theme now, and again at the next 06:00 or 19:00 HKT (a choice made with the
-// toggle also ends then)
+// Apply the wanted theme now, and again at the next 06:00 or 19:00 HKT (no change there for a
+// visitor who has used the toggle)
 var themeTimer = null;
 function refreshTheme() {
     applyTheme(wantedTheme());

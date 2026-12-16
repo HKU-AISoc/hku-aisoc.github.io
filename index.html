@@ -12,14 +12,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 <script>
 /* Same theme as the rest of the site (modules/toploader.js, keep in step): the header toggle's choice
-   while it holds ("aisoc-theme" = "<theme>@<end time in ms>"), else Hong Kong time (UTC+8):
-   light 06:00-19:00, dark 19:00-06:00 */
+   ("aisoc-theme"), else Hong Kong time (UTC+8): light 06:00-19:00, dark 19:00-06:00 */
 (function () {
-  var now = Date.now(), v = "";
-  try { v = window.localStorage.getItem("aisoc-theme") || ""; } catch (e) {}
-  var p = v.split("@"), t = p[0], until = Number(p[1]);
-  if (!((t === "light" || t === "dark") && until > now && until <= now + 864e5)) {
-    var h = new Date(now + 8 * 36e5).getUTCHours();
+  var t = null;
+  try { t = window.localStorage.getItem("aisoc-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    var h = new Date(Date.now() + 8 * 36e5).getUTCHours();
     t = h >= 6 && h < 19 ? "light" : "dark";
   }
   document.documentElement.setAttribute("data-theme", t);
