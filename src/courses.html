@@ -384,7 +384,7 @@
             <div>
               <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Courses</p>
               <h2 id="courses-title">Course reviews</h2>
-              <p class="sec-intro">Seniors reviewed 19 courses. Each card rates difficulty and workload out of 7 and lists their tips and the reasons the course matters for AI.</p>
+              <p class="sec-intro">Seniors reviewed <span class="cg-n">19</span> courses. Each card rates difficulty and workload out of 7 and lists their tips and the reasons the course matters for AI.</p>
               <p class="sec-intro">Took a course that is missing here, or have more to say? <a href="./course-review.html">Add your tips in the course review form</a>.</p>
             </div>
             <a class="more" href="#APAISyll">Course order by syllabus track&nbsp;<span class="arr" aria-hidden="true">→</span></a>
@@ -1149,22 +1149,193 @@
 
   </div>
 
+  <script src="../modules/reviews-endpoint.js"></script>
+  <script>
+    // Reviews sent through the course review form (src/course-review.html) and ticked "Publish" in the
+    // society's Google Sheet (tools/course-review-collector.gs). Their lines join the two lists of the
+    // course's card, their ratings are averaged with the card's own (which counts as one rating), and a
+    // course with no card gets a new one at the end. The last copy is kept in localStorage, so on a later
+    // visit they are on the page before the filter and the search below read the cards; the page then asks
+    // the Sheet for the latest and, if anything changed, redraws them and fires "courses:updated".
+    (function () {
+      var url = window.REVIEWS_ENDPOINT, KEY = 'aisoc-published-reviews';
+      var list = document.querySelector('.cg-list'), jump = document.querySelector('.cg-index .jump');
+      if (!url || !list || !jump || !window.fetch || !Element.prototype.closest) return;
+      var CODE = /[A-Z]{4}\d{4}/g;
+      var COLORS = { COMP: 'ac-cyan', MATH: 'ac-pink', STAT: 'ac-amber', SDST: 'ac-amber', APAI: 'ac-green', ASAI: 'ac-green', BASC: 'ac-purple' };
+      var base = list.querySelectorAll('.course').length;
+      var drawn = null;
+
+      function make(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; }
+      function live(el) { el.setAttribute('data-live', ''); return el; }
+      // One list item per line; bullets and numbers people type at the start are dropped
+      function lines(s) {
+        return String(s || '').split(/\n+/).map(function (l) { return l.replace(/^\s*(?:[-*•·●◦▪]|\d{1,2}[.)、])\s*/, '').trim(); }).filter(Boolean);
+      }
+      function meterHtml(v) {
+        var h = '<b' + (v > 7 ? ' title="over the scale"' : '') + '>' + v + '/7</b><span class="meter" aria-hidden="true">';
+        for (var i = 1; i <= 7; i++) h += i <= v ? '<i class="on"></i>' : '<i></i>';
+        return h + (v > 7 ? '<i class="over"></i>' : '') + '</span>';
+      }
+      function avg(nums) { return nums.length ? Math.round(nums.reduce(function (a, b) { return a + b; }, 0) / nums.length) : 0; }
+      function staticCard(codes) {
+        for (var i = 0; i < codes.length; i++) {
+          var el = document.getElementById(codes[i]);
+          if (el && el.classList.contains('course') && !el.hasAttribute('data-live')) return el;
+        }
+        return null;
+      }
+      function section(kind, mark, label) {
+        var sec = make('div', 'course-sec ' + kind), h = make('h4', 'lbl'), m = make('span', '', mark);
+        m.setAttribute('aria-hidden', 'true');
+        h.appendChild(m); h.appendChild(document.createTextNode(label));
+        sec.appendChild(h); sec.appendChild(make('ul'));
+        return sec;
+      }
+      function addLines(card, kind, items) {
+        if (!items.length) return;
+        var sec = card.querySelector('.course-sec.' + kind);
+        if (!sec) {
+          sec = live(kind === 'tips' ? section('tips', '>', "Seniors' Suggestions & Comments") : section('why', '?', 'Why do I need to learn this'));
+          card.querySelector('.course-in').appendChild(sec);
+        }
+        var ul = sec.querySelector('ul');
+        items.forEach(function (t) { ul.appendChild(live(make('li', '', t))); });
+      }
+      function setMeter(card, kind, label, nums) {
+        var m = card.querySelector('.m.' + kind), dd = m && m.querySelector('dd');
+        if (dd) { // the card's own rating ("3/7") counts as one more
+          if (!nums.length) return;
+          var own = parseInt(dd.querySelector('b').textContent, 10);
+          dd.setAttribute('data-live-orig', dd.innerHTML);
+          dd.innerHTML = meterHtml(avg(isNaN(own) ? nums : [own].concat(nums)));
+          return;
+        }
+        if (!nums.length) return;
+        var dl = card.querySelector('.meters');
+        if (!dl) { dl = make('dl', 'meters'); card.querySelector('.course-title').after(dl); }
+        var row = make('div', 'm ' + kind), dt = make('dt', '', label);
+        dd = make('dd');
+        dd.innerHTML = meterHtml(avg(nums));
+        row.appendChild(dt); row.appendChild(dd);
+        dl.appendChild(row);
+      }
+      function newCard(codes, title, n) {
+        var id = codes[0], card = live(make('article', 'filecard course ' + (COLORS[id.slice(0, 4)] || 'ac-blue')));
+        card.id = id;
+        card.setAttribute('data-sem', '');
+        card.setAttribute('data-codes', codes.join(' '));
+        if (title) card.setAttribute('data-title', title);
+        var bar = make('p', 'filecard-bar');
+        bar.setAttribute('aria-hidden', 'true');
+        bar.appendChild(make('span', '', 'courses/' + id.toLowerCase() + '.md'));
+        bar.appendChild(make('span', '', String(n).padStart(2, '0')));
+        var body = make('div', 'filecard-body course-in'), head = make('div', 'course-head'), t = make('div', 'course-title');
+        var h3 = make('h3'), hash = make('span', 'hash', '# ');
+        hash.setAttribute('aria-hidden', 'true');
+        h3.appendChild(hash); h3.appendChild(document.createTextNode(codes.join(' / ')));
+        t.appendChild(h3);
+        if (title) t.appendChild(make('p', 'renamed', title));
+        var rk = make('div', 'rk');
+        rk.appendChild(make('span', 'rk-k', 'RIC HKU reviews:'));
+        codes.forEach(function (c) {
+          var a = make('a', 'rk-a', c), ext = make('span', 'ext', '↗');
+          a.href = 'https://richku.com/courses/' + c; a.target = '_blank'; a.rel = 'noopener';
+          a.setAttribute('aria-label', c + ' reviews on RIC HKU (opens in a new tab)');
+          ext.setAttribute('aria-hidden', 'true');
+          a.appendChild(ext); rk.appendChild(document.createTextNode(' ')); rk.appendChild(a);
+        });
+        head.appendChild(t); head.appendChild(rk);
+        body.appendChild(head);
+        card.appendChild(bar); card.appendChild(body);
+        var chip = live(make('a', card.className.replace(/.*\b(ac-[a-z]+)\b.*/, '$1'), id));
+        chip.href = '#' + id;
+        var ft = make('span', 'ft');
+        ft.setAttribute('aria-hidden', 'true');
+        chip.insertBefore(ft, chip.firstChild);
+        jump.insertBefore(chip, jump.querySelector('a.dir'));
+        list.appendChild(card);
+        return card;
+      }
+
+      function clear() {
+        document.querySelectorAll('[data-live]').forEach(function (el) { el.parentNode.removeChild(el); });
+        document.querySelectorAll('[data-live-orig]').forEach(function (dd) { dd.innerHTML = dd.getAttribute('data-live-orig'); dd.removeAttribute('data-live-orig'); });
+      }
+      function draw(reviews) {
+        clear();
+        var groups = {}, order = [];
+        reviews.forEach(function (r) {
+          var codes = String(r && r.code || '').toUpperCase().match(CODE);
+          if (!codes) return;
+          var card = staticCard(codes), key = card ? card.id : codes.join(' ');
+          if (!groups[key]) { groups[key] = { card: card, codes: codes, title: '', list: [] }; order.push(key); }
+          if (!groups[key].title && r.title) groups[key].title = String(r.title);
+          groups[key].list.push(r);
+        });
+        var fresh = order.filter(function (k) { return !groups[k].card; }).sort();
+        order = order.filter(function (k) { return groups[k].card; }).concat(fresh);
+        var n = base;
+        order.forEach(function (k) {
+          var g = groups[k], card = g.card || newCard(g.codes, g.title, ++n);
+          var tips = [], why = [], diff = [], work = [];
+          g.list.forEach(function (r) {
+            tips = tips.concat(lines(r.tips)); why = why.concat(lines(r.why));
+            if (+r.difficulty >= 1 && +r.difficulty <= 7) diff.push(+r.difficulty);
+            if (+r.workload >= 1 && +r.workload <= 7) work.push(+r.workload);
+          });
+          setMeter(card, 'diff', 'Difficulty:', diff);
+          setMeter(card, 'work', 'Workload:', work);
+          addLines(card, 'tips', tips);
+          addLines(card, 'why', why);
+        });
+        var count = document.querySelector('.cg-n');
+        if (count) count.textContent = list.querySelectorAll('.course').length;
+        drawn = JSON.stringify(reviews);
+      }
+
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
+      if (Array.isArray(cached)) { try { draw(cached); } catch (e) { clear(); } }
+
+      fetch(url + '?view=published', { cache: 'no-store' })
+        .then(function (res) { return res.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !Array.isArray(j.reviews)) return;
+          try { localStorage.setItem(KEY, JSON.stringify(j.reviews)); } catch (e) { /* private mode */ }
+          if (JSON.stringify(j.reviews) === drawn) return;
+          draw(j.reviews);
+          document.dispatchEvent(new Event('courses:updated'));
+          // A link to a card that only now exists (courses.html#ASAI3010): go there
+          var id = decodeURIComponent(location.hash.slice(1)), t = id && document.getElementById(id);
+          if (t && t.hasAttribute('data-live') && window.scrollY < 200) t.scrollIntoView();
+        })
+        .catch(function () { /* offline or the Sheet is down: the cards as they are */ });
+    })();
+  </script>
   <script>
     // Filter the course cards by the semester they are offered in (the cards stay readable without JS)
     (function () {
       var filter = document.querySelector('.cg-filter');
       if (!filter) return;
-      var cards = Array.prototype.slice.call(document.querySelectorAll('.course[data-sem]'));
       var buttons = filter.querySelectorAll('button[data-f]');
       var status = filter.querySelector('.seg-status');
-      var chips = document.querySelectorAll('.cg-index .jump a:not(.dir)');
       var current = 'all';
+      // Read on every change: published reviews can add cards after the page loads ("courses:updated").
+      // A card with no semester (data-sem="") shows only under All.
+      function offered(c, f) { return f === 'all' || c.dataset.sem.split(' ').indexOf(f) !== -1; }
       function apply(f) {
         current = f;
         var shown = 0;
-        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.course[data-sem]'));
+        var chips = document.querySelectorAll('.cg-index .jump a:not(.dir)');
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.f === f));
+          var ct = b.querySelector('.ct');
+          if (ct) ct.textContent = cards.filter(function (c) { return offered(c, b.dataset.f); }).length;
+        });
         cards.forEach(function (c) {
-          var show = f === 'all' || c.dataset.sem.split(' ').indexOf(f) !== -1;
+          var show = offered(c, f);
           c.hidden = !show;
           if (show) shown++;
         });
@@ -1175,6 +1346,8 @@
         status.textContent = f === 'all' ? 'Showing all ' + shown + ' courses' : 'Showing ' + shown + ' courses offered in Sem ' + f;
       }
       buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.dataset.f); }); });
+      document.addEventListener('courses:updated', function () { apply(current); });
+      if (document.querySelector('.course[data-live]')) apply(current); // cards from the saved copy: count them
       // A link to a card the filter has hidden (e.g. from a syllabus track): show every course first
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -1261,63 +1434,74 @@
       function make(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; }
 
       // ---- What can be found ----
-      var entries = [], byCode = {}, order = 0;
-      document.querySelectorAll('.cg-list .course[id]').forEach(function (card) {
-        var e = { kind: 'card', code: card.id.toUpperCase(), el: card, head: card.querySelector('h3'), title: '', text: [], order: order++ };
-        e.codes = [e.code];
-        card.querySelectorAll('.renamed, .note, .course-sec li').forEach(function (x) { e.text.push(txt(x)); });
-        entries.push(e); byCode[e.code] = e;
-      });
-      var syll = {};
-      document.querySelectorAll('#APAISyll .clist li').forEach(function (li) {
-        var t = li.querySelector('.ttl'), a = li.querySelector('a.code'), v = li.closest('[data-intake]');
-        if (!t || !v) return;
-        var c = t.cloneNode(true);
-        c.querySelectorAll('.sub, .tag').forEach(function (x) { x.parentNode.removeChild(x); });
-        var title = txt(c), code = a ? txt(a).toUpperCase() : '', key = code || title.toLowerCase();
-        var e = syll[key];
-        if (!e) {
-          e = syll[key] = { kind: 'syll', code: code, codes: code ? [code] : [], title: title, rows: {}, text: [], order: order++ };
-          entries.push(e);
-        }
-        if (!e.rows[v.dataset.intake]) e.rows[v.dataset.intake] = li; // a course listed twice (ASAI4099): its first row
-        if (e.text.indexOf(title) < 0) e.text.push(title);
-        var sub = txt(t.querySelector('.sub'));
-        if (sub && e.text.indexOf(sub) < 0) e.text.push(sub);
-      });
-      // Same code on a card and in the syllabus: the card takes the syllabus title
-      entries.forEach(function (e) { if (e.kind === 'card' && syll[e.code]) { e.title = syll[e.code].title; syll[e.code].card = e; } });
-      // The syllabi list the STAT courses under SDST codes and the APAI courses under ASAI codes (as the
-      // section intro says), so an old STAT or APAI code also finds the syllabus row
-      var PREFIX = { SDST: 'STAT', ASAI: 'APAI' };
-      Object.keys(syll).forEach(function (k) {
-        var s = syll[k], old = s.code && PREFIX[s.code.slice(0, 4)];
-        if (!old) return;
-        s.codes.push(old + s.code.slice(4));
-        s.alias = old + ' courses are listed under ' + s.code.slice(0, 4) + ' codes';
-      });
-      PAIRS.forEach(function (p) {
-        var card = byCode[p[0]], s = syll[p[1]];
-        if (!card) return;
-        var n = NOTES[p[0]] || [];
-        card.codes.push(p[1]);
-        card.alias = n[0] || 'New code: ' + p[1];
-        if (s) {
-          if (s.codes.indexOf(p[0]) < 0) s.codes.push(p[0]);
-          s.alias = n[1] || 'Old code: ' + p[0];
-          if (p[2]) { card.title = s.title; s.card = card; }
-        }
-      });
-      // Short forms people type for words in the titles
-      var SHORT = { ml: 'machine learning', dl: 'deep learning', nlp: 'natural language processing', cv: 'computer vision', ai: 'artificial intelligence', hpc: 'high-performance computing', gis: 'geographic information systems' };
-      entries.forEach(function (e) {
-        if (!e.title && TITLES[e.code]) e.title = TITLES[e.code];
-        // Codes and short forms count as title words, so "BASC9002 leadership" and "nlp" find their course
-        var extra = e.codes.slice(), t = e.title.toLowerCase();
-        for (var k in SHORT) if (t.indexOf(SHORT[k]) >= 0) extra.push(k);
-        e.titleWords = words(e.title + ' ' + extra.join(' '));
-        e.allWords = words(e.title + ' ' + extra.join(' ') + ' ' + e.text.join(' '));
-      });
+      // Built again on "courses:updated", when published reviews from the Sheet add lines or cards
+      var entries = [];
+      function build() {
+        entries = [];
+        var byCode = {}, order = 0;
+        document.querySelectorAll('.cg-list .course[id]').forEach(function (card) {
+          var e = { kind: 'card', code: card.id.toUpperCase(), el: card, head: card.querySelector('h3'), title: card.getAttribute('data-title') || '', text: [], order: order++ };
+          // A card added from the Sheet lists its codes (e.g. "ASAI3010 APAI3010")
+          e.codes = (card.getAttribute('data-codes') || e.code).toUpperCase().split(' ');
+          if (e.codes.length > 1) e.alias = 'Listed as ' + e.codes.join(' and ');
+          card.querySelectorAll('.renamed, .note, .course-sec li').forEach(function (x) { e.text.push(txt(x)); });
+          entries.push(e); byCode[e.code] = e;
+        });
+        var syll = {};
+        document.querySelectorAll('#APAISyll .clist li').forEach(function (li) {
+          var t = li.querySelector('.ttl'), a = li.querySelector('a.code'), v = li.closest('[data-intake]');
+          if (!t || !v) return;
+          var c = t.cloneNode(true);
+          c.querySelectorAll('.sub, .tag').forEach(function (x) { x.parentNode.removeChild(x); });
+          var title = txt(c), code = a ? txt(a).toUpperCase() : '', key = code || title.toLowerCase();
+          var e = syll[key];
+          if (!e) {
+            e = syll[key] = { kind: 'syll', code: code, codes: code ? [code] : [], title: title, rows: {}, text: [], order: order++ };
+            entries.push(e);
+          }
+          if (!e.rows[v.dataset.intake]) e.rows[v.dataset.intake] = li; // a course listed twice (ASAI4099): its first row
+          if (e.text.indexOf(title) < 0) e.text.push(title);
+          var sub = txt(t.querySelector('.sub'));
+          if (sub && e.text.indexOf(sub) < 0) e.text.push(sub);
+        });
+        // Same code on a card and in the syllabus: the card takes the syllabus title (a card from the Sheet keeps its own)
+        entries.forEach(function (e) {
+          if (e.kind !== 'card') return;
+          e.codes.forEach(function (c) { if (syll[c] && !syll[c].card) { e.title = e.title || syll[c].title; syll[c].card = e; } });
+        });
+        // The syllabi list the STAT courses under SDST codes and the APAI courses under ASAI codes (as the
+        // section intro says), so an old STAT or APAI code also finds the syllabus row
+        var PREFIX = { SDST: 'STAT', ASAI: 'APAI' };
+        Object.keys(syll).forEach(function (k) {
+          var s = syll[k], old = s.code && PREFIX[s.code.slice(0, 4)];
+          if (!old) return;
+          s.codes.push(old + s.code.slice(4));
+          s.alias = old + ' courses are listed under ' + s.code.slice(0, 4) + ' codes';
+        });
+        PAIRS.forEach(function (p) {
+          var card = byCode[p[0]], s = syll[p[1]];
+          if (!card) return;
+          var n = NOTES[p[0]] || [];
+          card.codes.push(p[1]);
+          card.alias = n[0] || 'New code: ' + p[1];
+          if (s) {
+            if (s.codes.indexOf(p[0]) < 0) s.codes.push(p[0]);
+            s.alias = n[1] || 'Old code: ' + p[0];
+            if (p[2]) { card.title = s.title; s.card = card; }
+          }
+        });
+        // Short forms people type for words in the titles
+        var SHORT = { ml: 'machine learning', dl: 'deep learning', nlp: 'natural language processing', cv: 'computer vision', ai: 'artificial intelligence', hpc: 'high-performance computing', gis: 'geographic information systems' };
+        entries.forEach(function (e) {
+          if (!e.title && TITLES[e.code]) e.title = TITLES[e.code];
+          // Codes and short forms count as title words, so "BASC9002 leadership" and "nlp" find their course
+          var extra = e.codes.slice(), t = e.title.toLowerCase();
+          for (var k in SHORT) if (t.indexOf(SHORT[k]) >= 0) extra.push(k);
+          e.titleWords = words(e.title + ' ' + extra.join(' '));
+          e.allWords = words(e.title + ' ' + extra.join(' ') + ' ' + e.text.join(' '));
+        });
+      }
+      build();
 
       // ---- Matching ----
       function codeScore(code, q) {
@@ -1554,6 +1738,7 @@
 
       // ---- Events ----
       input.addEventListener('input', update);
+      document.addEventListener('courses:updated', function () { build(); if (!pop.hidden) update(); });
       input.addEventListener('keydown', function (ev) {
         if (ev.isComposing || ev.keyCode === 229) return;
         var n = items.length, shown = !pop.hidden;

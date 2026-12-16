@@ -111,7 +111,7 @@ var SITE_NAV = [
         { label: "events", href: "./home.html#events", desc: "12 events across 3 academic years" }
     ] },
     { id: "freshmen", label: "freshmen-guide/", href: "./courses.html", dot: "var(--cyan)", menuLabel: "Freshmen guide pages", items: [
-        { label: "course-guide", href: "./courses.html", desc: "Seniors' tips on 19 courses" },
+        { label: "course-guide", href: "./courses.html", desc: "Seniors' tips, course by course" },
         { label: "applied-ai-syllabus", href: "./courses.html#APAISyll", desc: "MATH, STAT, COMP, BASc, language & common core" },
         { label: "source-guide", href: "./sourceaccess.html", desc: "How members access shared academic sources" },
         { label: "course-planner", href: "./course%20helper.html", desc: "Plan all 8 semesters with prerequisite checks" },
