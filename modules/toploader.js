@@ -12,21 +12,51 @@
 // The current page is worked out from location.pathname only.
 //
 // Colour theme: <html data-theme="dark|light">. This file is loaded synchronously in <head>, so the
-// attribute is set before the first paint (no flash of the wrong theme). A choice made with the header
-// toggle is kept in localStorage "aisoc-theme"; without one the theme follows prefers-color-scheme,
-// also when that changes. Every storage access is wrapped in try/catch (sandboxed previews block it).
+// attribute is set before the first paint (no flash of the wrong theme).
+// By default the theme follows the time in Hong Kong (HKT = UTC+8 all year, no daylight saving):
+// light from 06:00 to 19:00, dark from 19:00 to 06:00, wherever the visitor is, and an open page
+// changes by itself at those times. The header toggle still switches it: the choice holds until the
+// next 06:00 or 19:00 HKT, then the schedule takes over again. It is kept in localStorage
+// "aisoc-theme" as "<theme>@<end time in ms>", so it applies on every page and in every tab; a bare
+// "light"/"dark" left by older versions of the site is ignored. Every storage access is wrapped in
+// try/catch (sandboxed previews block it; the choice then holds on this page only).
+// index.html repeats the first-paint part of this in its own inline script: keep the two in step.
 
 var THEME_KEY = "aisoc-theme";
 var THEME_COLORS = { dark: "#0a0e13", light: "#f6f4ee" }; // = --bg of each theme (browser UI colour)
+var HOUR = 3600000, DAY = 24 * HOUR;
+var HKT_OFFSET = 8 * HOUR;          // Hong Kong time = UTC+8
+var LIGHT_FROM = 6, DARK_FROM = 19; // hours, Hong Kong time
+var pageChoice = "";                // the toggle's choice when localStorage cannot keep it
 
-function storedTheme() {
-    try {
-        var t = window.localStorage.getItem(THEME_KEY);
-        return t === "light" || t === "dark" ? t : null;
-    } catch (e) { return null; }
+// The theme the schedule gives at time `now` (ms): light 06:00-19:00 HKT, dark otherwise
+function scheduledTheme(now) {
+    var h = new Date(now + HKT_OFFSET).getUTCHours();
+    return h >= LIGHT_FROM && h < DARK_FROM ? "light" : "dark";
 }
-function systemTheme() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+// The first 06:00 or 19:00 HKT after `now` (ms)
+function nextThemeChange(now) {
+    var hk = now + HKT_OFFSET;
+    var midnight = hk - hk % DAY;
+    var hours = [LIGHT_FROM, DARK_FROM, LIGHT_FROM + 24];
+    for (var i = 0; i < hours.length; i++) {
+        if (midnight + hours[i] * HOUR > hk) return midnight + hours[i] * HOUR - HKT_OFFSET;
+    }
+}
+// "dark@1767000000000" -> "dark" while that time is still ahead (and no more than a day ahead)
+function parseChoice(value, now) {
+    var parts = String(value || "").split("@");
+    var until = Number(parts[1]);
+    return (parts[0] === "light" || parts[0] === "dark") && until > now && until <= now + DAY ? parts[0] : null;
+}
+// The toggle's choice while it holds, else null
+function storedTheme() {
+    var now = Date.now(), stored = null;
+    try { stored = window.localStorage.getItem(THEME_KEY); } catch (e) { /* use pageChoice */ }
+    return parseChoice(stored, now) || parseChoice(pageChoice, now);
+}
+function wantedTheme() {
+    return storedTheme() || scheduledTheme(Date.now());
 }
 function currentTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -39,7 +69,8 @@ function applyTheme(theme) {
     for (var j = 0; j < toggles.length; j++) syncThemeToggle(toggles[j], theme);
 }
 function setTheme(theme) {
-    try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* not stored: still applies to this page */ }
+    pageChoice = theme + "@" + nextThemeChange(Date.now());
+    try { window.localStorage.setItem(THEME_KEY, pageChoice); } catch (e) { /* not stored: holds on this page only */ }
     applyTheme(theme);
 }
 function syncThemeToggle(btn, theme) {
@@ -50,16 +81,22 @@ function syncThemeToggle(btn, theme) {
     btn.title = label;
 }
 
-applyTheme(storedTheme() || systemTheme());
-if (window.matchMedia) {
-    var themeQuery = window.matchMedia("(prefers-color-scheme: light)");
-    var onSystemTheme = function () { if (!storedTheme()) applyTheme(systemTheme()); };
-    if (themeQuery.addEventListener) themeQuery.addEventListener("change", onSystemTheme);
-    else if (themeQuery.addListener) themeQuery.addListener(onSystemTheme);
+// Apply the wanted theme now, and again at the next 06:00 or 19:00 HKT (a choice made with the
+// toggle also ends then)
+var themeTimer = null;
+function refreshTheme() {
+    applyTheme(wantedTheme());
+    window.clearTimeout(themeTimer);
+    themeTimer = window.setTimeout(refreshTheme, nextThemeChange(Date.now()) - Date.now());
 }
+refreshTheme();
+// Timers wait while a tab is in the background or the computer sleeps, and a page restored with the
+// Back button kept its old state: check again whenever the page is shown
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshTheme(); });
+window.addEventListener("pageshow", function (e) { if (e.persisted) refreshTheme(); });
 // A choice made in another tab applies here too
 window.addEventListener("storage", function (e) {
-    if (e.key === THEME_KEY) applyTheme(storedTheme() || systemTheme());
+    if (e.key === THEME_KEY || e.key === null) applyTheme(wantedTheme());
 });
 // <meta name="theme-color"> comes after this script in <head>: set it again once it exists
 document.addEventListener("DOMContentLoaded", function () { applyTheme(currentTheme()); });
