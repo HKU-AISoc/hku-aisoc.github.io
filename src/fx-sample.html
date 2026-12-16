@@ -27,10 +27,14 @@
       var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var root = document.documentElement;
       for (k in on) root.classList.toggle('fx-' + k, on[k]);
-      /* fx-armed: outputs wait (hidden, space kept) until their command has been typed.
-         Never armed under reduced motion; a timer in the main script disarms it if anything fails. */
-      if (!still && 'IntersectionObserver' in window) root.classList.add('fx-armed');
-      window.AISOC_FX = { DEF: DEF, on: on, still: still };
+      window.AISOC_FX = { DEF: DEF, on: on, still: still, ready: false };
+      /* fx-armed: outputs wait (invisible, space kept) until their command has been typed.
+         Never armed under reduced motion. Failsafe: if the main script has not started 4 s from now
+         (it failed to load or to parse), the page is disarmed and everything shows. */
+      if (!still && 'IntersectionObserver' in window) {
+        root.classList.add('fx-armed');
+        window.setTimeout(function () { if (!window.AISOC_FX.ready) root.classList.remove('fx-armed'); }, 4000);
+      }
     })();
   </script>
 
@@ -41,7 +45,7 @@
       background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
       background-size: 56px 56px; background-position: -1px -1px;
       -webkit-mask-image: radial-gradient(ellipse 40% 60% at 86% 30%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 40% 60% at 86% 30%, #000 0%, transparent 75%); }
-    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 64px; align-items: center; padding-top: 72px; padding-bottom: 72px; }
+    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 64px; align-items: center; padding-top: 80px; padding-bottom: 72px; }
     .hero .prompt { margin-bottom: 24px; }
     .hero h1 { max-width: 16ch; }
     .hero h1 .accent { color: var(--green); }
@@ -53,8 +57,8 @@
     .neo-old span { display: block; color: var(--soft); font-size: 15px; line-height: 1.6; }
     .t-also { margin-top: 10px; color: var(--dim); font-size: 15px; line-height: 1.6; }
     .t-out { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--soft); }
-    .t-out:empty { display: none; }
-    .t-out p { overflow-wrap: anywhere; }
+    .t-out:empty { margin-top: 0; }
+    .t-out p { overflow-wrap: anywhere; white-space: pre-wrap; }
     .t-out .err { color: var(--pink); }
     .t-out .ok { color: var(--green); }
     .t-form { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 0 14px; min-height: 52px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
@@ -99,20 +103,23 @@
 
     /* =====================================================================
        FX 1 · type: a command is typed after the prompt, with a block cursor
-       .fx-ty > .d (typed) .at (the cell under the cursor) .r (not typed yet)
+       .fx-ty > .fx-d (typed) .fx-at (the cell under the cursor) .fx-r (not typed yet)
        Every character is in the DOM from the start, so nothing moves.
+       (The helper classes are prefixed: general.css has one-letter colour utilities such as .d and .p.)
        ===================================================================== */
-    .fx-ty .r { color: transparent; }
-    .fx-ty .at { background: var(--green); color: transparent; }
-    .fx-ty .at.wait { animation: blink 1.05s steps(1) infinite; }
-    .fx-ty .eol { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -0.14em; }
-    .fx-ty .eol::after { content: ""; position: absolute; left: 0; top: -0.04em; width: 0.6em; height: 1.16em; background: var(--green); animation: blink 1.05s steps(1) infinite; }
-    .c-green .fx-ty .at, .c-green .fx-ty .eol::after { background: var(--on-green); }
-    .c-light .fx-ty .at, .c-light .fx-ty .eol::after { background: var(--inv-text); }
+    .fx-ty .fx-r { color: transparent; }
+    .fx-ty .fx-at { background: var(--green); color: transparent; }
+    .fx-ty .fx-at.wait { animation: blink 1.05s steps(1) infinite; }
+    .fx-ty .fx-eol { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -0.14em; }
+    .fx-ty .fx-eol::after { content: ""; position: absolute; left: 0; top: -0.13em; width: 0.6em; height: 1.333em; background: var(--green); animation: blink 1.05s steps(1) infinite; }
+    .c-green .fx-ty .fx-at, .c-green .fx-ty .fx-eol::after { background: var(--on-green); }
+    .c-light .fx-ty .fx-at, .c-light .fx-ty .fx-eol::after { background: var(--inv-text); }
     html.fx-armed.fx-type [data-fx-type]:not(.fx-ty):not(.fx-done) { color: transparent; }
 
-    /* FX 2 · out: the output of a command appears line by line, hard cuts (no fades) */
-    html.fx-armed.fx-out [data-fx-out]:not(.fx-shown) { visibility: hidden; }
+    /* FX 2 · out: the output of a command appears line by line, hard cuts (no fades).
+       Waiting output is transparent, not removed: it stays in the Tab order and in the accessibility tree,
+       and a group prints at once when focus lands in it (see the focusin listener). */
+    html.fx-armed.fx-out [data-fx-out]:not(.fx-shown) { opacity: 0; pointer-events: none; }
 
     /* FX 3 · neo: neofetch block (logo | key: value | palette) */
     html:not(.fx-neo) .neo-new, html.fx-neo .neo-old { display: none; }
@@ -123,15 +130,17 @@
     .nf-rule { color: var(--dim); overflow: hidden; white-space: nowrap; }
     .nf dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.5ch; }
     .nf dt { color: var(--green); font-weight: 700; }
-    .nf dd { color: var(--soft); overflow-wrap: anywhere; }
+    .nf dd { color: var(--soft); overflow-wrap: anywhere; text-wrap: balance; }
     .nf-sw { display: flex; gap: 0; margin-top: 8px; }
     .nf-sw i { width: 2.4ch; height: 14px; }
 
     /* FX 4 · sh: a working shell (history, Tab, suggestion, scrollback) */
-    .t-ps { flex: none; color: var(--green); font: 700 16px var(--mono); white-space: nowrap; }
-    .t-ps .pp { color: var(--cyan); font-weight: 500; }
-    .t-field { position: relative; flex: 1; min-width: 0; }
-    .t-ghost { position: absolute; left: 0; top: 0; max-width: 100%; height: 50px; overflow: hidden; color: var(--dim); font: 500 16px/50px var(--mono); white-space: pre; pointer-events: none; }
+    /* a long working directory is cut with an ellipsis; the input keeps at least 12 characters */
+    .t-ps { display: flex; flex: 0 1 auto; min-width: 0; color: var(--green); font: 700 16px var(--mono); white-space: nowrap; }
+    .t-ps .pp { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cyan); font-weight: 500; }
+    .t-field { position: relative; flex: 1 0 12ch; min-width: 0; }
+    /* decorative (aria-hidden, repeated by the hint line), so it is deliberately fainter than --dim */
+    .t-ghost { position: absolute; left: 0; top: 0; max-width: 100%; height: 50px; overflow: hidden; color: color-mix(in srgb, var(--dim) 60%, transparent); font: 500 16px/50px var(--mono); white-space: pre; pointer-events: none; }
     .t-ghost i { font-style: normal; visibility: hidden; }
     .t-form input { position: relative; caret-shape: block; }
     html.fx-sh .t-out { max-height: 11.2em; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
@@ -148,19 +157,20 @@
     html:not(.fx-sh) .t-hint .h-sh, html:not(.fx-sh) .t-ghost { display: none; }
     html:not(.fx-sh):not(.fx-tui) .t-hint { display: none; }
     html:not(.fx-sh) .t-ps .pp { display: none; }
+    html.fx-sh .t-also { display: none; }
 
     /* FX 5 · tui: the selected row of a command list is shown in reverse video */
     html.fx-tui .cmds a { position: relative; }
     html.fx-tui .cmds a::before { content: "▸" / ""; position: absolute; left: -6px; top: 10px; color: var(--green); font-weight: 800; opacity: 0; }
     html.fx-tui .cmds a:hover::before, html.fx-tui .cmds a:focus-visible::before { opacity: 1; }
     html.fx-tui .cmds a:hover .k, html.fx-tui .cmds a:focus-visible .k { background: var(--green); color: var(--on-green); text-decoration: none; box-shadow: -0.5ch 0 0 var(--green), 0.5ch 0 0 var(--green); border-radius: 1px; }
-    html.fx-tui .cmds a:focus-visible { outline: none; background: var(--bar); color: var(--text); }
+    html.fx-tui .cmds a:focus-visible { background: var(--bar); color: var(--text); }
     .t-hint .h-tui { display: none; }
     html.fx-tui .term-body:has(.cmds:focus-within) .t-hint .h-tui { display: inline; }
     html.fx-tui .term-body:has(.cmds:focus-within) .t-hint .h-sh { display: none; }
 
     /* FX 6 · status: the vim status bar is live, and docked to the window on desktop */
-    .statusbar .mode { min-width: 9ch; text-align: center; }
+    .statusbar .mode { flex: none; min-width: calc(7ch + 28px); text-align: center; }
     html.fx-status .statusbar .mode[data-m="insert"] { background: var(--cyan); color: var(--on-cyan); }
     html.fx-status .statusbar .mode[data-m="visual"] { background: var(--amber); color: var(--on-amber); }
     html.fx-status .statusbar .mode[data-m="command"] { background: var(--text); color: var(--bg); }
@@ -168,17 +178,23 @@
     .statusbar .file.is-hint { color: var(--text); }
     .statusbar .file.is-err { color: var(--pink); }
     .statusbar .pos, .statusbar .clock { color: var(--soft); white-space: nowrap; }
-    .statusbar .pos { min-width: 6ch; text-align: right; }
+    .statusbar .pos { min-width: calc(3ch + 28px); text-align: right; }
     html:not(.fx-status) .statusbar .pos, html:not(.fx-status) .statusbar .clock { display: none; }
-    .statusbar .fx-cmd { width: 28ch; max-width: 50vw; min-height: 0; height: 22px; padding: 0; border: 0; border-radius: 0; background: none; outline: none; color: var(--text); font: 500 14px/1.6 var(--mono); caret-color: var(--green); caret-shape: block; }
+    /* while the ":" command line is open it takes the free space of the bar */
+    .statusbar.is-cmd .file { display: flex; flex: 1 1 28ch; text-overflow: clip; }
+    .statusbar.is-cmd .totop, .statusbar.is-cmd .spacer { display: none; }
+    .statusbar .fx-cmd { flex: 1; width: auto; min-width: 0; min-height: 0; height: 22px; padding: 0; border: 0; border-radius: 0; background: none; outline: none; color: var(--text); font: 500 14px/1.6 var(--mono); caret-color: var(--green); caret-shape: block; }
     @media (min-width: 901px) {
       html.fx-status .statusbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; flex-wrap: nowrap; }
+      /* a focused element is never left under the bar */
+      html.fx-status { scroll-padding-bottom: 56px; }
       html.fx-status .statusbar > * { white-space: nowrap; }
       html.fx-status .foot { padding-bottom: 43px; }
       html.fx-status .toast { bottom: 64px; }
       html.fx-status .fx-panel { bottom: 56px; }
     }
-    @media (max-width: 900px) { .statusbar .clock { display: none; } }
+    @media (max-width: 900px) { .statusbar .clock { display: none; } .foot { padding-bottom: 64px; } }
+    html:not(.fx-status) .foot { padding-bottom: 64px; } /* sample only: room for the fx.conf chip */
 
     /* FX 7 · tail: an event log that prints, then waits with a cursor */
     .fx-log { margin-top: 10px; font: 500 15px/1.7 var(--mono); color: var(--soft); }
@@ -191,26 +207,33 @@
 
     /* FX 8 · count: a number "loads" behind a spinner (| / - \) */
     .num .spin { color: var(--green); }
+    html.fx-armed.fx-count [data-fx-count]:not(.fx-done) { color: transparent; }
 
     /* FX 9 · sel: selected text in reverse video */
     html.fx-sel ::selection { background: var(--green); color: var(--on-green); }
+    /* on a green surface the reverse is the other way round */
+    html.fx-sel :is(.c-green, .btn-primary, .pill, .statusbar .mode, .tier.a) ::selection,
+    html.fx-sel :is(.btn-primary, .pill, .statusbar .mode, .tier.a)::selection { background: var(--on-green); color: var(--green); }
+    html.fx-sel .c-green .btn-ink::selection, html.fx-sel .c-green .btn-ink ::selection { background: var(--green); color: var(--on-green); }
 
     /* FX 10 · boot: a short boot log in the terminal window, then the screen clears */
     .fx-bootlog { position: absolute; inset: 43px 0 0 0; z-index: 2; padding: 20px 24px; background: var(--term-bg); color: var(--soft); font: 500 15px/1.7 var(--mono); }
-    .fx-bootlog p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fx-bootlog p { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
     .fx-bootlog .ok { color: var(--green); font-weight: 700; }
 
     /* FX 13 · crt: scan lines and phosphor glow (dark theme only) */
     html.fx-crt:not([data-theme="light"]) body::after { content: ""; position: fixed; inset: 0; z-index: 2000; pointer-events: none;
-      background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.38) 100%); }
+      background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.18) 100%); }
     html.fx-crt:not([data-theme="light"]) :is(.term, .statusbar, .prompt, .eyebrow, .brand, h1, h2, .num) { text-shadow: 0 0 7px color-mix(in srgb, currentColor 42%, transparent); }
-    html.fx-crt:not([data-theme="light"]) .content.fx-crt-on { animation: fx-crt-on .42s cubic-bezier(.2, .8, .3, 1) both; transform-origin: 50% 30vh; }
-    @keyframes fx-crt-on { 0% { transform: scale(0.4, 0.004); filter: brightness(4); } 45% { transform: scale(1, 0.004); filter: brightness(3); } 100% { transform: none; filter: none; } }
+    /* power-on: the picture opens from a line. clip-path, not transform: no box moves, so nothing
+       below the fold is mistaken for "scrolled into view" */
+    html.fx-crt:not([data-theme="light"]) .content.fx-crt-on { animation: fx-crt-on .42s cubic-bezier(.2, .8, .3, 1) both; }
+    @keyframes fx-crt-on { 0% { clip-path: inset(30vh 30% calc(100% - 30vh - 2px)); filter: brightness(4); } 45% { clip-path: inset(30vh 0 calc(100% - 30vh - 2px)); filter: brightness(3); } 100% { clip-path: inset(0); filter: none; } }
 
     /* FX 14 · rain: falling glyphs behind the hero terminal, in place of the grid */
     .fx-raincv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.5;
       -webkit-mask-image: radial-gradient(ellipse 46% 70% at 84% 34%, #000 0%, transparent 78%); mask-image: radial-gradient(ellipse 46% 70% at 84% 34%, #000 0%, transparent 78%); }
-    html.fx-rain .hero::before { display: none; }
+    @media (prefers-reduced-motion: no-preference) { html.fx-rain .hero::before { display: none; } }
 
     /* ---------- fx.conf panel (sample chrome) ---------- */
     .fx-panel { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: min(380px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow-pop); font: 500 14px/1.5 var(--mono); }
@@ -234,9 +257,10 @@
     .fx-acts button:hover { border-color: var(--green); color: var(--green); }
     .fx-still { padding: 0 14px 12px; color: var(--amber); font: 400 14px/1.5 var(--sans); }
 
+    @media (max-width: 1180px) { .hero-grid { gap: 48px; } }
     @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 56px; padding-bottom: 56px; }
-      .hero::before { -webkit-mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 64px; padding-bottom: 56px; }
+      .hero::before, .fx-raincv { -webkit-mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 50% 22% at 100% 0%, #000 0%, transparent 75%); }
       .hero .term { max-width: 640px; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats li:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -245,7 +269,7 @@
       .grid.cols-3 { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
-      .hero-grid { padding-top: 40px; gap: 40px; }
+      .hero-grid { padding-top: 48px; gap: 40px; }
       .hero .prompt { margin-bottom: 18px; }
       .hero .cta-row { margin-top: 28px; }
       .neo img { width: 72px; height: 72px; margin: -14px -10px -14px -14px; }
@@ -253,14 +277,29 @@
       .stats li { padding: 24px 12px 26px 0; }
       .stats li + li { padding-left: 16px; }
       .stats li:nth-child(3) { padding-left: 0; }
+      .stats .lbl { margin-top: 10px; }
       .fx-log li { grid-template-columns: 8ch minmax(0, 1fr); }
       .fx-log .t { display: none; }
       .fx-bootlog { padding: 18px 16px; }
       .fx-panel { right: 8px; bottom: 8px; width: min(380px, calc(100vw - 16px)); }
       .card { padding: 28px 24px; }
     }
+    @media (max-width: 360px) {
+      .stats { grid-template-columns: minmax(0, 1fr); }
+      .stats li, .stats li + li, .stats li:nth-child(3) { display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-left: 0; }
+      .stats li + li { border-top: 1px solid var(--line-soft); }
+      .num { flex: none; min-width: 2.8em; font-size: 36px; }
+      .stats .lbl { margin-top: 0; }
+    }
+    /* Paper: everything is printed, whatever has or has not played */
+    @media print {
+      html.fx-armed [data-fx-out] { opacity: 1 !important; }
+      html.fx-armed [data-fx-type], html.fx-armed [data-fx-count] { color: inherit !important; }
+      html.fx-status .statusbar { position: static; }
+      .fx-panel { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .fx-ty .eol::after, .fx-ty .at.wait { animation: none; }
+      .fx-ty .fx-eol::after, .fx-ty .fx-at.wait { animation: none; }
       .fx-raincv { display: none; }
       html.fx-crt .content.fx-crt-on { animation: none; }
     }
@@ -277,7 +316,7 @@
 
     <main class="content bands" id="main">
 
-      <div class="fx-intro">
+      <div class="fx-intro" lang="zh-Hans">
         <div class="wrap">
           <p><b>样例页 · Terminal effects sample。</b>这是首页几个真实区块的副本，叠加了 14 个终端风格特效；页头、页脚、配色全部来自线上的 <code>general.css</code> 与 <code>toploader.js</code>。右下角 <b>fx.conf</b> 面板可以逐项开关并重播：<b>A 档</b>（默认开）克制、不影响阅读；<b>B 档</b>（默认关）更张扬。页面下方是 <a href="#audit">命令行装饰语句的检查结果</a>和<a href="#catalogue">特效清单</a>。告诉我保留哪些，我再接入正式页面。</p>
         </div>
@@ -288,7 +327,7 @@
         <div class="wrap">
           <div class="hero-grid">
             <div class="hero-copy">
-              <p class="fx-label"><b>type + out</b>敲出 <code>whoami</code>，回车后标题、导语、按钮按行打印；光标最后停在标题末尾。</p>
+              <p class="fx-label" lang="zh-Hans"><b>type + out</b>敲出 <code>whoami</code>，回车后标题、导语、按钮按行打印；光标最后停在标题末尾。</p>
               <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw" data-fx-type data-fx-then="hero">whoami</span></p>
               <h1 id="hero-title" data-fx-out="hero">HKU <span class="accent">Artificial Intelligence</span> Society<span class="cur" aria-hidden="true"></span></h1>
               <p class="lead" data-fx-out="hero">HKU AISoc is a student society at The University of Hong Kong. We run talks, exhibitions, competitions and socials, and we keep a course guide and a semester planner for freshmen.</p>
@@ -299,11 +338,11 @@
             </div>
 
             <div>
-              <p class="fx-label"><b>neo + tui + sh</b>（B 档 <b>boot</b>）neofetch 信息块；列表行反显选中，聚焦后 ↑↓ 或 j k 移动；底部是真能用的 shell：试试 <code>ls</code>、<code>cd freshmen-guide</code>、Tab、↑、<code>sudo</code>。</p>
+              <p class="fx-label" lang="zh-Hans"><b>neo + tui + sh</b>（B 档 <b>boot</b>）neofetch 信息块；列表行反显选中，聚焦后 ↑↓ 或 j k 移动；底部是真能用的 shell：试试 <code>ls</code>、<code>cd freshmen-guide</code>、Tab、↑、<code>sudo</code>。</p>
               <div class="term" id="hero-term" role="group" aria-labelledby="term-title">
                 <div class="term-bar">
                   <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="term-title" id="term-title">aisoc@hku: ~</span>
+                  <span class="term-title" id="term-title">aisoc — help</span>
                 </div>
                 <div class="term-body">
                   <div class="neo neo-old">
@@ -334,6 +373,7 @@
                     <li data-fx-out="help"><a href="./faq.html"><span class="k">faq</span><span>questions about membership and events</span><span class="go" aria-hidden="true">→</span></a></li>
                     <li data-fx-out="help"><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">join</span><span>membership application form</span><span class="go" aria-hidden="true">↗</span></a></li>
                   </ul>
+                  <p class="t-also" data-fx-out="help"># also try: sources, syllabus, instagram, email, links</p>
                   <div class="t-out" id="t-out" role="log" aria-live="polite" aria-label="Terminal output" data-fx-out="help"></div>
                   <form class="t-form" id="t-form" autocomplete="off" data-fx-out="help">
                     <label class="sr-only" for="t-in">Type a command, for example ls, then press Enter</label>
@@ -350,7 +390,7 @@
             </div>
           </div>
 
-          <p class="fx-label"><b>count</b>数字先转 <code>| / - \</code> 再出结果，像 CLI 在取数；滚动进入视口时播放一次。</p>
+          <p class="fx-label" lang="zh-Hans"><b>count</b>数字先转 <code>| / - \</code> 再出结果，像 CLI 在取数；滚动进入视口时播放一次。</p>
           <ul class="stats" aria-label="HKU AISoc in numbers">
             <li><p class="num" data-fx-count>2023</p><p class="lbl">Founded by BASc (Applied AI) students</p></li>
             <li><p class="num" data-fx-count>12</p><p class="lbl">Events featured across 3 academic years</p></li>
@@ -371,14 +411,14 @@
           </div>
           <div class="fx-two">
             <div>
-              <p class="fx-label"><b>tail</b>（B 档 <b>decode</b> 作用于上面的标题）敲出命令后日志逐行流出，最后停在等待光标。内容是首页现有的 12 场活动。</p>
+              <p class="fx-label" lang="zh-Hans"><b>tail</b>（B 档 <b>decode</b> 作用于上面的标题）敲出命令后日志逐行流出，最后停在等待光标。内容是首页现有的 12 场活动。</p>
               <div class="term" role="group" aria-labelledby="log-title">
                 <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="log-title">aisoc@hku: ~/events</span></div>
                 <div class="term-body">
                   <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/events</span>$ <span class="nw" data-fx-type data-fx-then="tail" data-fx-step="170">tail -f events.log</span></p>
                   <ol class="fx-log" aria-label="Events, oldest first">
-                    <li data-fx-out="tail" data-cat="exhibition"><span class="y">2023–24</span><span class="t">exhibition</span><span>Exhibition 2024</span></li>
                     <li data-fx-out="tail" data-cat="industry"><span class="y">2023–24</span><span class="t">industry</span><span>Talk from NVIDIA</span></li>
+                    <li data-fx-out="tail" data-cat="exhibition"><span class="y">2023–24</span><span class="t">exhibition</span><span>Exhibition 2024</span></li>
                     <li data-fx-out="tail" data-cat="talk"><span class="y">2024–25</span><span class="t">talk</span><span>Technical Talk</span></li>
                     <li data-fx-out="tail" data-cat="orientation"><span class="y">2024–25</span><span class="t">orientation</span><span>Orientation Camp</span></li>
                     <li data-fx-out="tail" data-cat="orientation"><span class="y">2024–25</span><span class="t">orientation</span><span>Orientation Day</span></li>
@@ -395,7 +435,7 @@
               </div>
             </div>
             <div class="fx-stack">
-              <p class="fx-label"><b>status</b>看窗口最底部：状态栏常驻。点进任意输入框变 <b>INSERT</b>，选中文字变 <b>VISUAL</b>；鼠标悬停链接时显示 <code>:e 文件名</code>；右侧是滚动位置（Top / 42% / Bot）和香港时间。手机端不固定，仍在页脚。</p>
+              <p class="fx-label" lang="zh-Hans"><b>status</b>看窗口最底部：状态栏常驻。点进任意输入框变 <b>INSERT</b>，选中文字变 <b>VISUAL</b>；鼠标悬停链接时显示 <code>:e 文件名</code>；右侧是滚动位置（Top / 42% / Bot）和香港时间。手机端不固定，仍在页脚。</p>
               <div class="panel">
                 <h3>Try the status bar</h3>
                 <p>Hover these links and watch the bottom bar: <a href="./faq.html">the FAQ</a>, <a href="#audit">the audit below</a>, <a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener">Instagram&nbsp;↗</a> and <a href="mailto:aisoc@connect.hku.hk">the society's email</a>.</p>
@@ -403,7 +443,7 @@
                 <p><input id="fx-try" type="text" placeholder="type anything" style="width:100%"></p>
                 <p>Select part of this sentence for VISUAL mode.</p>
               </div>
-              <p class="fx-label"><b>keys</b>（B 档）打开后按 <code>:</code> 在底栏输入命令，例如 <code>:e faq</code>、<code>:theme light</code>、<code>:crt on</code>、<code>:q</code>；Esc 退出。</p>
+              <p class="fx-label" lang="zh-Hans"><b>keys</b>（B 档）打开后按 <code>:</code> 在底栏输入命令，例如 <code>:e faq</code>、<code>:theme light</code>、<code>:crt on</code>、<code>:q</code>；Esc 退出。</p>
             </div>
           </div>
         </div>
@@ -414,11 +454,11 @@
         <div class="wrap">
           <div class="sec-head">
             <div>
-              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>join/</p>
+              <p class="eyebrow"><span class="n">02</span><span class="d">—</span>./join</p>
               <h2 id="join-title" data-fx-decode>Get involved</h2>
             </div>
           </div>
-          <p class="fx-label"><b>type</b>卡片上的命令在滚动进入视口时各敲一次（三张依次）；卡片正文不隐藏，只有命令在打字。</p>
+          <p class="fx-label" lang="zh-Hans"><b>type</b>卡片上的命令在滚动进入视口时各敲一次（三张依次）；卡片正文不隐藏，只有命令在打字。</p>
           <div class="grid cols-3">
             <article class="card c-green">
               <p class="card-k">$ <span class="nw" data-fx-type>./join --member</span></p>
@@ -443,7 +483,7 @@
       </section>
 
       <!-- ===== 03 Audit of the command-line decorations ===== -->
-      <section class="sec alt" id="audit" aria-labelledby="audit-title">
+      <section class="sec alt" id="audit" aria-labelledby="audit-title" lang="zh-Hans">
         <div class="wrap">
           <div class="sec-head">
             <div>
@@ -462,7 +502,7 @@
       </section>
 
       <!-- ===== 04 Catalogue ===== -->
-      <section class="sec" id="catalogue" aria-labelledby="cat-title">
+      <section class="sec" id="catalogue" aria-labelledby="cat-title" lang="zh-Hans">
         <div class="wrap">
           <div class="sec-head">
             <div>
@@ -484,7 +524,7 @@
 
   </div>
 
-  <details class="fx-panel" id="fx-panel">
+  <details class="fx-panel" id="fx-panel" lang="zh-Hans">
     <summary>fx.conf <span class="ct" id="fx-ct"></span></summary>
     <div class="fx-list" id="fx-list"></div>
     <p class="fx-still" id="fx-still" hidden>系统已开启“减少动态效果”：打字、逐行输出等动画被跳过，只保留交互类特效。</p>
@@ -511,20 +551,20 @@
          The catalogue: one list drives the panel and the table in section 04
          ------------------------------------------------------------------ */
       var FX = [
-        { id: 'type', tier: 'A', name: '命令打字', desc: '提示符后的命令逐字敲出，块状光标跟着走，敲完才“执行”。首屏、终端窗口、卡片上的命令都适用。', cost: '首屏标题晚约 0.8 秒出现。正式接入时建议每个会话只播一次（sessionStorage），之后直接显示。' },
-        { id: 'out', tier: 'A', name: '逐行输出', desc: '命令的输出按行依次出现，硬切不淡入，和真实终端的 stdout 一样。', cost: '先占位后显示，无布局位移。脚本出错时 4 秒后自动全部显示。' },
-        { id: 'neo', tier: 'A', name: 'neofetch 信息块', desc: '终端窗口顶部改为 neofetch 排版：logo、键值信息、调色板色块；theme 一行随主题实时变化。', cost: '静态，无动画。终端窗口高约多 60px。' },
-        { id: 'sh', tier: 'A', name: '真能用的 shell', desc: '有目录树的迷你 shell：ls / cd / pwd / cat / open、Tab 补全、↑↓ 历史、灰色联想（→ 接受）、滚动回看，报错格式与 bash 一致并带“did you mean”。', cost: '约 7 KB 脚本。目录树采用检查表统一后的命名，全站印出来的每一条命令在这里都能执行。' },
+        { id: 'type', tier: 'A', name: '命令打字', desc: '提示符后的命令逐字敲出，块状光标跟着走，敲完才“执行”。首屏、终端窗口、卡片上的命令都适用。', cost: '首屏标题晚约 1 秒出现。正式接入时建议每个会话只播一次（sessionStorage），之后直接显示。' },
+        { id: 'out', tier: 'A', name: '逐行输出', desc: '命令的输出按行依次出现，硬切不淡入，和真实终端的 stdout 一样。', cost: '先占位后显示，无布局位移。等待中的内容仍在 Tab 顺序和读屏树里，焦点落上去立即显示；主脚本 4 秒内没启动（加载或解析失败）时自动全部显示。' },
+        { id: 'neo', tier: 'A', name: 'neofetch 信息块', desc: '终端窗口顶部改为 neofetch 排版：logo、键值信息、调色板色块；theme 一行随主题实时变化。', cost: '静态，无动画。终端窗口高约多 140px（手机约 190px）。' },
+        { id: 'sh', tier: 'A', name: '真能用的 shell', desc: '有目录树的迷你 shell：ls / cd / pwd / cat / open、Tab 补全、↑↓ 历史、灰色联想（→ 接受）、滚动回看，报错格式与 bash 一致并带“did you mean”；窗口标题随当前目录变化。', cost: '约 21 KB 源码（gzip 后约 6 KB）。目录树采用检查表统一后的命名，各页面印出来的命令在这里都能执行。' },
         { id: 'tui', tier: 'A', name: 'TUI 选中行', desc: '命令列表悬停或聚焦时，命令名反显并出现 ▸；聚焦后 ↑↓ / j k 移动，Home / End 跳首尾。', cost: '只在焦点位于列表内时接管方向键，不影响页面滚动。' },
-        { id: 'status', tier: 'A', name: '活的状态栏', desc: '底部 vim 状态栏常驻窗口：NORMAL / INSERT / VISUAL 随操作切换，悬停链接显示 :e 文件名，右侧显示滚动位置与香港时间。', cost: '桌面端占用窗口底部 43px；900px 以下不固定，仍在页脚。' },
-        { id: 'tail', tier: 'A', name: 'tail -f 日志', desc: '活动列表以日志形式逐行流出，结尾停在闪烁光标“waiting for the next event”。', cost: '13 行共约 2.5 秒，只播一次；不循环滚动。' },
+        { id: 'status', tier: 'A', name: '活的状态栏', desc: '底部 vim 状态栏常驻窗口：NORMAL / INSERT / VISUAL 随操作切换，悬停链接显示 :e 文件名（用该页提示符里的名字，如 faq.md），右侧显示滚动位置与香港时间。', cost: '桌面端占用窗口底部 43px；900px 以下不固定，仍在页脚。' },
+        { id: 'tail', tier: 'A', name: 'tail -f 日志', desc: '活动列表以日志形式逐行流出，结尾停在闪烁光标“waiting for the next event”。', cost: '13 行约 2 秒（连同敲命令约 4 秒），只播一次；不循环滚动。' },
         { id: 'count', tier: 'A', name: '数字转子', desc: '统计数字先显示 | / - \\ 转子再给出结果，四个数字依次落定。', cost: '约 0.5–1 秒。读屏软件始终读到真实数字。' },
         { id: 'sel', tier: 'A', name: '反显选区', desc: '选中文字时用绿底深色字的反显，和终端一致。', cost: '无。' },
-        { id: 'boot', tier: 'B', name: '开机自检', desc: '终端窗口先打印 4 行 [  OK  ] 启动日志，然后清屏进入 neofetch。', cost: '多约 1.1 秒，建议每会话只播一次。' },
+        { id: 'boot', tier: 'B', name: '开机自检', desc: '终端窗口先打印 4 行 [  OK  ] 启动日志，然后清屏进入 neofetch。', cost: '开机日志约 1.3 秒，占用的是原本的等待时间，不额外延迟；建议每会话只播一次。' },
         { id: 'decode', tier: 'B', name: '标题解码', desc: '二级标题进入视口时从乱码逐字解出（约 0.5 秒）。', cost: '比较抢眼；等宽字体下不位移。读屏软件读到的是原标题。' },
-        { id: 'keys', tier: 'B', name: ': 命令行', desc: '按 : 在状态栏输入命令（:e faq、:theme light、:crt on、:q），Esc 退出。需要同时开启 status。', cost: '单字符快捷键按 WCAG 2.1.4 必须能关闭，正式接入需要给出开关。' },
-        { id: 'crt', tier: 'B', name: 'CRT 模式', desc: '扫描线、暗角、荧光字晕，开启瞬间有显像管点亮动画。仅深色主题。', cost: '扫描线会让正文对比度下降约 7%，建议只作为访客手动开启的彩蛋（shell 里输入 crt on）。' },
-        { id: 'rain', tier: 'B', name: '字符雨', desc: '首屏终端背后的网格换成缓慢下落的 0/1 与 AISOC 字符。', cost: 'canvas，约 14 帧/秒，离开视口或切到后台自动暂停。' }
+        { id: 'keys', tier: 'B', name: ': 命令行', desc: '按 : 在状态栏输入命令（:e faq.md、:theme light、:crt on、:q），Esc 退出并回到原来的焦点；状态栏悬停时显示的每条提示都可以原样输入。需要同时开启 status。', cost: '单字符快捷键按 WCAG 2.1.4 必须能关闭，正式接入需要给出开关。' },
+        { id: 'crt', tier: 'B', name: 'CRT 模式', desc: '扫描线、暗角、荧光字晕，开启瞬间有显像管点亮动画。仅深色主题。', cost: '扫描线让正文对比度下降约 7%，四角因暗角再低一些（最暗处仍高于 4.5:1）；建议只作为访客手动开启的彩蛋（shell 里输入 crt on）。' },
+        { id: 'rain', tier: 'B', name: '字符雨', desc: '首屏终端背后的网格换成缓慢下落的 0/1 与 AISOC 字符。', cost: 'canvas，约 12 帧/秒，离开视口或切到后台自动暂停。动画会一直播放，按 WCAG 2.2.2 正式接入时必须给访客一个看得见的暂停／关闭开关（样例里可在 shell 输入 rain off）。' }
       ];
 
       function save() { try { window.sessionStorage.setItem('aisoc-fx', JSON.stringify(on)); } catch (e) { /* this page only */ } }
@@ -545,13 +585,13 @@
         var text = node.getAttribute('data-fx-text');
         if (text == null) { text = node.textContent; node.setAttribute('data-fx-text', text); }
         if (!on.type || !motion()) { node.textContent = text; node.classList.add('fx-done'); done(); return; }
-        var d = el('span', 'd'), at = el('span', 'at'), r = el('span', 'r'), i = 0;
+        var d = el('span', 'fx-d'), at = el('span', 'fx-at'), r = el('span', 'fx-r'), i = 0;
         node.textContent = '';
         node.appendChild(d); node.appendChild(at); node.appendChild(r);
         node.classList.add('fx-ty');
         function draw() { d.textContent = text.slice(0, i); at.textContent = text.charAt(i); r.textContent = text.slice(i + 1); }
         function finish() {
-          var eol = el('span', 'eol');
+          var eol = el('span', 'fx-eol');
           node.textContent = text; node.appendChild(eol);
           later(function () { node.textContent = text; node.classList.remove('fx-ty'); node.classList.add('fx-done'); done(); }, 260);
         }
@@ -563,7 +603,7 @@
         }
         draw();
         at.classList.add('wait');
-        later(function () { at.classList.remove('wait'); tick(); }, 320 + (wait || 0) + Number(node.getAttribute('data-fx-delay') || 0));
+        later(function () { at.classList.remove('wait'); tick(); }, 230 + (wait || 0) + Number(node.getAttribute('data-fx-delay') || 0));
       }
       function printGroup(name, step) {
         var list = $$('[data-fx-out="' + name + '"]');
@@ -578,7 +618,7 @@
       /* ------------------------------------------------------------------
          FX boot: runs once in the hero terminal, before its command is typed
          ------------------------------------------------------------------ */
-      var BOOT = ['Mounted /home/aisoc.', 'Started events.service: 12 events since 2023.', 'Started freshmen-guide.service: 19 courses.', 'Reached target aisoc@hku.'];
+      var BOOT = ['Mounted /home/aisoc.', 'Started events: 12 logged.', 'Started guide: 19 courses.', 'Reached target aisoc@hku.'];
       function boot(term, done) {
         if (!on.boot || !motion()) { done(); return; }
         var box = el('div', 'fx-bootlog'); box.setAttribute('aria-hidden', 'true');
@@ -599,6 +639,7 @@
       function spin(node, i) {
         var value = node.getAttribute('data-fx-text');
         if (value == null) { value = node.textContent; node.setAttribute('data-fx-text', value); }
+        node.classList.add('fx-done');
         if (!on.count || !motion()) { node.textContent = value; return; }
         var sr = el('span', 'sr-only', value), vis = el('span', 'spin'), f = 0, until = 420 + i * 190, t0 = performance.now();
         vis.setAttribute('aria-hidden', 'true');
@@ -632,12 +673,12 @@
       /* ------------------------------------------------------------------
          Triggers: each effect plays once, when its element scrolls into view
          ------------------------------------------------------------------ */
-      var io = null, armedAt = 0;
+      var io = null, ioOut = null, armedAt = 0;
       function play(node) {
         if (node.hasAttribute('data-fx-type')) {
           var group = node.getAttribute('data-fx-then'), step = Number(node.getAttribute('data-fx-step') || 70);
           /* data-fx-wait: only when the element is on screen as the page opens (the hero command goes first) */
-          var early = performance.now() - armedAt < 500, wait = early ? Number(node.getAttribute('data-fx-wait') || 0) : 0;
+          var early = performance.now() - armedAt < 700, wait = early ? Number(node.getAttribute('data-fx-wait') || 0) : 0;
           var go = function (w) { typeText(node, function () { if (group) later(function () { printGroup(group, step); }, 120); }, w); };
           var term = node.closest('#hero-term');
           if (term && on.boot && motion()) boot(term, function () { go(0); }); else go(wait);
@@ -647,9 +688,22 @@
           decode(node);
         }
       }
+      /* The element whose arrival on screen starts an effect: the terminal window for the command inside
+         the hero terminal (so a boot log runs before anything in the window was read), else the element itself */
+      function watched(node) { return node.closest('#hero-term') || node; }
+      /* A group whose command was never played is shown as it is, without animation */
+      function finishGroup(name) {
+        $$('[data-fx-out="' + name + '"]').forEach(function (n) { n.classList.add('fx-shown'); });
+        $$('[data-fx-then="' + name + '"]').forEach(function (n) {
+          if (n.classList.contains('fx-ty') || n.classList.contains('fx-done')) return;
+          n.classList.add('fx-done');
+          if (io) io.unobserve(watched(n));
+        });
+      }
       function arm() {
         stopAll();
         if (io) io.disconnect();
+        if (ioOut) ioOut.disconnect();
         $$('.fx-bootlog').forEach(function (b) { b.remove(); });
         $$('[data-fx-out]').forEach(function (n) { n.classList.remove('fx-shown'); });
         $$('[data-fx-type], [data-fx-count], [data-fx-decode]').forEach(function (n) {
@@ -661,12 +715,45 @@
         var targets = $$('[data-fx-type], [data-fx-count], [data-fx-decode]');
         armedAt = performance.now();
         if (!motion()) { targets.forEach(play); showEverything(); return; }
+        /* An effect starts when its element has stayed on screen for a moment: something that only
+           passes through the window during a jump or a smooth scroll does not play unseen. */
+        var pending = [];
         io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); play(e.target); } });
-        }, { threshold: 0.6, rootMargin: '0px 0px -6% 0px' });
-        targets.forEach(function (n) { io.observe(n); });
+          entries.forEach(function (e) {
+            var hit = pending.filter(function (x) { return x.el === e.target; });
+            hit.forEach(function (x) {
+              window.clearTimeout(x.t); x.t = 0;
+              /* a one-line command must be mostly on screen; the tall terminal window only a quarter */
+              if (!e.isIntersecting || e.intersectionRatio < (x.el === x.node ? 0.6 : 0.25)) return;
+              x.t = later(function () {
+                if (x.done) return;
+                x.done = true;
+                if (!pending.some(function (y) { return y.el === x.el && !y.done; })) io.unobserve(x.el);
+                if (!x.node.classList.contains('fx-done')) play(x.node);
+              }, 220);
+            });
+          });
+        }, { threshold: [0.25, 0.6], rootMargin: '0px 0px -6% 0px' });
+        targets.forEach(function (n) { pending.push({ el: watched(n), node: n, t: 0, done: false }); });
+        pending.map(function (x) { return x.el; }).filter(function (elx, i, all) { return all.indexOf(elx) === i; }).forEach(function (elx) { io.observe(elx); });
+        /* Output that comes on screen while its command is already above the window (arriving from below,
+           a link to a section further down, scroll restoration) is shown at once: never an empty box. */
+        ioOut = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting || e.target.classList.contains('fx-shown')) return;
+            var name = e.target.getAttribute('data-fx-out'), cmd = $('[data-fx-then="' + name + '"]');
+            if (!cmd || cmd.classList.contains('fx-ty') || cmd.classList.contains('fx-done')) return;
+            if (cmd.getBoundingClientRect().bottom < 72) finishGroup(name);
+          });
+        });
+        $$('[data-fx-out]').forEach(function (n) { ioOut.observe(n); });
       }
-      /* Failsafe: if the script dies before this point the head script's "armed" state would hide the outputs */
+      /* Keyboard: when focus lands on output that is still waiting, its group prints at once */
+      document.addEventListener('focusin', function (e) {
+        var o = e.target.closest ? e.target.closest('[data-fx-out]:not(.fx-shown)') : null;
+        if (o) finishGroup(o.getAttribute('data-fx-out'));
+      });
+      /* If anything in this script throws, nothing may stay invisible (the head script has a timer for the case that it never runs) */
       window.addEventListener('error', function () { root.classList.remove('fx-armed'); });
 
       /* ------------------------------------------------------------------
@@ -674,6 +761,10 @@
          Node: { d: {name: node} } directory | { href, say } page | { text: [...] } readable file | x: executable
          ------------------------------------------------------------------ */
       var EVENTS = $$('.fx-log li:not(.wait)').map(function (li) { return $$('span', li).map(function (c) { return c.textContent; }).join('  '); });
+      var COURSES = {};
+      'APAI1001 BASC9001 BASC9002 CAES1000 CAES9821 COMP1117 COMP2113 COMP2119 COMP2120 COMP3340 CSCI9001 MATH1013 MATH2014 MATH3904 STAT1016 STAT2601 STAT2602 STAT3600 STAT3612'.split(' ').forEach(function (c) {
+        COURSES[c.toLowerCase() + '.md'] = { href: './courses.html#' + c, say: 'opening ' + c + ' in the course guide' };
+      });
       var FS = { d: {
         'about': { href: './home.html#whoweare', say: 'opening who we are', d: {} },
         'events': { href: '#events', say: 'jumped to #events', d: { 'events.log': { text: EVENTS } } },
@@ -682,7 +773,7 @@
         'freshmen-guide': { d: {
           'README.md': { href: './courses.html', say: 'opening the course guide' },
           'courses.md': { href: './courses.html', say: 'opening the course guide' },
-          'courses': { h: 1, href: './courses.html', say: 'opening the course guide', d: {} },
+          'courses': { href: './courses.html', say: 'opening the course guide', d: COURSES },
           'syllabus': { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
           'tracks': { h: 1, href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
           'sources.md': { href: './sourceaccess.html', say: 'opening the academic source guide' },
@@ -698,6 +789,8 @@
         'faq.md': { href: './faq.html', say: 'opening the FAQ' },
         'links.txt': { href: './links.html', say: 'opening links.txt' },
         'more.txt': { h: 1, href: './links.html', say: 'opening links.txt' },
+        'page.md': { h: 1, href: './template.html', say: 'opening the page template' },
+        'example.md': { h: 1, href: './template.html', say: 'opening the page template' },
         'join': { x: 1, href: FORM, ext: 1, say: 'opening the membership form in a new tab' }
       } };
       /* Commands on the PATH: the six rows of "help", plus the names the home page already accepts */
@@ -710,15 +803,20 @@
         instagram: { href: 'https://www.instagram.com/hku.ai.soc', ext: 1, say: 'opening @hku.ai.soc in a new tab' },
         email: { mail: 'aisoc@connect.hku.hk' }
       };
-      var BUILTIN = ['help', 'ls', 'cd', 'pwd', 'cat', 'tail', 'open', 'mail', 'whoami', 'date', 'echo', 'history', 'clear', 'neofetch', 'theme', 'crt', 'exit', 'instagram', 'email'];
+      var BUILTIN = ['help', 'ls', 'cd', 'pwd', 'cat', 'tail', 'open', 'mail', 'whoami', 'date', 'echo', 'history', 'clear', 'neofetch', 'theme', 'crt', 'rain', 'exit', 'instagram', 'email'];
+      var PATHCMD = /^(ls|cd|cat|tail|head|less|more|open|e|vim|nano)$/;
+      /* own properties only: "constructor" or "toString" typed as a command is not a page */
+      function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; }
       var HELP = [['ls [dir]', 'list a directory'], ['cd <dir>', 'change directory'], ['cat <file>', 'read a file, or open its page'], ['open <name>', 'open a page'], ['mail', 'copy the society email'], ['theme <t>', 'dark, light or auto'], ['history', 'what you typed'], ['clear', 'clear the screen']];
-      var cwd = [], hist = [], hpos = 0;
+      var cwd = [], hist = [], hpos = 0, tabbed = null;
       var out = $('#t-out'), form = $('#t-form'), input = $('#t-in'), ghost = $('#t-ghost'), cwdEl = $('#t-cwd');
 
       function pathStr(parts) { return '~' + (parts.length ? '/' + parts.join('/') : ''); }
       function resolvePath(arg) {
-        var parts = arg.charAt(0) === '~' || arg.charAt(0) === '/' ? [] : cwd.slice();
-        arg.replace(/^~/, '').split('/').forEach(function (seg) {
+        var home = /^\/home\/aisoc(\/|$)/.test(arg);
+        if (arg.charAt(0) === '/' && !home) return { parts: [], node: null }; /* nothing exists outside the home directory */
+        var parts = arg.charAt(0) === '~' || home ? [] : cwd.slice();
+        arg.replace(/^~/, '').replace(/^\/home\/aisoc/, '').split('/').forEach(function (seg) {
           if (!seg || seg === '.') return;
           if (seg === '..') parts.pop(); else parts.push(seg);
         });
@@ -736,11 +834,13 @@
         return acc;
       }
       function lookup(arg) {
-        var clean = arg.replace(/\/\*(\.\w+)?$/, '').replace(/(.)\/+$/, '$1'), r = resolvePath(clean), hits;
+        var clean = arg.replace(/\/\*(\.\w+)?$/, '').replace(/(.)\/+$/, '$1'), r = resolvePath(clean), hits, bin;
         if (r.node) return r.node;
-        hits = findByName(FS, clean.split('/').pop(), []);
+        if (clean.indexOf('/') >= 0) return null; /* a wrong directory is wrong */
+        hits = findByName(FS, clean, []);
         if (hits.length === 1) return hits[0];
-        return BIN[clean.replace(/\.(md|txt|html)$/, '')] ? resolvePath(BIN[clean.replace(/\.(md|txt|html)$/, '')]).node : null;
+        bin = own(BIN, clean.replace(/\.(md|txt|html)$/, ''));
+        return bin ? resolvePath(bin).node : null;
       }
       function mailTo(addr, sink) {
         if (window.copyEmail && !STANDALONE) window.copyEmail(addr);
@@ -749,13 +849,24 @@
       function label(name, node) { return name + (node.d ? '/' : node.x ? '*' : ''); }
       function cls(node) { return node.d ? 'dir' : node.x ? 'exe' : ''; }
 
+      /* An outside address as the status bar prints it: no scheme, no query */
+      function outside(href) { return href.replace(/^https?:\/\/(www\.)?/, '').split(/[?#]/)[0].replace(/\/$/, ''); }
+      function linkFor(arg) {
+        var hit = $$('a[href^="http"]').filter(function (a) { return outside(a.getAttribute('href')) === outside(arg); })[0];
+        return hit ? hit.getAttribute('href') : null;
+      }
+      function fileOf(href) {
+        var name = href.replace(/^\.\//, '').split('#')[0];
+        try { name = decodeURIComponent(name); } catch (e) { /* keep the raw name */ }
+        return name;
+      }
       function goTo(node, sink) {
         sink.line([['→ ' + node.say, 'ok']]);
         if (node.href.charAt(0) === '#') {
           var t = document.querySelector(node.href);
           if (t) t.scrollIntoView();
         } else if (STANDALONE) {
-          sink.line([['# sample page: this would open ' + (node.ext ? 'the form' : node.href.replace('./', '').split('#')[0]), 'dimc']]);
+          sink.line([['# sample page: this would open ' + (node.ext ? node.href.replace(/^https?:\/\/(www\.)?/, '').split(/[?#]/)[0].replace(/\/Pages\/.*$/, '') : fileOf(node.href)), 'dimc']]);
         } else if (node.ext) {
           var w = window.open(node.href, '_blank');
           if (w) { try { w.opener = null; } catch (err) { /* cross-origin already */ } } else window.location.href = node.href;
@@ -783,7 +894,7 @@
         var line = raw.trim().replace(/^(aisoc@hku:\S*)?[$❯]\s*/, '');
         if (!line) return;
         var argv = line.split(/\s+/), cmd = argv[0], arg = argv.slice(1).filter(function (a) { return a.charAt(0) !== '-'; })[0];
-        var r, names, k;
+        var r, names, k, args = argv.slice(1).filter(function (a) { return a.charAt(0) !== '-'; });
         if (cmd === 'sudo') { sink.line([['aisoc is not in the sudoers file. This incident will be reported.', 'err']]); return; }
         if (cmd === 'help' || cmd === 'man') {
           sink.line([['pages: ', 'dimc'], [Object.keys(BIN).concat(Object.keys(EXTRA)).join(' ')]]);
@@ -791,7 +902,7 @@
           return;
         }
         if (cmd === 'ls') {
-          r = resolvePath(arg || '.');
+          r = { node: arg ? lookup(arg) : resolvePath('.').node };
           if (!r.node) { sink.line([["ls: cannot access '" + arg + "': No such file or directory", 'err']]); return; }
           if (!r.node.d) { sink.line([[arg, cls(r.node)]]); return; }
           names = Object.keys(r.node.d).filter(function (n) { return !r.node.d[n].h; }).sort();
@@ -799,16 +910,18 @@
           return;
         }
         if (cmd === 'cd') {
+          if (args.length > 1) { sink.line([['bash: cd: too many arguments', 'err']]); return; }
           r = resolvePath(arg || '~');
           if (!r.node) { sink.line([['bash: cd: ' + arg + ': No such file or directory', 'err']]); return; }
           if (!r.node.d) { sink.line([['bash: cd: ' + arg + ': Not a directory', 'err']]); return; }
-          cwd = r.parts; cwdEl.textContent = pathStr(cwd);
+          cwd = r.parts; showCwd();
           return;
         }
         if (cmd === 'pwd') { sink.line([['/home/aisoc' + (cwd.length ? '/' + cwd.join('/') : '')]]); return; }
         if (cmd === 'whoami') { sink.line([['aisoc']]); sink.line([['# HKU Artificial Intelligence Society, est. 2023', 'dimc']]); return; }
         if (cmd === 'mail') { mailTo(arg || 'aisoc@connect.hku.hk', sink); return; }
-        if (EXTRA[cmd]) { if (EXTRA[cmd].mail) mailTo(EXTRA[cmd].mail, sink); else goTo(EXTRA[cmd], sink); return; }
+        k = own(EXTRA, cmd);
+        if (k) { if (k.mail) mailTo(k.mail, sink); else goTo(k, sink); return; }
         if (cmd === 'date') { k = hkTime(); sink.line([[k.date + ' ' + k.hm + ':' + k.s + ' HKT']]); return; }
         if (cmd === 'echo') { sink.line([[argv.slice(1).join(' ')]]); return; }
         if (cmd === 'history') { hist.forEach(function (h, i) { sink.row(String(i + 1), h); }); return; }
@@ -821,14 +934,22 @@
           else sink.line([['usage: theme dark|light|auto', 'err']]);
           return;
         }
+        if (cmd === 'rain') {
+          if (arg === 'on' || arg === 'off') { setFx('rain', arg === 'on'); sink.line([['→ rain: ' + arg + (arg === 'on' && still ? ' (not shown: reduced motion is on)' : ''), 'ok']]); }
+          else sink.line([['usage: rain on|off', 'err']]);
+          return;
+        }
         if (cmd === 'crt') {
           if (arg === 'on' || arg === 'off') { setFx('crt', arg === 'on'); sink.line([['→ crt: ' + arg + (arg === 'on' && root.getAttribute('data-theme') === 'light' ? ' (dark theme only: try theme dark)' : ''), 'ok']]); }
           else sink.line([['usage: crt on|off', 'err']]);
           return;
         }
-        if (cmd === 'rm' || cmd === 'mv' || cmd === 'touch' || cmd === 'mkdir') { sink.line([[cmd + ": cannot modify '" + (arg || '') + "': Read-only file system", 'err']]); return; }
+        k = own({ rm: 'cannot remove', mv: 'cannot move', touch: 'cannot touch', mkdir: 'cannot create directory' }, cmd);
+        if (k) { sink.line([[arg ? cmd + ': ' + k + " '" + arg + "': Read-only file system" : cmd + ': missing operand', 'err']]); return; }
         if (/^(cat|tail|head|less|more|open|e|vim|nano)$/.test(cmd)) {
           if (!arg) { sink.line([['usage: ' + cmd + ' <name>', 'err']]); return; }
+          /* open instagram.com/hku.ai.soc: what the status bar prints for an outside link */
+          if (cmd === 'open' && !lookup(arg) && linkFor(arg)) { goTo({ href: linkFor(arg), ext: 1, say: 'opening ' + outside(arg) + ' in a new tab' }, sink); return; }
           k = lookup(arg);
           if (!k) { sink.line([[cmd + ': ' + arg + ': No such file or directory', 'err']]); return; }
           if (k.text) { k.text.forEach(function (t) { sink.line([[t]]); }); return; }
@@ -838,7 +959,7 @@
           return;
         }
         /* ./name, a path to an executable, or a command on the PATH */
-        r = cmd.indexOf('/') >= 0 ? resolvePath(cmd) : (BIN[cmd] ? resolvePath(BIN[cmd]) : { node: null });
+        r = cmd.indexOf('/') >= 0 ? resolvePath(cmd) : (own(BIN, cmd) ? resolvePath(BIN[cmd]) : { node: null });
         if (r.node && cmd.indexOf('/') >= 0 && !r.node.x) { sink.line([['bash: ' + cmd + ': ' + (r.node.d ? 'Is a directory' : 'Permission denied'), 'err']]); return; }
         if (!r.node && cmd.indexOf('/') >= 0) { sink.line([['bash: ' + cmd + ': No such file or directory', 'err']]); return; }
         if (r.node && r.node.href) { goTo(r.node, sink); return; }
@@ -853,43 +974,53 @@
       function push(node) {
         out.appendChild(node);
         while (out.childNodes.length > 60) out.removeChild(out.firstChild);
+        if (out.scrollHeight > out.clientHeight) out.tabIndex = 0; /* a keyboard user can scroll back */
         out.scrollTop = out.scrollHeight;
       }
       var termSink = {
         line: function (list) { push(parts(el('p'), list)); },
         cols: function (list) { var p = el('p', 'cols'); list.forEach(function (x) { p.appendChild(el('span', x[1], x[0])); }); push(p); },
         row: function (k, v) { var p = el('p', 'row2'); p.appendChild(el('b', '', k)); p.appendChild(el('span', '', v)); push(p); },
-        clear: function () { out.textContent = ''; },
+        clear: function () { clearOut(); },
         close: function () { input.blur(); }
       };
+      function clearOut() { out.textContent = ''; out.removeAttribute('tabindex'); }
+      /* the prompt, and the window title like a terminal emulator's, follow the working directory */
+      function showCwd() {
+        cwdEl.textContent = pathStr(cwd);
+        $('#term-title').textContent = on.sh ? 'aisoc@hku: ' + pathStr(cwd) : 'aisoc — help';
+      }
       function echo(raw) {
         var p = el('p', 'echo');
         p.appendChild(el('span', 'pp', pathStr(cwd))); p.appendChild(el('span', 'p', '$ ')); p.appendChild(document.createTextNode(raw));
         push(p);
       }
-      /* The old behaviour (fx sh off): the last answer only, as on the live home page */
+      /* fx sh off: one answer at a time and page names only, like the present home page */
       function legacy(raw) {
         var s = raw.trim().toLowerCase().replace(/^\$\s*/, '').replace(/^(sudo|cd|cat|open|man|run|less|vim|nano)\s+/, '').replace(/^\.\//, '').split(/\s+/)[0].replace(/\/+$/, '').replace(/\.(html|md|txt|sh)$/, '');
-        out.textContent = '';
+        clearOut();
         if (!s) return;
-        push(parts(el('p'), [['❯ ' + raw.trim()]]));
-        if (BIN[s]) goTo(resolvePath(BIN[s]).node, termSink);
+        push(parts(el('p'), [['$ ' + raw.trim()]]));
+        if (own(BIN, s)) goTo(resolvePath(BIN[s]).node, termSink);
         else push(parts(el('p'), [['command not found: ' + s, 'err']]));
       }
 
       function candidates(value) {
-        var tokens = value.split(/\s+/), last = tokens[tokens.length - 1], base, dir, r;
+        var tokens = value.replace(/^\s+/, '').split(/\s+/), last = tokens[tokens.length - 1], base, dir, r;
         if (tokens.length === 1 && last.indexOf('/') < 0) {
-          return { head: '', list: BUILTIN.concat(Object.keys(BIN)).filter(function (n) { return n.indexOf(last) === 0; }).sort() };
+          return { head: value.slice(0, value.length - last.length), list: last ? BUILTIN.concat(Object.keys(BIN)).filter(function (n) { return n.indexOf(last) === 0; }).sort() : [] };
         }
+        if (tokens.length > 1 && !PATHCMD.test(tokens[0]) && last.indexOf('/') < 0) return { head: value, list: [] };
         dir = last.indexOf('/') >= 0 ? last.slice(0, last.lastIndexOf('/') + 1) : '';
         base = last.slice(dir.length);
         r = resolvePath(dir || '.');
         if (!r.node || !r.node.d) return { head: value, list: [] };
-        return { head: value.slice(0, value.length - base.length), list: Object.keys(r.node.d).filter(function (n) { return n.indexOf(base) === 0 && !r.node.d[n].h; }).sort().map(function (n) { return n + (r.node.d[n].d ? '/' : ''); }) };
+        return { head: value.slice(0, value.length - base.length), list: Object.keys(r.node.d).filter(function (n) {
+          return n.indexOf(base) === 0 && !r.node.d[n].h && (tokens[0] !== 'cd' || r.node.d[n].d);
+        }).sort().map(function (n) { return n + (r.node.d[n].d ? '/' : ''); }) };
       }
       function suggestion(value) {
-        if (!value || !on.sh) return '';
+        if (!value.trim() || !on.sh) return '';
         var i, c;
         for (i = hist.length - 1; i >= 0; i--) if (hist[i].indexOf(value) === 0 && hist[i] !== value) return hist[i];
         c = candidates(value);
@@ -901,7 +1032,7 @@
         if (!s) return;
         ghost.appendChild(el('i', '', v)); ghost.appendChild(document.createTextNode(s.slice(v.length)));
       }
-      input.addEventListener('input', drawGhost);
+      input.addEventListener('input', function () { tabbed = null; drawGhost(); });
       input.addEventListener('blur', function () { ghost.textContent = ''; });
       input.addEventListener('keydown', function (e) {
         if (!on.sh || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -914,14 +1045,16 @@
           drawGhost();
         } else if (e.key === 'Tab' && !e.shiftKey && v.trim()) {
           /* Tab completes only while there is text: an empty field lets Tab move on (no keyboard trap) */
+          /* Tab completes; when there is nothing (more) to complete it moves on like any Tab */
           c = candidates(v);
+          if (!c.list.length || v === tabbed) return;
           e.preventDefault();
-          if (!c.list.length) return;
           common = c.list.reduce(function (a, b) { var i = 0; while (i < a.length && a.charAt(i) === b.charAt(i)) i++; return a.slice(0, i); });
           if (c.list.length === 1) input.value = c.head + c.list[0] + (/\/$/.test(c.list[0]) ? '' : ' ');
           else {
             input.value = c.head + common;
             echo(v); termSink.cols(c.list.map(function (n) { return [n, /\/$/.test(n) ? 'dir' : '']; }));
+            tabbed = input.value;
           }
           drawGhost();
         } else if ((e.key === 'ArrowRight' || e.key === 'End') && input.selectionStart === v.length) {
@@ -932,7 +1065,7 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var raw = input.value;
-        input.value = ''; ghost.textContent = '';
+        input.value = ''; ghost.textContent = ''; tabbed = null;
         if (!on.sh) { legacy(raw); return; }
         if (!raw.trim()) return;
         if (raw.trim() !== 'clear') echo(raw.trim());
@@ -963,7 +1096,7 @@
       /* ------------------------------------------------------------------
          FX status + keys: the footer status bar (built by toploader.js)
          ------------------------------------------------------------------ */
-      var bar = null, modeEl = null, fileEl = null, posEl = null, clockEl = null, fileName = '', hintTimer = null, cmdInput = null;
+      var bar = null, modeEl = null, fileEl = null, posEl = null, clockEl = null, sayEl = null, fileName = '', hintTimer = null, cmdInput = null;
       function isField(n) { return !!n && (n.tagName === 'TEXTAREA' || n.tagName === 'SELECT' || n.isContentEditable || (n.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range)$/.test(n.type))); }
       function setMode() {
         if (!modeEl) return;
@@ -980,7 +1113,7 @@
       function setPos() {
         if (!posEl) return;
         var max = document.documentElement.scrollHeight - window.innerHeight, y = window.scrollY || 0;
-        posEl.textContent = max <= 4 ? 'All' : y <= 2 ? 'Top' : y >= max - 2 ? 'Bot' : Math.round(y / max * 100) + '%';
+        posEl.textContent = max <= 4 ? 'All' : y <= 2 ? 'Top' : y >= max - 2 ? 'Bot' : Math.min(99, Math.max(1, Math.round(y / max * 100))) + '%'; /* like vim: never 0% or 100% */
       }
       function setClock() { if (clockEl) clockEl.textContent = hkTime().hm + ' HKT'; }
       function showFile(text, kind, ms) {
@@ -991,13 +1124,22 @@
         fileEl.classList.toggle('is-err', kind === 'err');
         if (ms) hintTimer = window.setTimeout(function () { showFile(null); }, ms);
       }
+      /* What the bar calls each page: the name its own prompt uses (audit row 11), not the .html file */
+      var PAGE_NAME = {
+        'home.html': 'home.html', 'courses.html': 'freshmen-guide/courses.md', 'sourceaccess.html': 'freshmen-guide/sources.md',
+        'course helper.html': 'freshmen-guide/course-planner', 'course-review.html': 'freshmen-guide/review',
+        'aisoc.html': 'society/exco.txt', 'faq.html': 'faq.md', 'links.html': 'links.txt', 'template.html': 'page.md'
+      };
+      /* Every hint is a line the ":" command line accepts */
       function linkHint(a) {
-        var href = a.getAttribute('href') || '';
+        var href = (a.getAttribute('href') || '').replace(/^https?:\/\/hku-aisoc\.github\.io\/src\//, './'), file;
         if (!href) return null;
         if (href.charAt(0) === '#') return href === '#top' ? ':norm gg' : ':/' + href;
         if (/^mailto:/.test(href)) return ':!mail ' + href.slice(7).split('?')[0];
-        if (/^https?:/.test(href)) return ':!open ' + href.replace(/^https?:\/\/(www\.)?/, '').split(/[?#]/)[0].replace(/\/$/, '').slice(0, 44);
-        return ':e ' + decodeURIComponent(href.replace(/^\.\//, ''));
+        if (/^https?:/.test(href)) return ':!open ' + outside(href);
+        if (/#APAISyll$/.test(href)) return ':e freshmen-guide/syllabus/';
+        file = fileOf(href);
+        return ':e ' + (own(PAGE_NAME, file) || file);
       }
       function onLinkIn(e) {
         if (!on.status) return;
@@ -1013,36 +1155,55 @@
       }
       function openCmd() {
         if (cmdInput || !bar || getComputedStyle(bar).position !== 'fixed') return;
+        var prev = document.activeElement;
         window.clearTimeout(hintTimer);
         fileEl.textContent = ':';
         fileEl.classList.remove('is-hint', 'is-err');
+        bar.classList.add('is-cmd');
         cmdInput = el('input', 'fx-cmd');
         cmdInput.type = 'text'; cmdInput.spellcheck = false; cmdInput.autocapitalize = 'off';
         cmdInput.setAttribute('aria-label', 'Command line: type a command, Enter runs it, Escape closes');
         fileEl.appendChild(cmdInput);
         cmdInput.focus();
         setMode();
-        var close = function (msg, kind) {
+        /* back = closed from the keyboard: focus returns to where the reader was */
+        var close = function (msg, kind, back) {
           if (!cmdInput) return;
           var c = cmdInput; cmdInput = null;
-          c.removeEventListener('blur', onBlur); c.remove();
+          c.removeEventListener('blur', onBlur);
+          fileEl.removeChild(c);
+          bar.classList.remove('is-cmd');
+          if (back && prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
           setMode();
+          sayEl.textContent = msg == null ? '' : msg; /* the answer, for screen readers */
           showFile(msg == null ? null : msg, kind, msg == null ? 0 : 4200);
         };
         var onBlur = function () { close(null); };
         cmdInput.addEventListener('blur', onBlur);
         cmdInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') { e.preventDefault(); close(null); }
+          if (e.key === 'Escape') { e.preventDefault(); close(null, null, true); }
           else if (e.key === 'Enter') {
             e.preventDefault();
-            var first = null, kind = 'hint', raw = e.target.value;
-            exec(raw, {
+            var first = null, kind = 'hint', raw = e.target.value.trim().replace(/^:/, ''), line = raw.replace(/^!/, ''), was = cwd, t;
+            var sink = {
               line: function (list) { if (first == null) { first = list.map(function (x) { return x[0]; }).join(''); if (list[0][1] === 'err') kind = 'err'; } },
               cols: function (list) { if (first == null) first = list.map(function (x) { return x[0]; }).join('  '); },
               row: function (k, v) { if (first == null) first = k + '  ' + v; },
               clear: function () {}, close: function () {}
-            });
-            close(first == null ? ':' + raw : first, kind);
+            };
+            try {
+              if (/^norm\s+gg$/.test(line)) { window.scrollTo(0, 0); first = '→ top'; }
+              else if (/^\/#[\w-]+$/.test(line)) {
+                t = document.getElementById(line.slice(2));
+                if (t) { t.scrollIntoView(); first = '→ ' + line.slice(1); } else { first = 'E486: Pattern not found: ' + line.slice(1); kind = 'err'; }
+              } else {
+                cwd = []; /* the command line works from ~, wherever the shell above is */
+                exec(line, sink);
+              }
+            } finally {
+              cwd = was;
+              close(first == null ? ':' + raw : first, kind, true);
+            }
           }
         });
       }
@@ -1055,6 +1216,7 @@
         posEl = el('span', 'pos'); clockEl = el('span', 'clock');
         posEl.setAttribute('aria-hidden', 'true'); clockEl.setAttribute('aria-hidden', 'true');
         bar.insertBefore(clockEl, $('.copy', bar)); bar.insertBefore(posEl, $('.copy', bar));
+        sayEl = el('span', 'sr-only'); sayEl.setAttribute('role', 'status'); bar.appendChild(sayEl);
         setMode(); setPos(); setClock();
         window.setInterval(setClock, 15000);
         var queued = false;
@@ -1126,10 +1288,11 @@
         seen.observe(hero);
         var themeWatch = new MutationObserver(fit);
         themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-        window.addEventListener('resize', fit);
+        var sized = 'ResizeObserver' in window ? new ResizeObserver(fit) : null;
+        if (sized) sized.observe(hero); else window.addEventListener('resize', fit);
         fit();
         raf = window.requestAnimationFrame(frame);
-        rain = { stop: function () { window.cancelAnimationFrame(raf); seen.disconnect(); themeWatch.disconnect(); window.removeEventListener('resize', fit); cv.remove(); rain = null; } };
+        rain = { stop: function () { window.cancelAnimationFrame(raf); seen.disconnect(); themeWatch.disconnect(); if (sized) sized.disconnect(); else window.removeEventListener('resize', fit); cv.remove(); rain = null; } };
       }
 
       /* ------------------------------------------------------------------
@@ -1144,7 +1307,7 @@
           window.setTimeout(function () { main.classList.remove('fx-crt-on'); }, 600);
         }
         if (id === 'status' || id === 'keys') { setMode(); setPos(); }
-        if (id === 'sh') { out.textContent = ''; ghost.textContent = ''; input.placeholder = on.sh ? 'type a command, e.g. ls' : 'type a command, e.g. planner'; }
+        if (id === 'sh') { clearOut(); ghost.textContent = ''; showCwd(); input.placeholder = on.sh ? 'type a command, e.g. ls' : 'type a command, e.g. planner'; }
       }
       function setFx(id, value) {
         on[id] = !!value;
@@ -1157,7 +1320,7 @@
         $('#fx-ct').textContent = n + '/' + FX.length + ' on';
       }
       function setMany(pick) {
-        FX.forEach(function (f) { on[f.id] = !!pick(f); apply(f.id); });
+        FX.forEach(function (f) { var v = !!pick(f); if (v !== on[f.id]) { on[f.id] = v; apply(f.id); } });
         save(); syncPanel(); arm();
       }
       (function buildPanel() {
@@ -1181,7 +1344,7 @@
           tr.appendChild(el('td', 'zh', f.cost));
           body.appendChild(tr);
         });
-        $('#fx-replay').addEventListener('click', function () { window.scrollTo(0, 0); window.setTimeout(arm, 60); });
+        $('#fx-replay').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'instant' }); arm(); });
         $('#fx-defaults').addEventListener('click', function () { setMany(function (f) { return S.DEF[f.id]; }); });
         $('#fx-all').addEventListener('click', function () { setMany(function () { return true; }); });
         $('#fx-none').addEventListener('click', function () { setMany(function () { return false; }); });
@@ -1208,10 +1371,10 @@
         "fix": "aisoc@hku:~$ ./freshmen-guide/review"
         },
         {
-        "sev": "error",
+        "sev": "inconsistent",
         "where": "home.html:788（迷你 shell）",
         "was": "cat partners.md → command not found: partners",
-        "why": "页面上自己印出来的命令，输进首页 shell 却报错：cat partners.md、tail -f events.log、cat freshmen-guide/courses.md、./review --course、cd about/ 等都不认。",
+        "why": "页面上自己印出来的命令，输进首页 shell 却报错：cat partners.md、tail -f events.log、cat freshmen-guide/courses.md、./review --course、cat README.md 等都不认。",
         "fix": "补全命令表与别名（样例页的 shell 已全部支持）"
         },
         {
@@ -1232,7 +1395,7 @@
         "sev": "inconsistent",
         "where": "home.html:369, 806",
         "was": "❯ planner",
-        "why": "同一个终端窗口里有两种提示符：上一行是 aisoc@hku:~$ help，输入行和回显却用 ❯。全站只有这两处，JetBrains Mono 也没有这个字形。",
+        "why": "同一个终端窗口里有两种提示符：上一行是 aisoc@hku:~$ help，输入行和回显却用 ❯。全站只有这两处。",
         "fix": "$ planner"
         },
         {
@@ -1282,13 +1445,13 @@
         "where": "sourceaccess.html:174, 176",
         "was": "~/freshmen-guide$ ls",
         "why": "输出是 3 行“名字 + 说明”，ls 不会输出说明；列出的 courses / syllabus / planner 也和别处这个目录的内容对不上。",
-        "fix": "~/freshmen-guide$ cat see-also.txt"
+        "fix": "窗口标题 see-also.txt；~/freshmen-guide$ cat see-also.txt"
         },
         {
         "sev": "inconsistent",
         "where": "links.html:149",
         "was": "aisoc@hku:~$ ls",
-        "why": "窗口标题是 more.txt，命令却是 ls，输出也不是 ls 的格式；其他带标题的窗口都是 cat 标题里的那个文件。",
+        "why": "窗口标题是 more.txt，命令却是 ls，输出也不是 ls 的格式；其他以文件名为标题的窗口都是 cat 那个文件。",
         "fix": "aisoc@hku:~$ cat more.txt"
         },
         {
@@ -1303,7 +1466,7 @@
         "where": "aisoc.html:194, 196",
         "was": "aisoc@hku:~$ cat links.txt",
         "why": "links.txt 在 Links 页是另外 4 条链接；这里同一条命令输出了不同内容，其中一行还指向 links.txt 自己。",
-        "fix": "aisoc@hku:~/society$ cat contact.txt"
+        "fix": "窗口标题 contact.txt；aisoc@hku:~/society$ cat contact.txt"
         },
         {
         "sev": "inconsistent",
@@ -1342,8 +1505,10 @@
       function start() {
         if (window.loadModules) window.loadModules(); /* the status bar must exist */
         initStatus();
+        showCwd();
         if (on.rain) startRain();
         arm();
+        S.ready = true;
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     })();
