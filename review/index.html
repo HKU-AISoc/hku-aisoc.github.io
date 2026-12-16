@@ -21,13 +21,26 @@
 <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
 <meta name="theme-color" content="#0a0e13">
 <script>
+/* Same theme as the rest of the site (modules/toploader.js, keep in step): the header toggle's choice
+   ("aisoc-theme"), else Hong Kong time (UTC+8): light 06:00-19:00, dark 19:00-06:00 */
+(function () {
+  var t = null;
+  try { t = window.localStorage.getItem("aisoc-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    var h = new Date(Date.now() + 8 * 36e5).getUTCHours();
+    t = h >= 6 && h < 19 ? "light" : "dark";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "light" ? "#f6f4ee" : "#0a0e13");
+})();
 /* Keep ?c=COMP2119 when moving on to the form */
 window.location.replace("../src/course-review.html" + window.location.search + window.location.hash);
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=../src/course-review.html"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#0a0e13;--text:#e8edf3;--cyan:#4fd3f5;--green:#7ee787}
-@media (prefers-color-scheme: light){:root{color-scheme:light;--bg:#f6f4ee;--text:#1f2328;--cyan:#0a5f90;--green:#17702f}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f4ee;--text:#1f2328;--cyan:#0a5f90;--green:#17702f}
 html,body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.7 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 p{margin:0;padding:24px}a{color:var(--cyan);text-underline-offset:3px;padding:12px 0}.host{color:var(--green)}
 </style>
