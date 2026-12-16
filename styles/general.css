@@ -108,8 +108,9 @@
 /* ---------------------------------------------------------------------
    Light theme: warm paper, near-black ink, deep accents.
    <html data-theme="light"> is set by modules/toploader.js before the
-   first paint (stored choice in localStorage "aisoc-theme", otherwise
-   prefers-color-scheme). Contrast on --bg / on --bar:
+   first paint: the header toggle's choice (localStorage "aisoc-theme"),
+   otherwise light 06:00-19:00 Hong Kong time and dark 19:00-06:00.
+   Contrast on --bg / on --bar:
      --text 14:1 / 13:1, --soft 10:1 / 9:1, --dim 7.8:1 / 7:1,
      accents 5.5-6.4:1 / 5-5.8:1, white on --green 6.2:1.
    Page CSS uses the tokens; a page that needs a light-only tweak writes
