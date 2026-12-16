@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-no-dock>
 
 <head>
   <meta charset="UTF-8">
@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <style>
     /* Course review form only. Shared tokens and components live in styles/general.css. */
@@ -148,7 +149,7 @@
 
       <header class="page-hero">
         <div class="wrap rv-col">
-          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./review --course</span></p>
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw" data-fx-type="out">./review --course</span></p>
           <p class="eyebrow">Freshmen guide <span class="d">/</span> Course reviews</p>
           <h1>Review a course you've <span class="nw">taken<span class="cur" aria-hidden="true"></span></span></h1>
           <p class="lead">Your tips go into the <a href="./courses.html">Course Selection Tips</a>, which BASc (Applied AI) freshmen read before they pick their courses. Pick the courses, write a line or two for each, and send.</p>

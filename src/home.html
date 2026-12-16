@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <style>
     /* Home only. Shared tokens and components live in styles/general.css. */
@@ -36,17 +37,37 @@
     .neo b { display: block; color: var(--green); font-size: 16px; line-height: 1.5; }
     .neo span { display: block; color: var(--soft); font-size: 15px; line-height: 1.6; }
     .t-also { margin-top: 10px; color: var(--dim); font-size: 15px; line-height: 1.6; }
-    .t-out { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--soft); }
-    .t-out:empty { display: none; }
-    .t-out p { overflow-wrap: anywhere; }
+    /* The shell: scrollback, prompt with the working directory, input with a grey suggestion behind it */
+    .t-out { margin-top: 10px; max-height: 11.2em; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; font-size: 15px; line-height: 1.6; color: var(--soft); }
+    .t-out:empty { margin-top: 0; }
+    .t-out p { overflow-wrap: anywhere; white-space: pre-wrap; }
     .t-out .err { color: var(--pink); }
     .t-out .ok { color: var(--green); }
+    .t-out .echo { color: var(--text); }
+    .t-out .echo .p { color: var(--green); font-weight: 700; }
+    .t-out .echo .pp, .t-out .dir { color: var(--cyan); }
+    .t-out .exe { color: var(--green); font-weight: 700; }
+    .t-out .dimc { color: var(--dim); }
+    .t-out .cols { display: flex; flex-wrap: wrap; gap: 0 3ch; }
+    .t-out .row2 { display: grid; grid-template-columns: 11ch minmax(0, 1fr); gap: 0 1ch; }
+    .t-out .row2 b { color: var(--green); font-weight: 700; }
     .t-form { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 0 14px; min-height: 52px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
     .t-form:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent); }
-    .t-form .p { color: var(--green); font-weight: 800; }
-    .t-form input { flex: 1; min-width: 0; height: 50px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; outline: none; color: var(--text); font: 500 16px var(--mono); caret-color: var(--green); }
+    /* a long working directory is cut with an ellipsis; the input keeps at least 12 characters */
+    .t-ps { display: flex; flex: 0 1 auto; min-width: 0; color: var(--green); font: 700 16px var(--mono); white-space: nowrap; }
+    .t-ps .pp { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cyan); font-weight: 500; }
+    .t-field { position: relative; flex: 1 0 12ch; min-width: 0; }
+    /* decorative (aria-hidden, the hint line says the same), so it is deliberately fainter than --dim */
+    .t-ghost { position: absolute; left: 0; top: 0; max-width: 100%; height: 50px; overflow: hidden; color: color-mix(in srgb, var(--dim) 60%, transparent); font: 500 16px/50px var(--mono); white-space: pre; pointer-events: none; }
+    .t-ghost i { font-style: normal; visibility: hidden; }
+    .t-form input { position: relative; flex: 1; min-width: 0; width: 100%; height: 50px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 0; outline: none; color: var(--text); font: 500 16px var(--mono); caret-color: var(--green); caret-shape: block; }
     .t-form input::placeholder { color: var(--dim); opacity: 1; }
     .t-form kbd { flex: none; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px; background: none; color: var(--soft); font: 500 14px/1.6 var(--mono); }
+    /* one hint line: the shell's keys, or the list's keys while focus is in the command list */
+    .t-hint { min-height: 1.6em; margin-top: 8px; color: var(--dim); font: 500 14px/1.6 var(--mono); }
+    .t-hint .h-tui { display: none; }
+    .term-body:has(.cmds:focus-within) .t-hint .h-tui { display: inline; }
+    .term-body:has(.cmds:focus-within) .t-hint .h-sh { display: none; }
 
     /* Stats + proof */
     .stats { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
@@ -153,6 +174,13 @@
     .ev-next:hover { border-color: var(--green); }
     .ev-next .cmdline { color: var(--soft); font: 500 15px/1.5 var(--mono); }
     .ev-next .cmdline .p { color: var(--green); }
+    /* the tail of the event log: the three latest events, then a waiting cursor */
+    .fx-log { margin-top: 12px; color: var(--soft); font: 500 15px/1.7 var(--mono); }
+    .fx-log li { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 0 1.5ch; }
+    .fx-log .y { color: var(--dim); }
+    .fx-log .wait { display: block; color: var(--dim); }
+    .fx-log .wait .cur { margin: 0 1ch 0 0; }
+    .ev-next .fx-log + h3 { margin-top: 20px; }
     .ev-next h3 { margin-top: 14px; font-size: 21px; }
     .ev-next > p:not(.cmdline) { margin-top: 10px; color: var(--soft); font-size: 17px; line-height: 1.6; }
     .ev-next ul { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
@@ -334,7 +362,7 @@
         <div class="wrap">
           <div class="hero-grid">
             <div class="hero-copy">
-              <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ whoami</p>
+              <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw" data-fx-type="out">whoami</span></p>
               <h1 id="hero-title">HKU <span class="accent">Artificial Intelligence</span> Society<span class="cur" aria-hidden="true"></span></h1>
               <p class="lead">HKU AISoc is a student society at The University of Hong Kong. We run talks, exhibitions, competitions and socials, and we keep a course guide and a semester planner for freshmen.</p>
               <div class="cta-row">
@@ -353,7 +381,7 @@
                   <img src="../images/AIS_logo.png" alt="" width="88" height="88">
                   <p><b>aisoc@hku</b><span>est. 2023 · The University of Hong Kong</span></p>
                 </div>
-                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ help</p>
+                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ <span class="nw" data-fx-type="out">help</span></p>
                 <ul class="cmds" aria-label="Commands">
                   <li><a href="#events"><span class="k">events</span><span>talks, exhibitions and socials since 2023</span><span class="go" aria-hidden="true">→</span></a></li>
                   <li><a href="./courses.html"><span class="k">guide</span><span>seniors' tips on 19 courses</span><span class="go" aria-hidden="true">→</span></a></li>
@@ -362,23 +390,27 @@
                   <li><a href="./faq.html"><span class="k">faq</span><span>questions about membership and events</span><span class="go" aria-hidden="true">→</span></a></li>
                   <li><a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u" target="_blank" rel="noopener"><span class="k">join</span><span>membership application form</span><span class="go" aria-hidden="true">↗</span></a></li>
                 </ul>
-                <p class="t-also"># also try: sources, syllabus, instagram, email</p>
-                <div class="t-out" id="t-out" role="status" aria-live="polite"></div>
+                <p class="t-also"># also try: sources, syllabus, instagram, email, links</p>
+                <div class="t-out" id="t-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
                 <form class="t-form" id="t-form" autocomplete="off">
-                  <label class="sr-only" for="t-in">Type a command, for example planner, then press Enter</label>
-                  <span class="p" aria-hidden="true">❯</span>
-                  <input id="t-in" name="cmd" type="text" placeholder="type a command, e.g. planner" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go">
+                  <label class="sr-only" for="t-in">Type a command, for example ls, then press Enter</label>
+                  <span class="t-ps" aria-hidden="true"><span class="pp" id="t-cwd">~</span>$</span>
+                  <span class="t-field">
+                    <span class="t-ghost" id="t-ghost" aria-hidden="true"></span>
+                    <input id="t-in" name="cmd" type="text" placeholder="type a command, e.g. ls" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-describedby="t-hint">
+                  </span>
                   <kbd aria-hidden="true">↵ enter</kbd>
                 </form>
+                <p class="t-hint"><span class="h-sh" id="t-hint">tab completes · ↑↓ history · → accepts the suggestion</span><span class="h-tui" aria-hidden="true">↑↓ or j k move · ↵ open · esc leave</span></p>
               </div>
             </div>
           </div>
 
           <ul class="stats" aria-label="HKU AISoc in numbers">
-            <li><p class="num">2023</p><p class="lbl">Founded by BASc (Applied AI) students</p></li>
-            <li><p class="num">12</p><p class="lbl">Events featured across 3 academic years</p></li>
-            <li><p class="num">19</p><p class="lbl">Courses reviewed by seniors in our guide</p></li>
-            <li><p class="num">8</p><p class="lbl">Members on the executive committee</p></li>
+            <li><p class="num" data-fx-count>2023</p><p class="lbl">Founded by BASc (Applied AI) students</p></li>
+            <li><p class="num" data-fx-count>12</p><p class="lbl">Events featured across 3 academic years</p></li>
+            <li><p class="num" data-fx-count>19</p><p class="lbl">Courses reviewed by seniors in our guide</p></li>
+            <li><p class="num" data-fx-count>7</p><p class="lbl">Members on the executive committee</p></li>
           </ul>
           <div class="proof">
             <p><span class="k">Partners</span><span class="v logos"><span class="logo logo-nvidia" role="img" aria-label="NVIDIA"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.212 8.976V7.62c.127-.01.256-.017.388-.021 3.596-.117 5.957 3.184 5.957 3.184s-2.548 3.647-5.282 3.647a3.227 3.227 0 01-1.063-.175v-4.109c1.4.174 1.681.812 2.523 2.258l1.873-1.627a4.905 4.905 0 00-3.67-1.846 6.594 6.594 0 00-.729.044m0-4.476v2.025c.13-.01.259-.019.388-.024 5.002-.174 8.261 4.226 8.261 4.226s-3.743 4.69-7.643 4.69c-.338 0-.675-.031-1.007-.092v1.25c.278.038.558.057.838.057 3.629 0 6.253-1.91 8.794-4.169.421.347 2.146 1.193 2.501 1.564-2.416 2.083-8.048 3.763-11.24 3.763-.308 0-.603-.02-.894-.048V19.5H24v-15H10.21zm0 9.756v1.068c-3.356-.616-4.287-4.21-4.287-4.21a7.173 7.173 0 014.287-2.138v1.172h-.005a3.182 3.182 0 00-2.502 1.178s.615 2.276 2.507 2.931m-5.961-3.3c1.436-1.935 3.604-3.148 5.961-3.336V6.523C5.81 6.887 2 10.723 2 10.723s2.158 6.427 8.21 7.015v-1.166C5.77 16 4.25 10.958 4.25 10.958h-.002z" fill="#74B71B" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 111 24" xmlns="http://www.w3.org/2000/svg"><path d="M46.495 2.027v19.965h5.656V2.027h-5.656zM2 2v19.992h5.706V6.48l4.452.015a4.088 4.088 0 013.183 1.101c.894.951 1.26 2.483 1.26 5.287V22h5.529V10.949c0-7.883-5.035-8.946-9.972-8.946L2 2zm53.604.027v19.965h9.174c4.882 0 6.482-.81 8.208-2.626a11.156 11.156 0 002.008-7.136c.109-2.423-.53-4.82-1.831-6.869-2.095-2.788-5.114-3.332-9.621-3.332l-7.938-.002zm5.61 4.347h2.432c3.527 0 5.81 1.58 5.81 5.678 0 4.097-2.289 5.679-5.81 5.679h-2.432V6.374zM38.34 2.027L33.62 17.845 29.096 2.027h-6.102l6.46 19.965h8.151l6.51-19.965h-5.774zm39.285 19.965h5.657V2.03h-5.659l.002 19.963zm15.86-19.957l-7.898 19.95h5.578l1.25-3.526h9.346l1.183 3.526H109l-7.958-19.952-7.555.002zm3.673 3.64l3.427 9.346h-6.96l3.533-9.346z"></path></svg></span> <span class="sep" aria-hidden="true">·</span> <span class="logo logo-minimax" role="img" aria-label="MiniMax"><svg class="lg-mark" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mmg1-0" x1="0%" x2="100.182%" y1="50.057%" y2="50.057%"><stop offset="0%" stop-color="#E2167E"></stop><stop offset="100%" stop-color="#FE603C"></stop></linearGradient></defs><path d="M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z" fill="url(#mmg1-0)" fill-rule="nonzero"></path></svg><svg class="lg-word" aria-hidden="true" focusable="false" fill="currentColor" fill-rule="evenodd" viewBox="0 0 114 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 22V2h4.23l4.41 6.828L14.93 2h3.988v20l-3.987-.06V9.25l-3.263 4.714H9.674L6.23 9.25V22H2zM26.471 2h-3.867v20h3.867V2zm3.565 0h4.049l7.492 12.387V2h3.988v20h-3.988L34.085 9.734V21.94h-4.049V2zm23.082 0h-4.109v20h4.109V2zm3.504 0v20h4.23V9.25l3.444 4.714h1.994l3.263-4.713V21.94l3.988.06V2h-3.988l-4.29 6.828L60.852 2h-4.23zm19.457 20l6.344-20h5.076l6.404 20h-4.471l-.89-3.021h-7.139L80.49 22h-4.411zm6.369-6.405h5.078l-2.505-8.338-2.573 8.338zM111.97 2h-4.774l-3.619 6.082L99.885 2h-4.592l5.961 9.985L95.294 22h4.591l3.698-6.113 3.613 6.053h4.774l-6.025-9.956L111.97 2z"></path></svg></span> <span class="sep" aria-hidden="true">·</span> <span class="logo logo-sensetime" role="img" aria-label="SenseTime (商汤)"><img class="lg-on-light" src="../images/partners/sensetime.png" alt="" width="427" height="120"><img class="lg-on-dark" src="../images/partners/sensetime-dark.png" alt="" width="427" height="120"></span> <span class="sep" aria-hidden="true">·</span> <span class="logo logo-raccoon" role="img" aria-label="SenseTime Raccoon (商汤小浣熊)"><span class="lg-mask"></span></span></span></p>
@@ -452,7 +484,7 @@
             <div class="pstack">
               <div class="ppanel" role="tabpanel" id="panel-planner" aria-labelledby="tab-planner" tabindex="0">
                 <div class="ptext">
-                  <p class="pmeta"><span class="g">$</span> ./course-planner</p>
+                  <p class="pmeta"><span class="g">$</span> ./freshmen-guide/course-planner</p>
                   <h3>Course Selection Planner</h3>
                   <p>Drag courses into the eight semesters of the degree. The planner checks prerequisites and when each course is offered, and flags any course that doesn't fit.</p>
                   <ul class="checks">
@@ -604,7 +636,13 @@
               <div class="ev-body"><p class="kicker"><span class="t">Industry talk</span><span class="y">2023–24</span></p><h3>Talk from NVIDIA</h3><p>An industry talk by NVIDIA for HKU students.</p></div>
             </article>
             <article class="ev ev-next" data-year="any">
-              <p class="cmdline"><span class="p">$</span> tail -f events.log</p>
+              <p class="cmdline"><span class="p">$</span> <span class="nw" data-fx-type="out" data-fx-step="170">tail -f events.log</span></p>
+              <ol class="fx-log" aria-label="The three latest events">
+                <li><span class="y">2025–26</span><span>AISO × MiniMax</span></li>
+                <li><span class="y">2025–26</span><span>Career Mentoring</span></li>
+                <li><span class="y">2025–26</span><span>Multimodal AI Exhibition 2026</span></li>
+                <li class="wait"><span class="cur" aria-hidden="true"></span>waiting for the next event</li>
+              </ol>
               <h3>Upcoming events</h3>
               <p>New events and their registration links are posted on Instagram and Linktree.</p>
               <ul>
@@ -702,7 +740,7 @@
         <div class="wrap">
           <div class="sec-head">
             <div>
-              <p class="eyebrow"><span class="n">05</span><span class="d">—</span>join.sh</p>
+              <p class="eyebrow"><span class="n">05</span><span class="d">—</span>./join</p>
               <h2 id="join-title">Get involved</h2>
             </div>
             <a class="more" href="./faq.html">Read the membership FAQ&nbsp;<span class="arr" aria-hidden="true">→</span></a>
@@ -710,7 +748,7 @@
 
           <div class="grid cols-3">
             <article class="card c-green">
-              <p class="card-k">$ ./join --member</p>
+              <p class="card-k">$ <span class="nw" data-fx-type>./join --member</span></p>
               <h3>For HKU students</h3>
               <p>Any HKU student can apply for membership, including students in other majors and postgraduates. None of the society's events are mandatory.</p>
               <div class="acts">
@@ -719,7 +757,7 @@
               </div>
             </article>
             <article class="card c-dark">
-              <p class="card-k">$ cd freshmen-guide/</p>
+              <p class="card-k">$ <span class="nw" data-fx-type>cd freshmen-guide/</span></p>
               <h3>For freshmen</h3>
               <p>The course guide has seniors' reviews of 19 courses and the Applied AI syllabus by track. The planner lays out all 8 semesters and checks prerequisites.</p>
               <div class="acts">
@@ -728,7 +766,7 @@
               </div>
             </article>
             <article class="card c-light">
-              <p class="card-k">$ cat partners.md</p>
+              <p class="card-k">$ <span class="nw" data-fx-type>cat partners.md</span></p>
               <h3>For companies</h3>
               <p>We have hosted a talk from NVIDIA and run a booth at MiniMax's Hailuo Open Day, and SenseTime and its Raccoon (小浣熊) assistant sponsor us in 2026–27. We are open to talks, booths, mentoring and sponsorship.</p>
               <div class="acts">
@@ -751,85 +789,310 @@
       var $ = function (s, r) { return (r || document).querySelector(s); };
       var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-      /* ---------- Help terminal: type a command, Enter navigates ---------- */
-      var CMDS = {
-        events:    { href: '#events', say: 'jumped to #events' },
-        guide:     { href: './courses.html', say: 'opening the freshmen course guide' },
-        syllabus:  { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus' },
-        planner:   { href: './course%20helper.html', say: 'opening the course planner' },
-        sources:   { href: './sourceaccess.html', say: 'opening the academic source guide' },
-        exco:      { href: './aisoc.html', say: 'opening the executive committee' },
-        faq:       { href: './faq.html', say: 'opening the FAQ' },
-        links:     { href: './links.html', say: 'opening links.txt' },
-        join:      { href: FORM, ext: true, say: 'opening the membership form in a new tab' },
-        instagram: { href: 'https://www.instagram.com/hku.ai.soc', ext: true, say: 'opening @hku.ai.soc in a new tab' },
-        email:     { href: 'mailto:aisoc@connect.hku.hk', copy: true, say: 'copied aisoc@connect.hku.hk to the clipboard' }
+      /* ---------- Help terminal: a small shell over a virtual home directory ----------
+         The directory tree uses the names the pages print in their prompts, so every command shown
+         anywhere on the site runs here.
+         Node: { d: {name: node} } directory | { href, say } page | { text: [...] } readable file | x: executable | h: not listed by ls */
+      function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+      /* events.log: the event cards on this page, oldest first */
+      var EVENTS = $$('#events .feat, #events .ev:not(.ev-next)').reverse().map(function (card) {
+        var t = $('.kicker .t', card), y = $('.kicker .y', card), h = $('h3', card);
+        return (y ? y.textContent : '') + '  ' + ((t ? t.textContent : '').toLowerCase() + '                ').slice(0, 16) + (h ? h.textContent : '');
+      });
+      var COURSES = {};
+      'APAI1001 BASC9001 BASC9002 CAES1000 CAES9821 COMP1117 COMP2113 COMP2119 COMP2120 COMP3340 CSCI9001 MATH1013 MATH2014 MATH3904 STAT1016 STAT2601 STAT2602 STAT3600 STAT3612'.split(' ').forEach(function (c) {
+        COURSES[c.toLowerCase() + '.md'] = { href: './courses.html#' + c, say: 'opening ' + c + ' in the course guide' };
+      });
+      var FS = { d: {
+        'about': { href: '#whoweare', say: 'jumped to #whoweare', d: {} },
+        'events': { href: '#events', say: 'jumped to #events', d: { 'events.log': { text: EVENTS } } },
+        'partners': { href: '#worked-with', say: 'jumped to #worked-with', d: {} },
+        'partners.md': { h: 1, href: '#worked-with', say: 'jumped to #worked-with' },
+        'freshmen-guide': { d: {
+          'README.md': { href: './courses.html', say: 'opening the freshmen course guide' },
+          'courses.md': { href: './courses.html', say: 'opening the freshmen course guide' },
+          'courses': { href: './courses.html', say: 'opening the freshmen course guide', d: COURSES },
+          'syllabus': { href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
+          'tracks': { h: 1, href: './courses.html#APAISyll', say: 'opening the Applied AI syllabus', d: {} },
+          'sources.md': { href: './sourceaccess.html', say: 'opening the academic source guide' },
+          'see-also.txt': { h: 1, text: ['courses   19 courses reviewed', 'syllabus  Applied AI syllabus tracks', 'planner   drag courses into 8 semesters'] },
+          'course-planner': { x: 1, href: './course%20helper.html', say: 'opening the course planner' },
+          'review': { x: 1, href: './course-review.html', say: 'opening the course review form' }
+        } },
+        'society': { d: {
+          'exco.txt': { href: './aisoc.html', say: 'opening the executive committee' },
+          'contact.txt': { href: './aisoc.html#contact', say: 'opening the contact links' }
+        } },
+        'home.html': { href: '#top', say: 'back to the top' },
+        'faq.md': { href: './faq.html', say: 'opening the FAQ' },
+        'links.txt': { href: './links.html', say: 'opening links.txt' },
+        'more.txt': { h: 1, href: './links.html', say: 'opening links.txt' },
+        'page.md': { h: 1, href: './template.html', say: 'opening the page template' },
+        'example.md': { h: 1, href: './template.html', say: 'opening the page template' },
+        'join': { x: 1, href: FORM, ext: 1, say: 'opening the membership form in a new tab' }
+      } };
+      /* Commands on the PATH: the six rows of "help" and the other page names */
+      var BIN = {
+        events: '~/events', guide: '~/freshmen-guide/courses.md', planner: '~/freshmen-guide/course-planner', exco: '~/society/exco.txt', faq: '~/faq.md', join: '~/join',
+        sources: '~/freshmen-guide/sources.md', syllabus: '~/freshmen-guide/syllabus', review: '~/freshmen-guide/review', links: '~/links.txt',
+        about: '~/about', partners: '~/partners', top: '~/home.html'
       };
+      var EXTRA = {
+        instagram: { href: 'https://www.instagram.com/hku.ai.soc', ext: 1, say: 'opening @hku.ai.soc in a new tab' },
+        email: { mail: 'aisoc@connect.hku.hk' }
+      };
+      /* Other words for the same commands */
       var ALIAS = {
         event: 'events', talks: 'events', exhibition: 'events',
-        course: 'guide', courses: 'guide', 'course-guide': 'guide', 'freshmen-guide': 'guide', freshmen: 'guide',
-        'applied-ai-syllabus': 'syllabus', plan: 'planner', 'course-planner': 'planner', 'course-selection-tool': 'planner',
+        course: 'guide', courses: 'guide', 'course-guide': 'guide', 'freshmen-guide': 'guide', freshmen: 'guide', readme: 'guide',
+        'applied-ai-syllabus': 'syllabus', tracks: 'syllabus', plan: 'planner', 'course-planner': 'planner', 'course-selection-tool': 'planner',
         source: 'sources', 'source-guide': 'sources', 'academic-source-guide': 'sources', sourceaccess: 'sources',
         team: 'exco', committee: 'exco', society: 'exco', aisoc: 'exco', 'exco-team': 'exco',
-        apply: 'join', member: 'join', membership: 'join', signup: 'join',
-        ig: 'instagram', insta: 'instagram', mail: 'email', contact: 'email', linktree: 'links', home: 'top'
+        apply: 'join', member: 'join', membership: 'join', signup: 'join', 'review-a-course': 'review', 'course-review': 'review',
+        'who-we-are': 'about', whoweare: 'about', 'worked-with': 'partners',
+        ig: 'instagram', insta: 'instagram', contact: 'email', linktree: 'links', home: 'top'
       };
-      var NAMES = ['events', 'guide', 'planner', 'exco', 'faq', 'join', 'sources', 'syllabus', 'instagram', 'email', 'links'];
-      var form = $('#t-form'), input = $('#t-in'), out = $('#t-out');
-      function print(lines) {
-        out.innerHTML = '';
-        lines.forEach(function (l) {
-          var p = document.createElement('p');
-          if (l.cls) p.className = l.cls;
-          p.textContent = l.text;
-          out.appendChild(p);
+      var BUILTIN = ['help', 'ls', 'cd', 'pwd', 'cat', 'tail', 'open', 'mail', 'whoami', 'date', 'echo', 'history', 'clear', 'theme', 'exit', 'instagram', 'email'];
+      var PATHCMD = /^(ls|cd|cat|tail|head|less|more|open|vim|nano)$/;
+      var HELP = [['ls [dir]', 'list a directory'], ['cd <dir>', 'change directory'], ['cat <file>', 'read a file, or open its page'], ['open <name>', 'open a page'], ['mail', 'copy the society email'], ['theme <t>', 'dark, light or auto'], ['history', 'what you typed'], ['clear', 'clear the screen']];
+      /* own properties only: "constructor" or "toString" typed as a command is not a page */
+      function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; }
+      var cwd = [], hist = [], hpos = 0, tabbed = null;
+      var out = $('#t-out'), form = $('#t-form'), input = $('#t-in'), ghost = $('#t-ghost'), cwdEl = $('#t-cwd');
+
+      function pathStr(parts) { return '~' + (parts.length ? '/' + parts.join('/') : ''); }
+      function resolvePath(arg) {
+        var home = /^\/home\/aisoc(\/|$)/.test(arg);
+        if (arg.charAt(0) === '/' && !home) return { parts: [], node: null }; /* nothing exists outside the home directory */
+        var parts = arg.charAt(0) === '~' || home ? [] : cwd.slice();
+        arg.replace(/^~/, '').replace(/^\/home\/aisoc/, '').split('/').forEach(function (seg) {
+          if (!seg || seg === '.') return;
+          if (seg === '..') parts.pop(); else parts.push(seg);
         });
-      }
-      function resolve(raw) {
-        var s = raw.trim().toLowerCase()
-          .replace(/^\$\s*/, '')
-          .replace(/^(sudo|cd|cat|open|man|run|less|vim|nano)\s+/, '')
-          .replace(/^\.\//, '')
-          .split(/\s+/)[0]
-          .replace(/\/+$/, '')
-          .replace(/\.(html|md|txt|sh)$/, '');
-        if (!s) return { name: '' };
-        if (ALIAS[s]) s = ALIAS[s];
-        if (CMDS[s] || s === 'help' || s === 'ls' || s === 'clear' || s === 'whoami' || s === 'top') return { name: s };
-        var hits = NAMES.filter(function (n) { return s.length >= 2 && n.indexOf(s) === 0; });
-        return hits.length === 1 ? { name: hits[0] } : { name: null, typed: s };
-      }
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var raw = input.value;
-        var r = resolve(raw);
-        var echo = { text: '❯ ' + raw.trim() };
-        input.value = '';
-        if (r.name === '') { print([{ text: '# type a command, e.g. planner' }]); return; }
-        if (r.name === null) {
-          print([echo, { text: 'command not found: ' + r.typed, cls: 'err' }, { text: 'try: ' + NAMES.slice(0, 6).join(', ') }]);
-          return;
+        var node = FS, i;
+        for (i = 0; i < parts.length; i++) {
+          if (!node.d || !Object.prototype.hasOwnProperty.call(node.d, parts[i])) return { parts: parts, node: null };
+          node = node.d[parts[i]];
         }
-        if (r.name === 'help' || r.name === 'ls') { print([echo, { text: 'commands: ' + NAMES.join(', ') }]); return; }
-        if (r.name === 'clear') { print([]); return; }
-        if (r.name === 'whoami') { print([echo, { text: 'HKU Artificial Intelligence Society, founded in 2023 by BASc (Applied AI) students.' }]); return; }
-        if (r.name === 'top') { print([echo, { text: '→ back to the top', cls: 'ok' }]); window.scrollTo(0, 0); return; }
-        var c = CMDS[r.name];
-        print([echo, { text: '→ ' + c.say, cls: 'ok' }]);
-        if (c.copy) {
-          if (window.copyEmail) window.copyEmail('aisoc@connect.hku.hk');
-        } else if (c.href.charAt(0) === '#') {
-          var t = document.querySelector(c.href);
-          if (t) { t.scrollIntoView(); history.replaceState(null, '', c.href); }
-        } else if (c.ext) {
+        return { parts: parts, node: node };
+      }
+      /* A name printed on some page works from any directory: the exact path first, then a unique match by
+         file name. "tracks/*.md" means the directory. A path with a wrong directory is wrong. */
+      function findByName(node, name, acc) {
+        Object.keys(node.d || {}).forEach(function (k) { if (k === name) acc.push(node.d[k]); findByName(node.d[k], name, acc); });
+        return acc;
+      }
+      function lookup(arg) {
+        var clean = arg.replace(/\/\*(\.\w+)?$/, '').replace(/(.)\/+$/, '$1'), r = resolvePath(clean), hits, bin;
+        if (r.node) return r.node;
+        if (clean.indexOf('/') >= 0) return null;
+        hits = findByName(FS, clean, []);
+        if (hits.length === 1) return hits[0];
+        bin = clean.toLowerCase().replace(/\.(md|txt|html)$/, '');
+        bin = own(BIN, own(ALIAS, bin) || bin);
+        return bin ? resolvePath(bin).node : null;
+      }
+      function mailTo(addr, sink) {
+        if (window.copyEmail) window.copyEmail(addr);
+        sink.line([['→ copied ' + addr + ' to the clipboard', 'ok']]);
+      }
+      function label(name, node) { return name + (node.d ? '/' : node.x ? '*' : ''); }
+      function cls(node) { return node.d ? 'dir' : node.x ? 'exe' : ''; }
+      function goTo(node, sink) {
+        sink.line([['→ ' + node.say, 'ok']]);
+        if (node.href === '#top') {
+          window.scrollTo(0, 0);
+        } else if (node.href.charAt(0) === '#') {
+          var t = document.querySelector(node.href);
+          if (t) { t.scrollIntoView(); history.replaceState(null, '', node.href); }
+        } else if (node.ext) {
           // window.open(..., 'noopener') always returns null, so open plainly and cut the opener link;
           // only a blocked pop-up (null) falls back to opening the link in this tab
-          var w = window.open(c.href, '_blank');
+          var w = window.open(node.href, '_blank');
           if (w) { try { w.opener = null; } catch (err) { /* cross-origin already */ } }
-          else window.location.href = c.href;
+          else window.location.href = node.href;
         } else {
-          setTimeout(function () { window.location.href = c.href; }, 250);
+          setTimeout(function () { window.location.href = node.href; }, 250);
         }
+      }
+      function distance(a, b) {
+        var prev = [], i, j, cur;
+        for (j = 0; j <= b.length; j++) prev[j] = j;
+        for (i = 1; i <= a.length; i++) {
+          cur = [i];
+          for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+          prev = cur;
+        }
+        return prev[b.length];
+      }
+      function hkDate() {
+        var d = new Date(Date.now() + 8 * 36e5), p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.toUTCString().slice(0, 16) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' HKT';
+      }
+
+      /* Runs one command line. sink.line(parts) prints a line; parts = [[text, class], ...] */
+      function exec(raw, sink) {
+        var line = raw.trim().replace(/^(aisoc@hku:\S*)?[$❯]\s*/, ''); /* a pasted prompt is not part of the command */
+        if (!line) return;
+        var argv = line.split(/\s+/), cmd = argv[0], args = argv.slice(1).filter(function (a) { return a.charAt(0) !== '-'; }), arg = args[0];
+        var r, names, k;
+        if (cmd === 'sudo') { sink.line([['aisoc is not in the sudoers file. This incident will be reported.', 'err']]); return; }
+        if (cmd === 'help' || cmd === 'man') {
+          sink.line([['pages: ', 'dimc'], [Object.keys(BIN).concat(Object.keys(EXTRA)).join(' ')]]);
+          HELP.forEach(function (h) { sink.row(h[0], h[1]); });
+          return;
+        }
+        if (cmd === 'ls') {
+          k = arg ? lookup(arg) : resolvePath('.').node;
+          if (!k) { sink.line([["ls: cannot access '" + arg + "': No such file or directory", 'err']]); return; }
+          if (!k.d) { sink.line([[arg, cls(k)]]); return; }
+          names = Object.keys(k.d).filter(function (n) { return !k.d[n].h; }).sort();
+          if (names.length) sink.cols(names.map(function (n) { return [label(n, k.d[n]), cls(k.d[n])]; }));
+          return;
+        }
+        if (cmd === 'cd') {
+          if (args.length > 1) { sink.line([['bash: cd: too many arguments', 'err']]); return; }
+          r = resolvePath(arg || '~');
+          if (!r.node) { sink.line([['bash: cd: ' + arg + ': No such file or directory', 'err']]); return; }
+          if (!r.node.d) { sink.line([['bash: cd: ' + arg + ': Not a directory', 'err']]); return; }
+          cwd = r.parts;
+          /* the prompt, and the window title like a terminal emulator's, follow the working directory */
+          cwdEl.textContent = pathStr(cwd);
+          $('#term-title').textContent = 'aisoc@hku: ' + pathStr(cwd);
+          return;
+        }
+        if (cmd === 'pwd') { sink.line([['/home/aisoc' + (cwd.length ? '/' + cwd.join('/') : '')]]); return; }
+        if (cmd === 'whoami') { sink.line([['aisoc']]); sink.line([['# HKU Artificial Intelligence Society, founded in 2023 by BASc (Applied AI) students', 'dimc']]); return; }
+        if (cmd === 'mail') { mailTo(arg || 'aisoc@connect.hku.hk', sink); return; }
+        k = own(EXTRA, own(ALIAS, cmd) || cmd);
+        if (k) { if (k.mail) mailTo(k.mail, sink); else goTo(k, sink); return; }
+        if (cmd === 'date') { sink.line([[hkDate()]]); return; }
+        if (cmd === 'echo') { sink.line([[argv.slice(1).join(' ')]]); return; }
+        if (cmd === 'history') { hist.forEach(function (h, i) { sink.row(String(i + 1), h); }); return; }
+        if (cmd === 'clear') { sink.clear(); return; }
+        if (cmd === 'exit' || cmd === 'logout') { sink.line([['logout', 'dimc']]); sink.close(); return; }
+        if (cmd === 'theme') {
+          if (arg === 'dark' || arg === 'light') { if (window.setTheme) window.setTheme(arg); sink.line([['→ theme: ' + arg, 'ok']]); }
+          else if (arg === 'auto') {
+            /* back to the Hong Kong time schedule (see modules/toploader.js) */
+            try { window.localStorage.removeItem('aisoc-theme'); } catch (e) { /* nothing stored */ }
+            if (window.refreshTheme) { window.pageChoice = null; window.refreshTheme(); }
+            sink.line([['→ theme: auto (light 06:00–19:00 HKT)', 'ok']]);
+          } else sink.line([['usage: theme dark|light|auto', 'err']]);
+          return;
+        }
+        k = own({ rm: 'cannot remove', mv: 'cannot move', touch: 'cannot touch', mkdir: 'cannot create directory' }, cmd);
+        if (k) { sink.line([[arg ? cmd + ': ' + k + " '" + arg + "': Read-only file system" : cmd + ': missing operand', 'err']]); return; }
+        if (/^(cat|tail|head|less|more|open|vim|nano)$/.test(cmd)) {
+          if (!arg) { sink.line([['usage: ' + cmd + ' <name>', 'err']]); return; }
+          k = lookup(arg);
+          if (!k) { sink.line([[cmd + ': ' + arg + ': No such file or directory', 'err']]); return; }
+          if (k.text) { k.text.forEach(function (t) { sink.line([[t]]); }); return; }
+          if (k.d && cmd === 'cat' && !/\*/.test(arg)) { sink.line([['cat: ' + arg + ': Is a directory', 'err']]); return; }
+          if (k.href) { goTo(k, sink); return; }
+          sink.line([[cmd + ': ' + arg + ': nothing to open here (try ls ' + arg + ')', 'err']]);
+          return;
+        }
+        /* ./name, a path to an executable, or a command on the PATH */
+        k = own(ALIAS, cmd.toLowerCase()) || cmd.toLowerCase();
+        r = cmd.indexOf('/') >= 0 ? resolvePath(cmd) : (own(BIN, k) ? resolvePath(BIN[k]) : { node: null });
+        if (r.node && cmd.indexOf('/') >= 0 && !r.node.x) { sink.line([['bash: ' + cmd + ': ' + (r.node.d ? 'Is a directory' : 'Permission denied'), 'err']]); return; }
+        if (!r.node && cmd.indexOf('/') >= 0) { sink.line([['bash: ' + cmd + ': No such file or directory', 'err']]); return; }
+        if (r.node && r.node.href) { goTo(r.node, sink); return; }
+        sink.line([['bash: ' + cmd + ': command not found', 'err']]);
+        names = BUILTIN.concat(Object.keys(BIN)).filter(function (n) { return distance(n, cmd) <= (cmd.length > 4 ? 2 : 1); });
+        if (names.length) sink.line([['did you mean: ', 'dimc'], [names.slice(0, 3).join(', ')]]);
+        else sink.line([['type help for the list', 'dimc']]);
+      }
+
+      /* The terminal window: scrollback of the last 60 lines */
+      function parts(p, list) { list.forEach(function (x) { p.appendChild(x[1] ? el('span', x[1], x[0]) : document.createTextNode(x[0])); }); return p; }
+      function push(node) {
+        out.appendChild(node);
+        while (out.childNodes.length > 60) out.removeChild(out.firstChild);
+        if (out.scrollHeight > out.clientHeight) out.tabIndex = 0; /* a keyboard user can scroll back */
+        out.scrollTop = out.scrollHeight;
+      }
+      var termSink = {
+        line: function (list) { push(parts(el('p'), list)); },
+        cols: function (list) { var p = el('p', 'cols'); list.forEach(function (x) { p.appendChild(el('span', x[1], x[0])); }); push(p); },
+        row: function (k, v) { var p = el('p', 'row2'); p.appendChild(el('b', '', k)); p.appendChild(el('span', '', v)); push(p); },
+        clear: function () { out.textContent = ''; out.removeAttribute('tabindex'); },
+        close: function () { input.blur(); }
+      };
+      function echo(raw) {
+        var p = el('p', 'echo');
+        p.appendChild(el('span', 'pp', pathStr(cwd))); p.appendChild(el('span', 'p', '$ ')); p.appendChild(document.createTextNode(raw));
+        push(p);
+      }
+
+      /* Tab completion: commands for the first word, paths where a path is expected (directories only for cd) */
+      function candidates(value) {
+        var tokens = value.replace(/^\s+/, '').split(/\s+/), last = tokens[tokens.length - 1], base, dir, r;
+        if (tokens.length === 1 && last.indexOf('/') < 0) {
+          return { head: value.slice(0, value.length - last.length), list: last ? BUILTIN.concat(Object.keys(BIN)).filter(function (n) { return n.indexOf(last) === 0; }).sort() : [] };
+        }
+        if (tokens.length > 1 && !PATHCMD.test(tokens[0]) && last.indexOf('/') < 0) return { head: value, list: [] };
+        dir = last.indexOf('/') >= 0 ? last.slice(0, last.lastIndexOf('/') + 1) : '';
+        base = last.slice(dir.length);
+        r = resolvePath(dir || '.');
+        if (!r.node || !r.node.d) return { head: value, list: [] };
+        return { head: value.slice(0, value.length - base.length), list: Object.keys(r.node.d).filter(function (n) {
+          return n.indexOf(base) === 0 && !r.node.d[n].h && (tokens[0] !== 'cd' || r.node.d[n].d);
+        }).sort().map(function (n) { return n + (r.node.d[n].d ? '/' : ''); }) };
+      }
+      /* The grey suggestion: the latest matching line of the history, else the first completion */
+      function suggestion(value) {
+        if (!value.trim()) return '';
+        var i, c;
+        for (i = hist.length - 1; i >= 0; i--) if (hist[i].indexOf(value) === 0 && hist[i] !== value) return hist[i];
+        c = candidates(value);
+        return c.list.length && c.head + c.list[0] !== value ? c.head + c.list[0] : '';
+      }
+      function drawGhost() {
+        var v = input.value, s = input.scrollWidth > input.clientWidth + 1 ? '' : suggestion(v);
+        ghost.textContent = '';
+        if (!s) return;
+        ghost.appendChild(el('i', '', v)); ghost.appendChild(document.createTextNode(s.slice(v.length)));
+      }
+      input.addEventListener('input', function () { tabbed = null; drawGhost(); });
+      input.addEventListener('blur', function () { ghost.textContent = ''; });
+      input.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        var v = input.value, c, common, s;
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          if (!hist.length) return;
+          e.preventDefault();
+          hpos = Math.max(0, Math.min(hist.length, hpos + (e.key === 'ArrowUp' ? -1 : 1)));
+          input.value = hist[hpos] || '';
+          drawGhost();
+        } else if (e.key === 'Tab' && !e.shiftKey && v.trim()) {
+          /* Tab completes; with nothing (more) to complete, or in an empty field, it moves on like any Tab */
+          c = candidates(v);
+          if (!c.list.length || v === tabbed) return;
+          e.preventDefault();
+          common = c.list.reduce(function (a, b) { var i = 0; while (i < a.length && a.charAt(i) === b.charAt(i)) i++; return a.slice(0, i); });
+          if (c.list.length === 1) input.value = c.head + c.list[0] + (/\/$/.test(c.list[0]) ? '' : ' ');
+          else {
+            input.value = c.head + common;
+            echo(v); termSink.cols(c.list.map(function (n) { return [n, /\/$/.test(n) ? 'dir' : '']; }));
+            tabbed = input.value;
+          }
+          drawGhost();
+        } else if ((e.key === 'ArrowRight' || e.key === 'End') && input.selectionStart === v.length) {
+          s = suggestion(v);
+          if (s) { e.preventDefault(); input.value = s; drawGhost(); }
+        }
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var raw = input.value.trim();
+        input.value = ''; ghost.textContent = ''; tabbed = null;
+        if (!raw) return;
+        if (raw !== 'clear') echo(raw);
+        if (hist[hist.length - 1] !== raw) hist.push(raw);
+        hpos = hist.length;
+        exec(raw, termSink);
       });
 
       /* ---------- 01 Product tabs (arrow keys, Home, End) ---------- */
