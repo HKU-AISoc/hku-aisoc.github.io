@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review a course you've taken · Freshmen guide · HKU AISoc</title>
+  <meta name="description" content="Seniors: share your tips on the courses you've taken for the AISoc Course Selection Tips. Two boxes a course, about 2 minutes, no login.">
+  <!-- Link previews (WhatsApp, Instagram, iMessage): absolute URLs -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HKU AI Society">
+  <meta property="og:title" content="Review a course you've taken · HKU AISoc">
+  <meta property="og:description" content="Seniors' (Your) Suggestions & Comments, and Why do I need to learn this: your tips go into the course guide for BASc (Applied AI) freshmen. About 2 minutes a course, no login.">
+  <meta property="og:url" content="https://hku-aisoc.github.io/src/course-review.html">
+  <meta property="og:image" content="https://hku-aisoc.github.io/images/og_course_review.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HKU AISoc: review a course you've taken">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="../images/AIS_logo.png">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../styles/general.css">
+  <script src="../modules/toploader.js"></script>
+
+  <style>
+    /* Course review form only. Shared tokens and components live in styles/general.css. */
+    .rv-col { max-width: 880px; }
+    .rv-col > .sec-intro { margin-top: 12px; }
+    .page-hero .hero-meta { margin-top: 32px; }
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* ---------- 01 Pick: search + grouped lists ---------- */
+    .rv-search { margin-top: 32px; }
+    .rv-k { display: block; margin-bottom: 10px; color: var(--text); font: 700 15px/1.5 var(--mono); }
+    .rv-sfield { position: relative; }
+    .rv-sfield input { display: block; width: 100%; min-height: 52px; padding: 12px 14px 12px 44px; background: var(--panel); border: 1px solid color-mix(in srgb, var(--dim) 65%, var(--bg)); border-radius: 10px; color: var(--text); font: 500 16px/1.5 var(--mono); }
+    .rv-sfield input:hover { border-color: var(--dim); }
+    .rv-sfield input:focus { border-color: var(--green); }
+    .rv-sicon { position: absolute; left: 15px; top: 50%; width: 18px; height: 18px; color: var(--dim); transform: translateY(-50%); pointer-events: none; }
+    .rv-shelp { margin-top: 10px; color: var(--soft); font: 500 15px/1.5 var(--mono); }
+    .rv-results { margin-top: 10px; }
+    .rv-results:empty { display: none; }
+    .rv-more { margin-top: 8px; color: var(--soft); font: 500 14px/1.5 var(--mono); }
+    .rv-more:empty { display: none; }
+
+    .rv-groups { margin-top: 32px; display: grid; gap: 12px; }
+    .rv-group { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .rv-group > summary { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 12px 18px; border-radius: 12px; cursor: pointer; list-style: none; }
+    .rv-group > summary::-webkit-details-marker { display: none; }
+    .rv-group > summary::before { content: "▸" / ""; color: var(--green); font: 700 15px/1 var(--mono); transition: transform .15s; }
+    .rv-group[open] > summary::before { transform: rotate(90deg); }
+    .rv-group > summary:hover { background: var(--bar); }
+    .rv-gl { color: var(--text); font: 700 16px/1.4 var(--mono); }
+    .rv-gc { color: var(--soft); font: 500 14px/1.4 var(--mono); white-space: nowrap; }
+    .rv-gc b { color: var(--green); }
+    .rv-gbody { padding: 0 14px 16px; }
+    .rv-gnote { margin: 0 4px 12px; color: var(--soft); font-size: 16px; line-height: 1.6; }
+
+    .rv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; }
+    .rv-opt { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: 2px 12px; width: 100%; min-height: 52px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); color: var(--text); text-align: left; cursor: pointer; }
+    .rv-opt:hover { border-color: var(--line-hover); background: var(--bar); }
+    .rv-box { grid-row: 1 / span 2; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--line-strong); border-radius: 6px; color: transparent; font: 800 14px/1 var(--mono); }
+    .rv-code { color: var(--cyan); font: 700 15px/1.5 var(--mono); overflow-wrap: anywhere; }
+    .rv-title { color: var(--soft); font: 400 15px/1.45 var(--sans); text-wrap: pretty; }
+    .rv-title:empty { display: none; }
+    .rv-opt[aria-pressed="true"] { border-color: color-mix(in srgb, var(--green) 70%, var(--line)); background: color-mix(in srgb, var(--green) 9%, var(--panel)); }
+    .rv-opt[aria-pressed="true"] .rv-box { border-color: var(--green); background: var(--green); color: var(--on-green); }
+    .rv-opt[aria-pressed="true"] .rv-code { color: var(--green); }
+    .rv-tag { margin-left: 8px; color: var(--dim); font: 500 14px/1.5 var(--mono); }
+
+    /* ---------- 02 Write: one card per picked course ---------- */
+    .rv-empty { margin-top: 32px; padding: 18px 22px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--soft); font: 500 16px/1.6 var(--mono); }
+    .rv-cards { display: grid; gap: 20px; margin-top: 32px; }
+    .rv-cards:empty { display: none; }
+    .rv-card .filecard-bar { align-items: center; padding-top: 6px; padding-bottom: 6px; }
+    .rv-card .filecard-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rv-x { flex: none; min-height: 36px; padding: 0 10px; margin-right: -8px; border: 0; border-radius: 8px; background: none; color: var(--soft); font: 600 14px/1 var(--mono); cursor: pointer; }
+    .rv-x:hover { background: var(--panel); color: var(--red); }
+    .rv-card h3 { font-size: 21px; overflow-wrap: anywhere; }
+    .rv-ct { color: var(--soft); font-size: 17px; line-height: 1.55; }
+    .rv-ct a { white-space: nowrap; padding: 10px 0; font: 600 15px/1.5 var(--mono); }
+    .rv-card .filecard-body > .rv-f { margin-top: 24px; }
+    .rv-f label { display: flex; gap: 0; color: var(--text); font: 700 15px/1.5 var(--mono); }
+    .rv-f label > span { flex: none; width: 22px; }
+    .rv-f.tips label > span { color: var(--green); }
+    .rv-f.why label > span { color: var(--blue); }
+    .rv-hint { margin: 4px 0 10px 22px; color: var(--soft); font-size: 15px; line-height: 1.55; }
+    .rv-f textarea { display: block; width: 100%; min-height: 112px; resize: vertical; padding: 12px 14px; font: 400 17px/1.6 var(--sans); }
+    .rv-f textarea[aria-invalid="true"] { border-color: var(--red); }
+    .rv-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--line); }
+    .rv-meta label { display: grid; gap: 6px; color: var(--soft); font: 600 14px/1.5 var(--mono); }
+    .rv-meta label i { color: var(--dim); font-style: normal; font-weight: 500; }
+    .rv-meta select { width: 100%; font: 500 16px/1.5 var(--mono); }
+    .rv-err { margin-top: 16px; padding-left: 12px; border-left: 3px solid var(--red); color: var(--text); font: 500 15px/1.5 var(--mono); }
+
+    /* ---------- 03 Send ---------- */
+    .rv-name { display: grid; gap: 8px; max-width: 520px; margin-top: 32px; }
+    .rv-name label { color: var(--text); font: 700 15px/1.5 var(--mono); }
+    .rv-name input { width: 100%; font-size: 17px; }
+    .rv-name p { color: var(--soft); font-size: 15px; line-height: 1.55; }
+    .rv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .rv-send { margin-top: 32px; }
+    .rv-send .btn[disabled] { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .rv-status { margin-top: 16px; color: var(--text); font: 500 15px/1.6 var(--mono); }
+    .rv-status:empty { display: none; }
+    .rv-status.is-err { padding-left: 12px; border-left: 3px solid var(--red); }
+    .rv-off, .rv-fallback { margin-top: 32px; }
+    .rv-fallback .cta-row, .rv-done .cta-row { margin-top: 16px; }
+
+    /* ---------- Done ---------- */
+    .rv-done h2 { margin-top: 0; }
+    .rv-done .sec-intro b { color: var(--green); }
+
+    /* ---------- Bottom bar: how many are picked, and a jump to the reviews ---------- */
+    .rv-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--head-bg); border-top: 1px solid var(--line); box-shadow: 0 -12px 32px -16px rgba(0, 0, 0, .5); }
+    .rv-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .rv-bar p { color: var(--text); font: 600 15px/1.4 var(--mono); }
+    .rv-bar p b { color: var(--green); }
+    .rv-bar .btn { min-height: 46px; }
+    body.has-bar .foot { padding-bottom: 72px; }
+
+    @media (max-width: 640px) {
+      .rv-group > summary { padding: 12px 14px; gap: 10px; }
+      .rv-gbody { padding: 0 10px 12px; }
+      .rv-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rv-meta label:last-child { grid-column: 1 / -1; }
+      .rv-bar .btn, .rv-bar .btn:visited { display: inline-flex; width: auto; padding: 0 16px; }
+    }
+  </style>
+</head>
+
+<body onload="loadModules()">
+
+  <div class="container">
+
+    <div id="title">
+      <!-- Header: see modules/toploader.js -->
+    </div>
+
+    <div class="navbar">
+      <!-- Navigation now lives in the header -->
+    </div>
+
+    <main class="content bands">
+
+      <header class="page-hero">
+        <div class="wrap rv-col">
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./review --course</span></p>
+          <p class="eyebrow">Freshmen guide <span class="d">/</span> Course reviews</p>
+          <h1>Review a course you've <span class="nw">taken<span class="cur" aria-hidden="true"></span></span></h1>
+          <p class="lead">Your tips go into the <a href="./courses.html">Course Selection Tips</a>, which BASc (Applied AI) freshmen read before they pick their courses. Pick the courses, write a line or two for each, and send.</p>
+          <ul class="hero-meta" aria-label="About this form">
+            <li><span class="k">time</span><span class="v"><b>~2 min</b> a course</span></li>
+            <li><span class="k">login</span><span class="v">none</span></li>
+            <li><span class="k">name</span><span class="v">optional, never published</span></li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="rv-start" href="#pick">Pick your courses&nbsp;<span class="arr" aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </header>
+
+      <form id="rv-form" novalidate>
+
+        <!-- ===== 01 Pick ===== -->
+        <section class="sec" id="pick" aria-labelledby="pick-title">
+          <div class="wrap rv-col">
+            <p class="eyebrow"><span class="n">01</span><span class="d">—</span>Pick</p>
+            <h2 id="pick-title">Pick the courses you've taken</h2>
+            <p class="sec-intro">Tap every course you can say something about. The search finds any HKU course, so free electives and Common Core courses are in too.</p>
+
+            <div class="rv-search" role="search">
+              <label class="rv-k" for="rv-q">Search a code or title</label>
+              <div class="rv-sfield">
+                <svg class="rv-sicon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input id="rv-q" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="e.g. COMP3314 or machine learning" aria-describedby="rv-q-help" aria-controls="rv-results">
+              </div>
+              <p class="rv-shelp" id="rv-q-help">Tap a result to pick it. Tap again to unpick.</p>
+              <ul class="rv-list rv-results" id="rv-results" aria-label="Search results"></ul>
+              <p class="rv-more" id="rv-more"></p>
+              <p class="vh" id="rv-live" role="status"></p>
+            </div>
+
+            <div class="rv-groups" id="rv-groups">
+              <noscript><p class="callout">This form needs JavaScript. Please open the link in a normal browser.</p></noscript>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 02 Write ===== -->
+        <section class="sec alt" id="write" aria-labelledby="write-title">
+          <div class="wrap rv-col">
+            <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Write</p>
+            <h2 id="write-title">Write your reviews</h2>
+            <p class="sec-intro">Fill in at least one of the two boxes for each course. Short is fine: one or two bullet points. English or Chinese both work.</p>
+            <p class="rv-empty" id="rv-empty">No course picked yet. <a href="#pick">Pick a course&nbsp;↑</a></p>
+            <div class="rv-cards" id="rv-cards"></div>
+          </div>
+        </section>
+
+        <!-- ===== 03 Send ===== -->
+        <section class="sec" id="send" aria-labelledby="send-title">
+          <div class="wrap rv-col">
+            <p class="eyebrow"><span class="n">03</span><span class="d">—</span>Send</p>
+            <h2 id="send-title">Send your reviews</h2>
+
+            <div class="rv-name">
+              <label for="rv-name">Name or nickname <span class="dim">(optional)</span></label>
+              <input id="rv-name" type="text" autocomplete="nickname" maxlength="80">
+              <p>Only the AISoc team sees it, in case we have a question. The guide never shows names.</p>
+            </div>
+            <!-- Left empty by people; bots fill it in -->
+            <div class="rv-hp" aria-hidden="true">
+              <label for="rv-website">Website</label>
+              <input id="rv-website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="callout is-info rv-off" id="rv-off" hidden>
+              <p class="callout-k">note</p>
+              <div><p>Online sending isn't switched on yet. Press Send and you can copy your reviews and message them to the person who shared this link.</p></div>
+            </div>
+
+            <div class="rv-send">
+              <button class="btn btn-primary" id="rv-submit" type="submit">Send</button>
+              <p class="rv-status" id="rv-status" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="callout rv-fallback" id="rv-fallback" hidden>
+              <p class="callout-k">plan b</p>
+              <div>
+                <p>Copy your reviews and send them to whoever shared this link, or email them to <a href="mailto:aisoc@connect.hku.hk">aisoc@connect.hku.hk</a>. Your text also stays on this page, so you can try again later.</p>
+                <div class="cta-row">
+                  <button class="btn btn-sm btn-ghost" type="button" id="rv-copy">Copy my reviews</button>
+                  <a class="btn btn-sm btn-ghost" id="rv-mail" href="mailto:aisoc@connect.hku.hk">Email them</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <!-- ===== Done ===== -->
+      <section class="sec rv-done" id="done" aria-labelledby="done-title" tabindex="-1" hidden>
+        <div class="wrap rv-col">
+          <p class="eyebrow"><span class="n">✓</span><span class="d">—</span>Sent</p>
+          <h2 id="done-title">Thank you!</h2>
+          <p class="sec-intro" id="done-text"></p>
+          <p class="sec-intro">Juniors will read them in the course guide next term. Know another senior who took these courses? Pass the link on.</p>
+          <div class="cta-row">
+            <button class="btn btn-primary" type="button" id="rv-again">Review more courses</button>
+            <button class="btn btn-ghost" type="button" id="rv-share">Share this form</button>
+            <a class="btn btn-ghost" href="./courses.html">See the course guide&nbsp;<span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="rv-bar" id="rv-bar" hidden>
+    <div class="wrap">
+      <p id="rv-bar-text"></p>
+      <a class="btn btn-primary btn-sm" href="#write">Write reviews&nbsp;<span class="arr" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+
+  <script src="../data/review-courses.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------------------------------------------------------------------------------------
+      // Where reviews go: the web app URL of the Google Apps Script in tools/course-review-collector.gs
+      // (https://script.google.com/macros/s/.../exec). Empty: the form offers copy and email instead.
+      var ENDPOINT = "https://script.google.com/macros/s/AKfycbyvxlN4wx3W9M97XlYH7nVlP3ToLjxbIYhgTG_w3PVDNAFw28C_l-uu7ryCu4tEN-W-/exec";
+      // ---------------------------------------------------------------------------------------
+
+      var SHARE_URL = "https://hku-aisoc.github.io/review/";
+      var DRAFT_KEY = "aisoc-course-review-draft";
+      var TIPS = "Seniors' (Your) Suggestions & Comments";
+      var WHY = "Why do I need to learn this";
+      var CODE = /^[A-Z]{4}\d{4}$/;
+
+      var data = window.REVIEW_COURSES || { groups: [], courses: {} };
+      var titles = data.courses;
+      var keys = Object.keys(titles);
+      var byCode = {};      // any code -> key ("APAI1001" -> "ASAI1001 APAI1001")
+      var listed = {};      // key -> true when it is in one of the lists on the form
+      keys.forEach(function (k) { k.split(" ").forEach(function (c) { if (!byCode[c]) byCode[c] = k; }); });
+      data.groups.forEach(function (g) { g.items.forEach(function (k) { listed[k] = true; }); });
+
+      var state = { picks: [], reviews: {}, name: "", id: "" };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var form = $("rv-form"), q = $("rv-q"), results = $("rv-results"), more = $("rv-more"), live = $("rv-live");
+      var groupsEl = $("rv-groups"), cardsEl = $("rv-cards"), emptyEl = $("rv-empty");
+      var submit = $("rv-submit"), statusEl = $("rv-status"), fallback = $("rv-fallback");
+      var bar = $("rv-bar"), barText = $("rv-bar-text"), nameEl = $("rv-name");
+      var cards = {};       // key -> card element
+
+      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function label(k) { return k.split(" ").join(" / "); }
+      function slug(k) { return k.split(" ")[0].toLowerCase(); }
+      function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+      function review(k) { return state.reviews[k] || (state.reviews[k] = { tips: "", why: "", difficulty: "", workload: "", taken: "" }); }
+      function filled(k) { var r = review(k); return !!(r.tips.trim() || r.why.trim()); }
+
+      // ---------- Draft: picks and text survive a reload or a closed in-app browser ----------
+      var saveTimer = 0;
+      function saveDraft() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () {
+          try {
+            var reviews = {};
+            Object.keys(state.reviews).forEach(function (k) {
+              var r = state.reviews[k];
+              if (state.picks.indexOf(k) >= 0 || r.tips.trim() || r.why.trim()) reviews[k] = r;
+            });
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({ picks: state.picks, reviews: reviews, name: state.name, id: state.id }));
+          } catch (e) { /* private mode: no draft */ }
+        }, 250);
+      }
+      function loadDraft() {
+        try {
+          var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+          if (!d || !Array.isArray(d.picks)) return;
+          state.reviews = d.reviews && typeof d.reviews === "object" ? d.reviews : {};
+          Object.keys(state.reviews).forEach(function (k) {
+            var r = state.reviews[k] || {};
+            state.reviews[k] = { tips: String(r.tips || ""), why: String(r.why || ""), difficulty: String(r.difficulty || ""), workload: String(r.workload || ""), taken: String(r.taken || "") };
+          });
+          state.name = String(d.name || "");
+          state.id = String(d.id || "");
+          d.picks.forEach(function (k) { if (typeof k === "string") pick(k, true); });
+        } catch (e) { /* ignore a broken draft */ }
+      }
+
+      // ---------- Course buttons (lists and search results share them) ----------
+      function optHtml(k, tag) {
+        var on = state.picks.indexOf(k) >= 0;
+        return '<li><button type="button" class="rv-opt" data-key="' + esc(k) + '" aria-pressed="' + on + '">' +
+          '<span class="rv-box" aria-hidden="true">✓</span>' +
+          '<span class="rv-code">' + esc(label(k)) + (tag ? '<span class="rv-tag">' + esc(tag) + '</span>' : '') + '</span>' +
+          '<span class="rv-title">' + esc(titles[k] || "") + '</span></button></li>';
+      }
+
+      function renderGroups() {
+        groupsEl.innerHTML = data.groups.map(function (g, i) {
+          return '<details class="rv-group" data-group="' + esc(g.id) + '"' + (i === 0 ? " open" : "") + '>' +
+            '<summary><span class="rv-gl">' + esc(g.label) + '</span><span class="rv-gc" data-count="' + esc(g.id) + '"></span></summary>' +
+            '<div class="rv-gbody"><p class="rv-gnote">' + esc(g.note) + '</p>' +
+            '<ul class="rv-list">' + g.items.map(function (k) { return optHtml(k); }).join("") + '</ul></div></details>';
+        }).join("");
+      }
+
+      function syncButtons() {
+        var btns = document.querySelectorAll(".rv-opt");
+        for (var i = 0; i < btns.length; i++) {
+          var k = btns[i].getAttribute("data-key");
+          var on = state.picks.indexOf(k) >= 0;
+          btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        data.groups.forEach(function (g) {
+          var n = g.items.filter(function (k) { return state.picks.indexOf(k) >= 0; }).length;
+          var el = groupsEl.querySelector('[data-count="' + g.id + '"]');
+          if (el) el.innerHTML = (n ? "<b>" + n + " picked</b> · " : "") + g.items.length + " courses";
+        });
+      }
+
+      // ---------- Search ----------
+      function search(raw) {
+        var text = raw.trim().toLowerCase();
+        if (!text) return [];
+        var code = text.replace(/[\s\/_-]+/g, "").toUpperCase();
+        var words = text.split(/\s+/).filter(Boolean);
+        var hits = [];
+        keys.forEach(function (k) {
+          var codes = k.split(" "), t = (titles[k] || "").toLowerCase(), s = -1;
+          if (codes.indexOf(code) >= 0) s = 0;
+          else if (codes.some(function (c) { return c.indexOf(code) === 0; })) s = 1;
+          else if (code.length >= 3 && codes.some(function (c) { return c.indexOf(code) > 0; })) s = 2;
+          else if (words.every(function (w) { return t.indexOf(w) >= 0; })) {
+            s = words.every(function (w) { return (" " + t).indexOf(" " + w) >= 0; }) ? 3 : 4;
+          }
+          if (s >= 0) hits.push({ k: k, s: s * 2 + (listed[k] ? 0 : 1) });
+        });
+        hits.sort(function (a, b) { return a.s - b.s || (a.k < b.k ? -1 : 1); });
+        var out = hits.map(function (h) { return h.k; });
+        if (CODE.test(code) && !byCode[code]) out.unshift(code); // a code we don't list: still allowed
+        return out;
+      }
+
+      var LIMIT = 8;
+      function renderSearch() {
+        var hits = search(q.value);
+        var shown = hits.slice(0, LIMIT);
+        results.innerHTML = shown.map(function (k) { return optHtml(k, titles[k] === undefined ? "not in our list" : ""); }).join("");
+        more.textContent = hits.length > LIMIT ? (hits.length - LIMIT) + " more: type more of the code or title" : "";
+        if (!q.value.trim()) live.textContent = "";
+        else live.textContent = hits.length ? plural(hits.length, "course found", "courses found") : "No course found. Try the course code, e.g. COMP3314";
+        if (q.value.trim() && !hits.length) more.textContent = "No course found. Try the course code, e.g. COMP3314.";
+      }
+      q.addEventListener("input", renderSearch);
+      q.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown") {
+          var first = results.querySelector(".rv-opt");
+          if (first) { e.preventDefault(); first.focus(); }
+        } else if (e.key === "Enter") {
+          e.preventDefault(); // never submits the form from the search box
+          var only = results.querySelectorAll(".rv-opt");
+          if (only.length === 1) only[0].click();
+        }
+      });
+
+      // ---------- Picking ----------
+      function pick(k, quiet) {
+        if (state.picks.indexOf(k) >= 0) return;
+        if (titles[k] === undefined) {
+          if (!CODE.test(k)) return;
+          titles[k] = ""; // a course outside our lists: no title
+        }
+        state.picks.push(k);
+        review(k);
+        addCard(k);
+        if (!quiet) afterChange();
+      }
+      function unpick(k) {
+        var i = state.picks.indexOf(k);
+        if (i < 0) return;
+        state.picks.splice(i, 1);
+        if (cards[k]) { cards[k].remove(); delete cards[k]; }
+        afterChange();
+      }
+      function afterChange() {
+        syncButtons();
+        var n = state.picks.length;
+        emptyEl.hidden = n > 0;
+        submit.textContent = n ? "Send " + plural(n, "review", "reviews") : "Send";
+        barText.innerHTML = "<b>" + n + "</b> " + (n === 1 ? "course" : "courses") + " picked";
+        $("rv-start").innerHTML = n ? "Write your " + (n === 1 ? "review" : "reviews") + '&nbsp;<span class="arr" aria-hidden="true">↓</span>' : 'Pick your courses&nbsp;<span class="arr" aria-hidden="true">↓</span>';
+        $("rv-start").setAttribute("href", n ? "#write" : "#pick");
+        updateBar();
+        saveDraft();
+      }
+
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest(".rv-opt") : null;
+        if (!b) return;
+        var k = b.getAttribute("data-key");
+        if (state.picks.indexOf(k) >= 0) unpick(k); else pick(k);
+        live.textContent = label(k) + (state.picks.indexOf(k) >= 0 ? " picked" : " unpicked") + ". " + plural(state.picks.length, "course", "courses") + " picked.";
+      });
+
+      // ---------- Review cards ----------
+      var seq = 0;
+      function yearOptions() {
+        var d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1, out = [];
+        for (var i = 0; i < 4; i++) out.push((y - i) + "–" + String(y - i + 1).slice(2));
+        out.push("Earlier");
+        return out;
+      }
+      var YEARS = yearOptions();
+      function selectHtml(id, field, labelText, opts) {
+        return '<label for="' + id + '"><span>' + labelText + ' <i>(optional)</i></span><select id="' + id + '" data-field="' + field + '"><option value="">–</option>' +
+          opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join("") + '</select></label>';
+      }
+      function scale(lo, hi) {
+        var o = [];
+        for (var i = 1; i <= 7; i++) o.push([String(i), i + "/7" + (i === 1 ? " · " + lo : i === 7 ? " · " + hi : "")]);
+        return o;
+      }
+
+      function addCard(k) {
+        var n = ++seq, r = review(k), t = titles[k] || "";
+        var codes = k.split(" ");
+        var el = document.createElement("article");
+        el.className = "filecard rv-card " + ["ac-cyan", "ac-green", "ac-amber", "ac-pink", "ac-purple", "ac-blue"][(n - 1) % 6];
+        el.setAttribute("data-key", k);
+        el.setAttribute("aria-labelledby", "c" + n + "-h");
+        el.innerHTML =
+          '<p class="filecard-bar"><span aria-hidden="true">reviews/' + esc(slug(k)) + '.md</span>' +
+          '<button type="button" class="rv-x" aria-label="Remove ' + esc(label(k)) + '">✕ remove</button></p>' +
+          '<div class="filecard-body">' +
+          '  <h3 id="c' + n + '-h"><span class="hash" aria-hidden="true"># </span>' + esc(label(k)) + '</h3>' +
+          '  <p class="rv-ct">' + (t ? esc(t) + ' · ' : '') + '<a href="https://richku.com/courses/' + esc(codes[codes.length - 1]) + '" target="_blank" rel="noopener">RIC reviews&nbsp;↗<span class="vh"> (opens in a new tab)</span></a></p>' +
+          '  <div class="rv-f tips"><label for="c' + n + '-t"><span aria-hidden="true">&gt;</span>' + esc(TIPS) + '</label>' +
+          '    <p class="rv-hint" id="c' + n + '-th">How to do well, the workload, exams and projects, which section or prof to pick…</p>' +
+          '    <textarea id="c' + n + '-t" data-field="tips" rows="4" maxlength="5000" aria-describedby="c' + n + '-th c' + n + '-e"></textarea></div>' +
+          '  <div class="rv-f why"><label for="c' + n + '-w"><span aria-hidden="true">?</span>' + esc(WHY) + '</label>' +
+          '    <p class="rv-hint" id="c' + n + '-wh">What it is good for: later courses, AI projects, research, internships or jobs…</p>' +
+          '    <textarea id="c' + n + '-w" data-field="why" rows="3" maxlength="5000" aria-describedby="c' + n + '-wh c' + n + '-e"></textarea></div>' +
+          '  <div class="rv-meta">' +
+               selectHtml("c" + n + "-d", "difficulty", "Difficulty", scale("easy", "very hard")) +
+               selectHtml("c" + n + "-l", "workload", "Workload", scale("light", "heavy")) +
+               selectHtml("c" + n + "-y", "taken", "Taken in", YEARS.map(function (y) { return [y, y]; })) +
+          '  </div>' +
+          '  <p class="rv-err" id="c' + n + '-e" hidden>Write a few words in at least one of the two boxes, or remove this course.</p>' +
+          '</div>';
+        ["tips", "why", "difficulty", "workload", "taken"].forEach(function (f) {
+          var input = el.querySelector('[data-field="' + f + '"]');
+          input.value = r[f] || "";
+        });
+        cards[k] = el;
+        cardsEl.appendChild(el);
+        el.querySelectorAll("textarea").forEach(autosize);
+      }
+
+      function autosize(t) {
+        t.style.height = "auto";
+        t.style.height = Math.max(112, t.scrollHeight + 2) + "px";
+      }
+
+      function onField(e) {
+        var input = e.target, f = input.getAttribute && input.getAttribute("data-field");
+        var card = input.closest && input.closest(".rv-card");
+        if (!f || !card) return;
+        var k = card.getAttribute("data-key");
+        review(k)[f] = input.value;
+        if (input.tagName === "TEXTAREA") autosize(input);
+        if (filled(k)) markCard(k, false);
+        saveDraft();
+      }
+      cardsEl.addEventListener("input", onField);
+      cardsEl.addEventListener("change", onField);
+      cardsEl.addEventListener("click", function (e) {
+        var x = e.target.closest ? e.target.closest(".rv-x") : null;
+        if (!x) return;
+        var card = x.closest(".rv-card"), k = card.getAttribute("data-key");
+        var next = card.nextElementSibling || card.previousElementSibling;
+        unpick(k);
+        live.textContent = label(k) + " removed.";
+        var target = next ? next.querySelector("textarea") : $("pick-title");
+        if (target) { if (!next) target.setAttribute("tabindex", "-1"); target.focus(); }
+      });
+
+      function markCard(k, bad) {
+        var el = cards[k];
+        if (!el) return;
+        el.querySelector(".rv-err").hidden = !bad;
+        el.querySelectorAll("textarea").forEach(function (t) { if (bad) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid"); });
+      }
+
+      nameEl.addEventListener("input", function () { state.name = nameEl.value; saveDraft(); });
+
+      // ---------- Bottom bar: shown while there are picks and the reviews are still further down ----------
+      var writeBelow = true;
+      function updateBar() {
+        var show = state.picks.length > 0 && writeBelow && !form.hidden;
+        bar.hidden = !show;
+        document.body.classList.toggle("has-bar", show);
+      }
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          var e = entries[0];
+          writeBelow = !e.isIntersecting && e.boundingClientRect.top > 0;
+          updateBar();
+        }).observe($("write"));
+      }
+
+      // ---------- Sending ----------
+      function newId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      }
+
+      function payload() {
+        return {
+          id: state.id, name: state.name.trim(), website: $("rv-website").value,
+          reviews: state.picks.map(function (k) {
+            var r = review(k);
+            return { code: label(k), title: titles[k] || "", tips: r.tips.trim(), why: r.why.trim(), difficulty: r.difficulty, workload: r.workload, taken: r.taken };
+          })
+        };
+      }
+
+      function plainText() {
+        var lines = ["Course reviews for the HKU AISoc course guide", ""];
+        state.picks.forEach(function (k) {
+          var r = review(k), extra = [];
+          lines.push("# " + label(k) + (titles[k] ? " " + titles[k] : ""));
+          if (r.tips.trim()) lines.push("> " + TIPS + ":", r.tips.trim());
+          if (r.why.trim()) lines.push("? " + WHY + ":", r.why.trim());
+          if (r.difficulty) extra.push("Difficulty " + r.difficulty + "/7");
+          if (r.workload) extra.push("Workload " + r.workload + "/7");
+          if (r.taken) extra.push("Taken in " + r.taken);
+          if (extra.length) lines.push(extra.join(" · "));
+          lines.push("");
+        });
+        if (state.name.trim()) lines.push("From: " + state.name.trim());
+        return lines.join("\n").trim();
+      }
+
+      function setStatus(msg, bad) {
+        statusEl.textContent = msg;
+        statusEl.classList.toggle("is-err", !!bad);
+      }
+
+      function showFallback() {
+        fallback.hidden = false;
+        var body = plainText();
+        $("rv-mail").href = "mailto:aisoc@connect.hku.hk?subject=" + encodeURIComponent("Course reviews for the AISoc guide") + "&body=" + encodeURIComponent(body.slice(0, 1800));
+      }
+
+      // Resolves only when the sheet replies {ok: true}. text/plain keeps it a "simple" request (no CORS
+      // preflight, which Apps Script cannot answer). The sheet keeps one copy per submission ID, so sending
+      // again after a lost reply never saves a review twice.
+      function send(body) {
+        return fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+          .then(function (res) { return res.json(); })
+          .then(function (j) {
+            if (j && j.ok) return j;
+            throw { error: j && j.error };
+          });
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.picks.length) {
+          setStatus("Pick at least one course first.", true);
+          q.focus();
+          return;
+        }
+        var bad = state.picks.filter(function (k) { return !filled(k); });
+        state.picks.forEach(function (k) { markCard(k, bad.indexOf(k) >= 0); });
+        if (bad.length) {
+          setStatus((bad.length === 1 ? label(bad[0]) + " needs" : bad.map(label).join(", ") + " need") + " a few words in at least one box.", true);
+          cards[bad[0]].querySelector("textarea").focus();
+          return;
+        }
+        if (!ENDPOINT) {
+          setStatus("Online sending isn't switched on yet: copy your reviews below and send them to us.", true);
+          showFallback();
+          return;
+        }
+        if (!state.id) { state.id = newId(); saveDraft(); }
+        submit.disabled = true;
+        submit.textContent = "Sending…";
+        setStatus("");
+        send(payload()).then(function () {
+          done();
+        }, function (err) {
+          submit.disabled = false;
+          afterChange();
+          var msg = err && err.error === "empty" ? "Nothing to send: write a few words for each course." :
+            navigator.onLine === false ? "You're offline. Your text is kept here: send again when you're back online." :
+            "Couldn't send your reviews. Try again, or copy them below.";
+          setStatus(msg, true);
+          showFallback();
+        });
+      });
+
+      $("rv-copy").addEventListener("click", function () {
+        copy(plainText(), "Reviews copied", "Paste them into a chat or an email.");
+      });
+
+      function copy(text, title, note) {
+        var ok = function () { toast(title, note); };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(ok, function () { legacyCopy(text) ? ok() : toast("Couldn't copy", "Select the text and copy it yourself.", true); });
+        } else if (legacyCopy(text)) ok();
+        else toast("Couldn't copy", "Select the text and copy it yourself.", true);
+      }
+      function legacyCopy(text) {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "-1000px";
+        document.body.appendChild(t); t.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        t.remove();
+        return ok;
+      }
+      var toastEl = null, toastTimer = 0;
+      function toast(title, note, warn) {
+        if (!toastEl) {
+          toastEl = document.createElement("div");
+          toastEl.className = "toast";
+          toastEl.setAttribute("role", "status");
+          document.body.appendChild(toastEl);
+        }
+        toastEl.classList.toggle("is-warn", !!warn);
+        toastEl.innerHTML = '<span class="toast-icon" aria-hidden="true">' + (warn ? "!" : "✓") + '</span><span class="toast-text"><b>' + esc(title) + '</b><span>' + esc(note) + '</span></span>';
+        toastEl.classList.add("is-on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 3200);
+      }
+
+      function done() {
+        var n = state.picks.length;
+        $("done-text").innerHTML = "We got your <b>" + plural(n, "review", "reviews") + "</b>: " + esc(state.picks.map(label).join(", ")) + ".";
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+        form.hidden = true;
+        fallback.hidden = true;
+        $("done").hidden = false;
+        updateBar();
+        $("done").focus();
+        $("done").scrollIntoView();
+      }
+
+      $("rv-again").addEventListener("click", function () {
+        state.picks.slice().forEach(function (k) { if (cards[k]) { cards[k].remove(); delete cards[k]; } });
+        state = { picks: [], reviews: {}, name: state.name, id: "" };
+        q.value = "";
+        renderSearch();
+        submit.disabled = false;
+        setStatus("");
+        form.hidden = false;
+        $("done").hidden = true;
+        afterChange();
+        $("pick").scrollIntoView();
+        q.focus();
+      });
+
+      $("rv-share").addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ title: "Review a course you've taken · HKU AISoc", url: SHARE_URL }).catch(function () { /* closed */ });
+        } else copy(SHARE_URL, "Link copied", SHARE_URL);
+      });
+
+      // ---------- Start ----------
+      renderGroups();
+      loadDraft();
+      nameEl.value = state.name;
+      // ?c=COMP2119 or ?c=COMP2119,STAT2601 picks those courses (links shared in a chat)
+      var params = new URLSearchParams(location.search);
+      var fromLink = (params.get("c") || params.get("course") || "").toUpperCase().split(/[\s,;+]+/).filter(Boolean);
+      fromLink.forEach(function (c) {
+        c = c.replace(/[^A-Z0-9]/g, "");
+        if (byCode[c]) pick(byCode[c], true);
+        else if (CODE.test(c)) pick(c, true);
+      });
+      $("rv-off").hidden = !!ENDPOINT;
+      afterChange();
+    })();
+  </script>
+</body>
+
+</html>
