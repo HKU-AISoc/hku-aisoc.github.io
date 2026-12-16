@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <style>
     /* ---------- society/exco: the committee by session (shared .people / .person cards) ----------
@@ -91,7 +92,7 @@
 
       <header class="page-hero">
         <div class="wrap">
-          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/society</span>$ <span class="nw">cat exco.txt</span></p>
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/society</span>$ <span class="nw" data-fx-type="out">cat exco.txt</span></p>
           <p class="eyebrow">Society <span class="d">/</span> Exco team</p>
           <h1 id="excos">The Exco <span class="nw">Team<span class="cur" aria-hidden="true"></span></span></h1>
           <p class="lead">Meet the seven students who run HKU AI Society.</p>
@@ -120,7 +121,7 @@
               <div class="sess-body">
                 <div class="people exco">
                   <div class="exco-intro">
-                    <p class="exco-intro-k">about/exco.md</p>
+                    <p class="exco-intro-k">society/exco.txt</p>
                     <h3>What we do</h3>
                     <p class="exco-intro-p">We plan the events, look after our members and work with faculty and industry partners.</p>
                   </div>
@@ -191,9 +192,9 @@
             </div>
           </div>
           <div class="term" role="group" aria-labelledby="touch-title">
-            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="touch-title">links.txt</span></div>
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="touch-title">contact.txt</span></div>
             <div class="term-body">
-              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ cat links.txt</p>
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/society</span>$ <span class="nw" data-fx-type="out">cat contact.txt</span></p>
               <ul class="cmds" aria-label="Other ways to reach us">
                 <li><a href="https://www.instagram.com/hku.ai.soc" target="_blank" rel="noopener"><span class="k">insta</span><span>@hku.ai.soc</span><span class="go" aria-hidden="true">↗</span></a></li>
                 <li><a href="./faq.html"><span class="k">faq</span><span>events and how to join</span><span class="go" aria-hidden="true">→</span></a></li>

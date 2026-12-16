@@ -192,7 +192,11 @@ a { color: var(--cyan); text-underline-offset: 3px; text-decoration-thickness: 1
 a:hover { color: var(--green); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-::selection { background: var(--sel); color: var(--text); }
+/* Selected text is shown in reverse video, like a terminal; on a green surface the reverse is the other way round */
+::selection { background: var(--green); color: var(--on-green); }
+:is(.c-green, .exco-intro, .btn:not(.btn-ghost, .ghost, .btn-ink, .blue), .pill, .statusbar .mode, .skip, .toast-icon) ::selection,
+:is(.exco-intro, .btn:not(.btn-ghost, .ghost, .btn-ink, .blue), .pill, .statusbar .mode, .skip, .toast-icon)::selection { background: var(--on-green); color: var(--green); }
+.c-green .btn-ink::selection, .c-green .btn-ink ::selection { background: var(--green); color: var(--on-green); }
 [hidden] { display: none !important; }
 hr { margin: 48px 0; border: 0; border-top: 1px dashed var(--line); }
 
@@ -471,7 +475,6 @@ a.more:hover .arr { left: 3px; }
 .cmds .k { color: var(--green); font-weight: 700; }
 .cmds .go { color: var(--dim); transition: transform .2s, color .2s; }
 .cmds a:hover { background: var(--bar); color: var(--text); }
-.cmds a:hover .k { text-decoration: underline; text-underline-offset: 4px; }
 .cmds a:hover .go { color: var(--green); transform: translateX(3px); }
 
 /* Legacy window (old markup): .win > .win-bar + .win-body; body text stays in the sans font */
@@ -933,8 +936,81 @@ a.figure-media:focus-visible::after { content: ""; position: absolute; inset: 0;
   .pill { padding: 0 12px; }
 }
 
+/* =====================================================================
+   Terminal effects (modules/fx.js; markup and rules are described there)
+   ---------------------------------------------------------------------
+   html.fx-armed   set by fx.js before the first paint while the typing and printing may play
+                   (never under prefers-reduced-motion, and once per page per tab session)
+   html.fx-dock    the status bar is docked to the window from 901px
+   Text that waits is transparent and keeps its place: nothing moves, and it stays in the Tab order
+   and in the accessibility tree.
+   ===================================================================== */
+/* type: <span class="nw" data-fx-type>command</span> is typed with a block cursor.
+   .fx-ty > .fx-d (typed) .fx-at (the cell under the cursor) .fx-r (not typed yet) */
+.fx-ty .fx-r { color: transparent; }
+.fx-ty .fx-at { background: var(--green); color: transparent; }
+.fx-ty .fx-at.wait { animation: blink 1.05s steps(1) infinite; }
+.fx-ty .fx-eol { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -0.14em; }
+.fx-ty .fx-eol::after { content: ""; position: absolute; left: 0; top: -0.13em; width: 0.6em; height: 1.333em; background: var(--green); animation: blink 1.05s steps(1) infinite; }
+.c-green .fx-ty .fx-at, .c-green .fx-ty .fx-eol::after { background: var(--on-green); }
+.c-light .fx-ty .fx-at, .c-light .fx-ty .fx-eol::after { background: var(--inv-text); }
+html.fx-armed [data-fx-type]:not(.fx-ty):not(.fx-done) { color: transparent; }
+/* out: what follows the line of a data-fx-type="out" command prints after it, line by line.
+   The first rule holds until fx.js has run (it then marks each output with data-fx-out). */
+html.fx-armed :has(> [data-fx-type="out"]:not(.fx-live)) ~ * { opacity: 0; }
+html.fx-armed [data-fx-out]:not(.fx-shown) { opacity: 0; pointer-events: none; }
+/* count: <p class="num" data-fx-count>19</p> shows a spinner, then the number */
+.fx-spin { color: var(--green); }
+html.fx-armed [data-fx-count]:not(.fx-done) { color: transparent; }
+
+/* tui: the selected row of a .cmds list is shown in reverse video; fx.js adds the arrow keys */
+.cmds a { position: relative; }
+.cmds a::before { content: "▸" / ""; position: absolute; left: -6px; top: 10px; color: var(--green); font-weight: 800; opacity: 0; }
+.cmds a:hover::before { opacity: 1; }
+.cmds a:focus-visible::before { opacity: 0; }  /* the focus ring runs where the marker sits */
+.cmds a:hover .k, .cmds a:focus-visible .k { background: var(--green); color: var(--on-green); box-shadow: -0.5ch 0 0 var(--green), 0.5ch 0 0 var(--green); border-radius: 1px; }
+.cmds a:focus-visible { background: var(--bar); color: var(--text); }
+
+/* status: the live status bar. Mode colours, the link hint, scroll position and Hong Kong time */
+.statusbar .mode { flex: none; min-width: calc(6ch + 28px); text-align: center; }
+.statusbar .mode[data-m="insert"] { background: var(--cyan); color: var(--on-cyan); }
+.statusbar .mode[data-m="visual"] { background: var(--amber); color: var(--on-amber); }
+.statusbar .file { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.statusbar .file.is-hint { color: var(--text); }
+.statusbar .pos, .statusbar .clock { color: var(--soft); }
+.statusbar .pos { min-width: calc(3ch + 28px); text-align: right; }
+/* One row at every width, docked or not: the bar never wraps, so a long link hint changes no height.
+   The file name takes the free room and is the first to give way (an ellipsis), then the copyright. */
+.statusbar { flex-wrap: nowrap; }
+.statusbar > * { white-space: nowrap; }
+.statusbar .copy { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 641px) {
+  .statusbar .file { flex: 1 1 0%; }
+  .statusbar .spacer { display: none; }
+}
+@media (min-width: 901px) {
+  html.fx-dock .statusbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; }
+  html.fx-dock .foot { padding-bottom: 43px; }  /* the height of the bar */
+  html.fx-dock .toast { bottom: 64px; }
+  html.fx-dock { scroll-padding-bottom: 56px; }  /* a focused element is never left under the bar */
+}
+/* The scroll position only means something on a docked bar: at the end of the page it always reads Bot */
+@media (max-width: 900px) { .statusbar .clock, .statusbar .pos { display: none; } }
+html:not(.fx-dock) .statusbar .pos { display: none; }
+/* The page's own name is never cut: the decorative cells go first */
+@media (min-width: 641px) and (max-width: 1040px) { .statusbar .branch, .statusbar .enc { display: none; } }
+@media (min-width: 641px) and (max-width: 720px) { .statusbar .totop { display: none; } }
+
+/* Paper: everything is printed, whatever has or has not played */
+@media print {
+  html.fx-armed [data-fx-out], html.fx-armed :has(> [data-fx-type="out"]) ~ * { opacity: 1 !important; }
+  html.fx-armed [data-fx-type], html.fx-armed [data-fx-count] { color: inherit !important; }
+  html.fx-dock .statusbar { position: static; }
+}
+
 /* Motion is an enhancement only */
 @media (prefers-reduced-motion: reduce) {
+  .fx-ty .fx-eol::after, .fx-ty .fx-at.wait { animation: none; }
   html, html.smooth-scroll { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
   .cur { animation: none; }

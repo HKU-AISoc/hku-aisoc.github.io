@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="../styles/general.css">
     <script src="../modules/toploader.js"></script>
+    <script src="../modules/fx.js"></script>
 
     <style>
         /* Course planner only. Shared tokens and components live in styles/general.css.
@@ -282,7 +283,7 @@
                 <div class="wrap">
                     <div class="ph-grid">
                         <div>
-                            <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">./course-planner</span></p>
+                            <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw" data-fx-type="out">./course-planner</span></p>
                             <p class="eyebrow">Freshmen guide <span class="d">/</span> Course planner</p>
                             <h1>Applied AI <span class="green">Course Selection</span> <span class="nw">Planner<span class="cur" aria-hidden="true"></span></span></h1>
                             <p class="lead">Drag and drop courses between semesters to plan your degree. To add a course, search for it
@@ -295,7 +296,7 @@
                         <div class="term help" role="group" aria-labelledby="help-title">
                             <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="help-title">course-planner --help</span></div>
                             <div class="term-body">
-                                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ ./course-planner --help</p>
+                                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ <span class="nw" data-fx-type="out">./course-planner --help</span></p>
                                 <dl class="help-list">
                                     <dt>drag</dt><dd>move a course to another semester</dd>
                                     <dt>check</dt><dd>prerequisites light up while you drag; invalid placements and mutually exclusive courses are flagged with the reason</dd>

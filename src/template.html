@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <!--
     Page template, "A · Terminal Pro". Copy this file to start a new page; every section below
@@ -37,7 +38,7 @@
   -->
 
   <style>
-    /* ---------- template.md: live components beside their markup ---------- */
+    /* ---------- page.md: live components beside their markup ---------- */
 
     /* Two columns: live content + its markup */
     .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; align-items: start; }
@@ -116,7 +117,7 @@
 
       <header class="page-hero">
         <div class="wrap">
-          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw">cat page.md</span></p>
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw" data-fx-type="out">cat page.md</span></p>
           <p class="eyebrow">Maintainers <span class="d">/</span> Page template</p>
           <h1><span class="nw">Title<span class="cur" aria-hidden="true"></span></span></h1>
           <p class="lead">One-line introduction.</p>
@@ -174,19 +175,19 @@
             <div>
               <p class="eyebrow"><span class="n">02</span><span class="d">—</span>Terminal window</p>
               <h2 id="another-title">Another section</h2>
-              <p class="sec-intro">A terminal window frames a short command, a card or a list of links.</p>
+              <p class="sec-intro">A terminal window frames a short command, a card or a list of links. The command is typed when the window scrolls into view, and what follows it prints line by line.</p>
             </div>
           </div>
           <div class="pair">
             <div class="term" role="group" aria-labelledby="example-title">
               <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="example-title">example.md</span></div>
               <div class="term-body">
-                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ cat example.md</p>
+                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ <span class="nw" data-fx-type="out">cat example.md</span></p>
                 <div class="term-card">
                   <h3>Card heading <span class="tag">tag</span></h3>
                   <p>Paragraphs, list items and descriptions use the sans body font. Headings, labels and buttons use the monospace font.</p>
                   <div class="cta-row">
-                    <a class="btn btn-primary" href="./home.html">$ cd home/</a>
+                    <a class="btn btn-primary" href="./home.html">$ cd ~</a>
                     <a class="btn btn-ghost" href="./faq.html">$ cat faq.md</a>
                   </div>
                 </div>
@@ -198,12 +199,12 @@
     &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"term-title"</span> <span class="hl-a">id</span>=<span class="hl-v">"example-title"</span>&gt;example.md&lt;/<span class="hl-t">span</span>&gt;
   &lt;/<span class="hl-t">div</span>&gt;
   &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"term-body"</span>&gt;
-    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"t-line"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"p"</span>&gt;aisoc@hku&lt;/<span class="hl-t">span</span>&gt;:&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"pp"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ cat example.md&lt;/<span class="hl-t">p</span>&gt;
+    &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"t-line"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"p"</span>&gt;aisoc@hku&lt;/<span class="hl-t">span</span>&gt;:&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"pp"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span> <span class="hl-a">data-fx-type</span>=<span class="hl-v">"out"</span>&gt;cat example.md&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
     &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"sans"</span>&gt;  <span class="hl-c">&lt;!-- .term is mono: use .sans or .prose for body text --&gt;</span>
       &lt;<span class="hl-t">h3</span>&gt;Card heading &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"tag"</span>&gt;tag&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">h3</span>&gt;
       &lt;<span class="hl-t">p</span>&gt;Paragraphs, list items and descriptions use the sans body font. …&lt;/<span class="hl-t">p</span>&gt;
       &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"cta-row"</span>&gt;
-        &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-primary"</span> <span class="hl-a">href</span>=<span class="hl-v">"./home.html"</span>&gt;$ cd home/&lt;/<span class="hl-t">a</span>&gt;
+        &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-primary"</span> <span class="hl-a">href</span>=<span class="hl-v">"./home.html"</span>&gt;$ cd ~&lt;/<span class="hl-t">a</span>&gt;
         &lt;<span class="hl-t">a</span> <span class="hl-a">class</span>=<span class="hl-v">"btn btn-ghost"</span> <span class="hl-a">href</span>=<span class="hl-v">"./faq.html"</span>&gt;$ cat faq.md&lt;/<span class="hl-t">a</span>&gt;
       &lt;/<span class="hl-t">div</span>&gt;
     &lt;/<span class="hl-t">div</span>&gt;
@@ -232,6 +233,7 @@
               <ul class="checks">
                 <li><span>Exactly one <code>&lt;h1&gt;</code>, inside the page hero.</span></li>
                 <li><span>The header, menu and footer come from modules/toploader.js.</span></li>
+                <li><span>modules/fx.js types each command marked <code>data-fx-type</code>. With <code>data-fx-type="out"</code>, what follows the command line prints after it.</span></li>
                 <li><span>Page-only CSS in the <code>&lt;style&gt;</code> block, page-only JS inline.</span></li>
                 <li><span>Images from ../images/, internal links as ./page.html.</span></li>
                 <li><span>Keep existing ids: other pages link to them.</span></li>
@@ -249,6 +251,7 @@
   &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"stylesheet"</span> <span class="hl-a">href</span>=<span class="hl-v">"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700;800&amp;display=swap"</span>&gt;
   &lt;<span class="hl-t">link</span> <span class="hl-a">rel</span>=<span class="hl-v">"stylesheet"</span> <span class="hl-a">href</span>=<span class="hl-v">"../styles/general.css"</span>&gt;
   &lt;<span class="hl-t">script</span> <span class="hl-a">src</span>=<span class="hl-v">"../modules/toploader.js"</span>&gt;&lt;/<span class="hl-t">script</span>&gt;
+  &lt;<span class="hl-t">script</span> <span class="hl-a">src</span>=<span class="hl-v">"../modules/fx.js"</span>&gt;&lt;/<span class="hl-t">script</span>&gt;
   &lt;<span class="hl-t">style</span>&gt;/* page-only CSS */&lt;/<span class="hl-t">style</span>&gt;
 &lt;/<span class="hl-t">head</span>&gt;
 &lt;<span class="hl-t">body</span> <span class="hl-a">onload</span>=<span class="hl-v">"loadModules()"</span>&gt;
@@ -260,7 +263,7 @@
       &lt;<span class="hl-t">header</span> <span class="hl-a">class</span>=<span class="hl-v">"page-hero"</span>&gt;
         &lt;<span class="hl-t">div</span> <span class="hl-a">class</span>=<span class="hl-v">"wrap"</span>&gt;
           &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"prompt"</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"host"</span>&gt;aisoc@hku&lt;/<span class="hl-t">span</span>&gt;:&lt;<span class="hl-t">span</span>
-             <span class="hl-a">class</span>=<span class="hl-v">"path"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span>&gt;cat page.md&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
+             <span class="hl-a">class</span>=<span class="hl-v">"path"</span>&gt;~&lt;/<span class="hl-t">span</span>&gt;$ &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span> <span class="hl-a">data-fx-type</span>=<span class="hl-v">"out"</span>&gt;cat page.md&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">p</span>&gt;
           &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"eyebrow"</span>&gt;Section &lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"d"</span>&gt;/&lt;/<span class="hl-t">span</span>&gt; Page&lt;/<span class="hl-t">p</span>&gt;
           &lt;<span class="hl-t">h1</span>&gt;&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"nw"</span>&gt;Title&lt;<span class="hl-t">span</span> <span class="hl-a">class</span>=<span class="hl-v">"cur"</span> <span class="hl-a">aria-hidden</span>=<span class="hl-v">"true"</span>&gt;&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">span</span>&gt;&lt;/<span class="hl-t">h1</span>&gt;
           &lt;<span class="hl-t">p</span> <span class="hl-a">class</span>=<span class="hl-v">"lead"</span>&gt;One-line introduction.&lt;/<span class="hl-t">p</span>&gt;

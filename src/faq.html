@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <style>
     /* ---------- Hero: jump chips to the two groups ---------- */
@@ -57,7 +58,7 @@
 
       <header class="page-hero">
         <div class="wrap">
-          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw">cat faq.md</span></p>
+          <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~</span>$ <span class="nw" data-fx-type="out">cat faq.md</span></p>
           <p class="eyebrow">Help <span class="d">/</span> FAQ</p>
           <h1>Frequently Asked <span class="nw">Questions<span class="cur" aria-hidden="true"></span></span></h1>
           <p class="lead">Answers to four common questions about AI Soc events and membership.</p>
@@ -138,7 +139,7 @@
           <div class="term" role="group" aria-labelledby="mail-title">
             <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="mail-title">mail</span></div>
             <div class="term-body">
-              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ mail aisoc@connect.hku.hk</p>
+              <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~</span>$ <span class="nw" data-fx-type="out">mail aisoc@connect.hku.hk</span></p>
               <p class="t-dim"># questions about events or membership</p>
               <ul class="cmds" aria-label="Write to us">
                 <li><a href="mailto:aisoc@connect.hku.hk"><span class="k">email</span><span>aisoc@<wbr>connect.hku.hk</span><span class="go" aria-hidden="true">→</span></a></li>

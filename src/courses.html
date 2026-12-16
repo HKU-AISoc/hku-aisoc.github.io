@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../styles/general.css">
   <script src="../modules/toploader.js"></script>
+  <script src="../modules/fx.js"></script>
 
   <style>
     /* Course guide only. Shared tokens and components live in styles/general.css.
@@ -177,6 +178,7 @@
     /* Desktop: the search stays at the top of the sidebar while the rest of the index scrolls under it */
     @media (min-width: 1181px) {
       .cg-search { position: sticky; top: -6px; z-index: 2; margin-top: -6px; padding-top: 6px; background: var(--bg); }
+      html.fx-dock .cg-index { max-height: calc(100vh - var(--head-h) - 56px - 43px); } /* 43px: the docked status bar */
     }
     /* Tablet: search above the filter in the left column, course links on the right */
     @media (max-width: 1180px) {
@@ -368,7 +370,7 @@
         <div class="wrap">
           <div class="ph-grid">
             <div>
-              <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw">cat courses.md</span></p>
+              <p class="prompt"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw" data-fx-type="out">cat courses.md</span></p>
               <p class="eyebrow">Freshmen guide <span class="d">/</span> Course guide</p>
               <h1>Course Selection <span class="nw">Tips<span class="cur" aria-hidden="true"></span></span></h1>
               <p class="lead"><strong>Course selection can be hard!</strong> But AI Soc got your back!</p>
@@ -380,7 +382,7 @@
             <div class="term readme" role="group" aria-labelledby="readme-title">
               <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" id="readme-title">README.md</span></div>
               <div class="term-body">
-                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ cat README.md</p>
+                <p class="t-line"><span class="p">aisoc@hku</span>:<span class="pp">~/freshmen-guide</span>$ <span class="nw" data-fx-type="out">cat README.md</span></p>
                 <div class="readme-out">
                   <p class="intro">Here are some info on each course from people who have walked your path</p>
                   <p class="tip"><span class="amber">Tip:</span> press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>F</kbd> to find the course you need</p>
@@ -388,8 +390,8 @@
                 <div class="see-also">
                   <p class="dim">see also:</p>
                   <ul>
-                    <li><a href="./course%20helper.html">course-selection-tool</a></li>
-                    <li><a href="./sourceaccess.html">academic-source-guide</a></li>
+                    <li><a href="./course%20helper.html">course-planner</a></li>
+                    <li><a href="./sourceaccess.html">source-guide</a></li>
                     <li><a href="./course-review.html">review-a-course</a></li>
                   </ul>
                 </div>
@@ -439,7 +441,7 @@
                 <p class="seg-status" role="status">Showing all 19 courses</p>
               </div>
               <div class="cg-nav">
-                <p class="cg-ls"><span class="g" aria-hidden="true">$ </span>ls courses/</p>
+                <p class="cg-ls"><span class="g" aria-hidden="true">$ </span><span class="nw" data-fx-type>ls courses/</span></p>
                 <nav class="jump" aria-label="Jump to a course">
               <a class="ac-green" href="#APAI1001"><span class="ft" aria-hidden="true"></span>APAI1001</a>
               <a class="ac-purple" href="#BASC9001"><span class="ft" aria-hidden="true"></span>BASC9001</a>
@@ -1011,7 +1013,7 @@
             <p class="chg-foot">Rows marked <span class="tag chg">changed</span> in the <span class="nw">2027–28</span> course lists below differ from the <span class="nw">2025–26</span> and <span class="nw">2026–27</span> syllabus.</p>
           </div>
 
-          <p class="prompt tracks-cmd"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ cat tracks/*.md</p>
+          <p class="prompt tracks-cmd"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw" data-fx-type>cat tracks/*.md</span></p>
           <p class="tracks-key">Arrows show the order we suggest, not formal prerequisites. Dashed chips are optional or elective courses.</p>
           <div class="tracks">
             <article class="track ac-pink" aria-labelledby="t-math">
@@ -1092,7 +1094,7 @@
           </div>
 
           <div class="syll">
-            <p class="prompt tracks-cmd"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ cat syllabus/*.md</p>
+            <p class="prompt tracks-cmd"><span class="host">aisoc@hku</span>:<span class="path">~/freshmen-guide</span>$ <span class="nw" data-fx-type>cat syllabus/*.md</span></p>
             <p class="syll-back" hidden><a href="#syll-version">Change the syllabus version&nbsp;<span aria-hidden="true">↑</span></a></p>
             <div class="vpanel" id="syll-2025" data-intake="2025">
 <div class="vpanel-head"><p class="track-file"><span class="ft" aria-hidden="true"></span>syllabus/basc-applied-ai-2025.md</p><h3 id="s2025-h"><span class="hash" aria-hidden="true"># </span>Syllabus for the <span class="nw">2025–26</span> and <span class="nw">2026–27</span> intake</h3><p class="vpanel-sub">240 credits in total, including 114 credits of disciplinary and capstone experience courses</p></div>

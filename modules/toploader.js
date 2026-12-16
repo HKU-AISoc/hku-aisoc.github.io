@@ -10,6 +10,7 @@
 //   footer  sitemap + status bar, appended after <main>.
 //
 // The current page is worked out from location.pathname only.
+// modules/fx.js (loaded after this file) makes the status bar live and adds the terminal effects.
 //
 // Colour theme: <html data-theme="dark|light">. This file is loaded synchronously in <head>, so the
 // attribute is set before the first paint (no flash of the wrong theme).
@@ -149,6 +150,20 @@ function currentPage() {
     var file = decodeURIComponent(window.location.pathname.split("/").pop() || "");
     return file || "home.html";
 }
+
+// What the status bar calls each page: the file its own prompt names ("aisoc@hku:~$ cat faq.md"),
+// so a page has one name on screen. A page that is not listed shows its real file name.
+var STATUS_FILE = {
+    "home.html": "home.html",
+    "courses.html": "freshmen-guide/courses.md",
+    "sourceaccess.html": "freshmen-guide/sources.md",
+    "course helper.html": "freshmen-guide/course-planner",
+    "course-review.html": "freshmen-guide/review",
+    "aisoc.html": "society/exco.txt",
+    "faq.html": "faq.md",
+    "links.html": "links.txt",
+    "template.html": "page.md"
+};
 
 function navSection(file) {
     if (file === "home.html" || file === "index.html") return "home";
@@ -455,7 +470,7 @@ function footerLoad() {
         '  <a class="totop" href="#top">back to top&nbsp;↑</a>' +
         '  <span class="copy">© ' + new Date().getFullYear() + ' HKU AI Society<span class="enc"> · utf-8</span></span>' +
         '</div>';
-    footer.querySelector(".file").textContent = currentPage();
+    footer.querySelector(".file").textContent = STATUS_FILE.hasOwnProperty(currentPage()) ? STATUS_FILE[currentPage()] : currentPage();
     host.appendChild(footer);
 }
 
