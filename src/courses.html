@@ -75,12 +75,15 @@
     .lbl { display: flex; margin-bottom: 12px; color: var(--text); font: 700 15px/1.5 var(--mono); }
     .lbl span { flex: none; width: 22px; color: var(--green); }
     .why .lbl span { color: var(--blue); }
-    .course-sec ul { padding-left: 22px; list-style: disc; color: var(--text); font-size: 17px; line-height: 1.65; }
-    .course-sec li + li { margin-top: 10px; }
-    .course-sec li::marker { color: var(--green); }
-    .course-sec.why li::marker { color: var(--blue); }
+    /* Review lines: Inter 16px in --soft under the bold headings; each line marked by a small rounded square
+       (the shape of the file-type squares in the menu and the course index), green for tips, blue for reasons */
+    .course-sec ul { padding-left: 0; list-style: none; color: var(--soft); font-size: 16px; line-height: 1.6; }
+    .course-sec li { position: relative; padding-left: 20px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .course-sec li::before { content: ""; position: absolute; left: 2px; top: calc(0.8em - 3.5px); width: 7px; height: 7px; border-radius: 2px; background: var(--green); }
+    .course-sec.why li::before { background: var(--blue); }
+    .course-sec li + li { margin-top: 12px; }
     .course-sec.why { padding-top: 22px; border-top: 1px dashed var(--line); }
-    /* Each list stops at 20em (about 340px, as tall as the longest list written so far) and scrolls inside the card past
+    /* Each list stops at 20em (320px, taller than the longest list written so far) and scrolls inside the card past
        that, so cards stay about the same size however many reviews come in. The script below marks a list that
        overflows (.is-over): a fade at the edge with more to read, a line count by the heading, keyboard focus. */
     .course-sec ul { position: relative; max-height: 20em; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
@@ -91,9 +94,15 @@
     .course-sec ul.is-over.at-end { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); mask-image: linear-gradient(to bottom, transparent 0, #000 28px); }
     .course-sec ul.is-over.at-top.at-end { -webkit-mask-image: none; mask-image: none; }
     .course-sec ul.is-over:focus-visible { outline-offset: 2px; }
-    /* (.lbl .cg-ct: not the 22px width of the heading's ">" / "?" mark, .lbl span) */
-    .lbl .cg-ct { display: inline-flex; flex: none; align-self: flex-start; align-items: center; gap: 4px; width: auto; margin-left: 10px; padding: 0 8px; border-radius: 6px; background: var(--bar); color: var(--soft); font: 600 14px/22px var(--mono); white-space: nowrap; }
-    .course-sec li.cg-hit { animation: cg-hit-row 3s ease-out both; }
+    /* The count under a scrolling list's heading: "12 tips" and an arrow that turns up at the end of the list. It sits on
+       its own line under the heading's words (.lbl-t), lined up with them, the same in both columns. (.course-sec .lbl ...:
+       not the 22px width and colour of the heading's ">" / "?" mark, .lbl span) */
+    .course-sec .lbl .lbl-t { flex: 1 1 auto; width: auto; min-width: 0; color: inherit; }
+    .course-sec .lbl .cg-ct { display: flex; align-items: center; gap: 6px; width: fit-content; height: 24px; margin-top: 6px; padding: 0 9px 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); color: var(--dim); font: 600 14px/1 var(--mono); letter-spacing: 0; white-space: nowrap; }
+    .cg-ct svg { width: 12px; height: 12px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .course-sec.why .cg-ct svg { stroke: var(--blue); }
+    .course-sec:has(> ul.at-end) .cg-ct svg { transform: rotate(180deg); }
+    .course-sec li.cg-hit { border-radius: 4px; animation: cg-hit-row 3s ease-out both; }
 
     /* Very narrow card: label above the meter */
     @container course (max-width: 299px) {
@@ -326,7 +335,6 @@
     @media (max-width: 640px) {
       .readme-out { font-size: 17px; }
       .course .course-title h3 { font-size: 21px; }
-      .course-sec ul { font-size: 16px; }
       .track h3, .vpanel-head h3, .changes h3 { font-size: 20px; }
       .track-body { font-size: 17px; }
       .chain li { gap: 6px; }
@@ -1343,13 +1351,25 @@
         ul.classList.toggle('is-over', over);
         if (over) {
           var n = ul.children.length, name = 'Reviews';
+          if (lbl && !ct) {
+            // The heading's words go in a span with the count under them, so the count never squeezes the words
+            // into a narrower column
+            var words = lbl.querySelector('.lbl-t');
+            if (!words) {
+              words = document.createElement('span');
+              words.className = 'lbl-t';
+              Array.prototype.slice.call(lbl.childNodes).forEach(function (x) { if (x.nodeType === 3) words.appendChild(x); });
+              lbl.appendChild(words);
+            }
+            ct = document.createElement('span'); ct.className = 'cg-ct'; ct.setAttribute('aria-hidden', 'true');
+            words.appendChild(ct);
+          }
           // the heading's own words, without its ">" / "?" mark or the count
-          if (lbl) name = Array.prototype.filter.call(lbl.childNodes, function (x) { return x.nodeType === 3; }).map(function (x) { return x.textContent; }).join('').trim() || name;
+          if (lbl) name = (lbl.querySelector('.lbl-t') ? lbl.querySelector('.lbl-t').firstChild.textContent : lbl.textContent.replace(/^[>?]/, '')).trim() || name;
           ul.tabIndex = 0;
           ul.setAttribute('role', 'region');
           ul.setAttribute('aria-label', name + ', ' + n + ' lines, scroll for more');
-          if (lbl && !ct) { ct = document.createElement('span'); ct.className = 'cg-ct'; ct.setAttribute('aria-hidden', 'true'); lbl.appendChild(ct); }
-          if (ct) ct.textContent = n + ' ↕';
+          if (ct) ct.innerHTML = n + (ul.parentNode.classList.contains('why') ? ' reasons' : ' tips') + '<svg viewBox="0 0 12 12" focusable="false"><path d="M3 4.5 6 7.5l3-3"/></svg>';
         } else if (ul.hasAttribute('role')) {
           ul.removeAttribute('tabindex'); ul.removeAttribute('role'); ul.removeAttribute('aria-label');
           if (ct) ct.parentNode.removeChild(ct);
