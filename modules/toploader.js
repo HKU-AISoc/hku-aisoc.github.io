@@ -96,6 +96,11 @@ window.addEventListener("storage", function (e) {
 document.addEventListener("DOMContentLoaded", function () { applyTheme(currentTheme()); });
 
 var MEMBERSHIP_FORM = "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=dY4N6LlSOUijWIeruTs1Z5PCnrStyK1Joe-H3f3L_OZUMkU1MDA2TFdKNDMyTEdEWjRQODZZUEJESy4u";
+// Announcement bar: its × button hides it on every page and on later visits (localStorage keeps the
+// id of the closed announcement). Change ANNOUNCE_ID whenever the announcement's text changes, so
+// that visitors who closed the old one see the new one.
+var ANNOUNCE_KEY = "aisoc-announce-closed";
+var ANNOUNCE_ID = "membership-2026-27";
 var SOCIETY_LINKS = {
     instagram: "https://www.instagram.com/hku.ai.soc",
     linktree: "https://linktr.ee/hku.ai.soc",
@@ -204,20 +209,22 @@ function topBarLoad() {
     if (main && !main.id) main.id = "main";
     if (!document.getElementById("top") && !document.body.id) document.body.id = "top";
 
-    // Skip link + announcement bar go just before the header
+    // Skip link + announcement bar (unless the visitor closed it) go just before the header
     var before = document.createElement("div");
     before.innerHTML =
         (main ? '<a class="skip" href="#' + main.id + '">Skip to content</a>' : '') +
-        '<div class="announce">' +
+        (announceClosed() ? '' : '<div class="announce">' +
         '  <p class="wrap">' +
         '    <span class="live" aria-hidden="true"></span><b>Membership 2026–27 is open</b>' +
         ' <span class="nw grp1"><span class="sep sep1">·</span> open to every HKU student</span>' +
         ' <span class="nw grp2"><span class="sep sep2">·</span> no mandatory events</span>' +
         ' <span class="nw grp3"><span class="sep sep3">·</span> <a href="' + MEMBERSHIP_FORM + '" target="_blank" rel="noopener">Apply now ↗</a></span>' +
         '  </p>' +
-        '</div>';
+        '  <button class="announce-x" type="button" aria-label="Close announcement" title="Close">' + ICONS.close + '</button>' +
+        '</div>');
     while (before.firstChild) title.parentNode.insertBefore(before.firstChild, title);
     tidyAnnounce();
+    initAnnounceClose(title);
 
     // Tabs
     var tabs = SITE_NAV.map(function (t) {
@@ -251,6 +258,21 @@ function topBarLoad() {
         '</div>';
 
     initHeader(title);
+}
+
+function announceClosed() {
+    try { return window.localStorage.getItem(ANNOUNCE_KEY) === ANNOUNCE_ID; } catch (e) { return false; }
+}
+function initAnnounceClose(head) {
+    var bar = document.querySelector(".announce");
+    if (!bar) return;
+    bar.querySelector(".announce-x").addEventListener("click", function () {
+        try { window.localStorage.setItem(ANNOUNCE_KEY, ANNOUNCE_ID); } catch (e) { /* not stored: closed on this page only */ }
+        bar.parentNode.removeChild(bar);
+        // keyboard focus goes on to the header instead of back to the top of the document
+        var brand = head.querySelector(".brand");
+        if (brand) brand.focus({ preventScroll: true });
+    });
 }
 
 // When the announcement wraps, a group that starts a new line drops its leading "·"
