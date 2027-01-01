@@ -278,7 +278,7 @@ a.more:hover .arr { left: 3px; }
 /* =====================================================================
    Announcement bar (injected by toploader.js)
    ===================================================================== */
-.announce { background: var(--announce-bg); border-bottom: 1px solid var(--announce-line); font: 500 14px/1.5 var(--mono); color: var(--text); }
+.announce { position: relative; background: var(--announce-bg); border-bottom: 1px solid var(--announce-line); font: 500 14px/1.5 var(--mono); color: var(--text); }
 .announce p { padding: 10px 0; text-align: center; text-wrap: wrap; }
 .announce .live { display: inline-block; width: 8px; height: 8px; margin: 0 10px 0 2px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
 .announce b { color: var(--green); font-weight: 700; white-space: nowrap; }
@@ -288,6 +288,13 @@ a.more:hover .arr { left: 3px; }
 .announce .at-start::before { content: "\A"; white-space: pre; }
 .announce a, .announce a:visited { color: var(--text); font-weight: 700; white-space: nowrap; text-decoration-color: color-mix(in srgb, var(--green) 70%, transparent); }
 .announce a:hover { color: var(--green); }
+/* Close button at the far right; the bar's side padding keeps the text clear of it */
+.announce { padding: 0 44px; }
+@media (max-width: 359px) { .announce { padding-left: 16px; } }  /* keeps the dot on the first line */
+.announce-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 41px; padding: 0; border: 0; background: none; color: var(--soft); cursor: pointer; }
+.announce-x:hover { color: var(--text); }
+.announce-x:focus-visible { outline-offset: -4px; }
+.announce-x svg { width: 18px; height: 18px; }
 
 /* =====================================================================
    Header: brand, file-tab nav with hover dropdowns, theme toggle,
